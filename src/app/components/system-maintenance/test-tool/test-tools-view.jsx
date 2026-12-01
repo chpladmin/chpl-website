@@ -95,6 +95,7 @@ function ChplTestToolsView({ dispatch, testTools: initialTestTools }) {
           { testTools
             .map((item) => (
               <ChplSearchResultCard
+                actionsBelow
                 sx={resultCardSx}
                 key={`${item.value}`}
                 cardTitle="Value"

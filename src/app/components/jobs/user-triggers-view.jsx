@@ -57,9 +57,9 @@ function ChplUserTriggersView({
   };
 
   return (
-    <Card>
+    <Card style={{ overflow: 'visible' }}>
       <CardHeader title="Currently Scheduled Reports" />
-      <CardContent>
+      <CardContent style={{ overflow: 'visible' }}>
         <>
           { (triggers.length === 0)
             && (
@@ -74,7 +74,6 @@ function ChplUserTriggersView({
                   recordCount={triggers.length}
                   pageStart={1}
                   pageEnd={triggers.length}
-                  sticky={false}
                   wrapActions
                   showEmptyState
                   sx={resultsHeaderSx}
@@ -86,7 +85,7 @@ function ChplUserTriggersView({
                     onSort={handleSort}
                   />
                 </ChplSearchResultControls>
-                <Box style={{ maxHeight: 'calc(100vh - 400px)', overflow: 'auto', padding: '0 16px' }}>
+                <Box sx={{ padding: '0 16px' }}>
                   { triggers.map((item) => {
                     const fieldGroups = [
                       [
@@ -107,6 +106,7 @@ function ChplUserTriggersView({
 
                     return (
                       <ChplSearchResultCard
+                        actionsBelow
                         sx={resultCardSx}
                         key={`${item.name}-${item.job.name}`}
                         cardTitle="Report Name"

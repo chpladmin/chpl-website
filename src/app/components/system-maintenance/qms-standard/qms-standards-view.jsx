@@ -49,17 +49,20 @@ function ChplQmsStandardsView({ dispatch, qmsStandards: initialQmsStandards }) {
         recordCount={qmsStandards.length}
         pageStart={1}
         pageEnd={qmsStandards.length}
-        sticky={false}
         wrapActions
         showEmptyState
+        showActionsWhenEmpty
         sx={resultsHeaderSx}
       >
-        <ChplSortControls
-          sortOptions={sortOptions}
-          orderBy={orderBy}
-          order={order}
-          onSort={handleSort}
-        />
+        { qmsStandards.length > 0
+          && (
+            <ChplSortControls
+              sortOptions={sortOptions}
+              orderBy={orderBy}
+              order={order}
+              onSort={handleSort}
+            />
+          )}
         { hasAnyRole(['chpl-admin', 'chpl-onc']) && (
           <Button
             onClick={() => dispatch({ action: 'edit', payload: {} })}
@@ -76,6 +79,7 @@ function ChplQmsStandardsView({ dispatch, qmsStandards: initialQmsStandards }) {
         { qmsStandards
           .map((item) => (
             <ChplSearchResultCard
+              actionsBelow
               sx={resultCardSx}
               key={`${item.id}`}
               cardTitle="Name"

@@ -177,7 +177,7 @@ function ChplTestTools() {
 
   if (activeTestTool) {
     return (
-      <Card>
+      <Card style={{ overflow: 'visible' }}>
         <CardHeader title={(
           <>
             <BuildOutlinedIcon style={{ verticalAlign: 'middle', marginRight: '8px' }} />
@@ -185,7 +185,7 @@ function ChplTestTools() {
           </>
 )}
         />
-        <CardContent>
+        <CardContent style={{ overflow: 'visible' }}>
           <ChplTestToolEdit
             testTool={activeTestTool}
             dispatch={handleDispatch}
@@ -219,7 +219,7 @@ function ChplTestTools() {
       isLoading={filtersLoading}
       storageKey="storageKey-testToolsManagement"
     >
-      <Card>
+      <Card style={{ overflow: 'visible' }}>
         <CardHeader
           style={{ paddingLeft: '16px' }}
           title={(
@@ -229,7 +229,7 @@ function ChplTestTools() {
             </>
           )}
         />
-        <CardContent>
+        <CardContent style={{ overflow: 'visible' }}>
           { (deleteTestTool.isLoading || postTestTool.isLoading || putTestTool.isLoading)
             && (
               <CircularProgress />

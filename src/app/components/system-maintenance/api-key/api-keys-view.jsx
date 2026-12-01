@@ -49,17 +49,20 @@ function ChplApiKeysView({ dispatch, apiKeys: initialApiKeys }) {
         recordCount={apiKeys.length}
         pageStart={1}
         pageEnd={apiKeys.length}
-        sticky={false}
         wrapActions
         showEmptyState
+        showActionsWhenEmpty
         sx={resultsHeaderSx}
       >
-        <ChplSortControls
-          sortOptions={sortOptions}
-          orderBy={orderBy}
-          order={order}
-          onSort={handleSort}
-        />
+        { apiKeys.length > 0
+          && (
+            <ChplSortControls
+              sortOptions={sortOptions}
+              orderBy={orderBy}
+              order={order}
+              onSort={handleSort}
+            />
+          )}
         <ChplSystemMaintenanceActivity
           fetch={useFetchApiKeyActivity}
           title="API Keys History"
@@ -68,6 +71,7 @@ function ChplApiKeysView({ dispatch, apiKeys: initialApiKeys }) {
       <Box>
         {apiKeys.map((key) => (
           <ChplSearchResultCard
+            actionsBelow
             sx={resultCardSx}
             key={key.key}
             cardTitle="User"

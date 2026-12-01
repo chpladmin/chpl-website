@@ -103,7 +103,7 @@ function ChplAccessibilityStandards() {
 
   if (activeAccessibilityStandard) {
     return (
-      <Card>
+      <Card style={{ overflow: 'visible' }}>
         <CardHeader title={(
           <>
             <AccessibilityNewOutlinedIcon style={{ verticalAlign: 'middle', marginRight: '8px' }} />
@@ -111,7 +111,7 @@ function ChplAccessibilityStandards() {
           </>
 )}
         />
-        <CardContent>
+        <CardContent style={{ overflow: 'visible' }}>
           <ChplAccessibilityStandardEdit
             accessibilityStandard={activeAccessibilityStandard}
             dispatch={handleDispatch}
@@ -133,7 +133,7 @@ function ChplAccessibilityStandards() {
   }
 
   return (
-    <Card>
+    <Card style={{ overflow: 'visible' }}>
       <CardHeader
         style={{ paddingLeft: '16px' }}
         title={(
@@ -143,7 +143,7 @@ function ChplAccessibilityStandards() {
           </>
 )}
       />
-      <CardContent>
+      <CardContent style={{ overflow: 'visible' }}>
         { (deleteAccessibilityStandard.isLoading || postAccessibilityStandard.isLoading || putAccessibilityStandard.isLoading)
           && (
             <CircularProgress />

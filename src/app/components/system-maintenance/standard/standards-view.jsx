@@ -75,6 +75,7 @@ function ChplStandardsView({ dispatch, standards: initialStandards }) {
       <ChplFilterLayout>
         <ChplSearchResultControls
           showEmptyState
+          showActionsWhenEmpty
           sx={resultsHeaderSx}
           wrapActions
           recordCount={standards.length}
@@ -82,12 +83,15 @@ function ChplStandardsView({ dispatch, standards: initialStandards }) {
           pageEnd={standards.length}
           fadeBackground={palette.white}
         >
-          <ChplSortControls
-            sortOptions={sortOptions}
-            orderBy={orderBy}
-            order={order}
-            onSort={handleSort}
-          />
+          { standards.length > 0
+            && (
+              <ChplSortControls
+                sortOptions={sortOptions}
+                orderBy={orderBy}
+                order={order}
+                onSort={handleSort}
+              />
+            )}
           <ChplSystemMaintenanceActivity
             fetch={useFetchStandardsActivity}
             title="Standards"
@@ -108,6 +112,7 @@ function ChplStandardsView({ dispatch, standards: initialStandards }) {
           { standards
             .map((item) => (
               <ChplSearchResultCard
+                actionsBelow
                 sx={resultCardSx}
                 key={`${item.id}-${item.value}`}
                 cardTitle="Value"

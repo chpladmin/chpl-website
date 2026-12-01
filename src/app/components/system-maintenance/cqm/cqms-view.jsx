@@ -53,7 +53,6 @@ function ChplCqmsView({ cqms: initialCqms }) {
         recordCount={cqms.length}
         pageStart={1}
         pageEnd={cqms.length}
-        sticky={false}
         wrapActions
         showEmptyState
         sx={resultsHeaderSx}
@@ -69,6 +68,7 @@ function ChplCqmsView({ cqms: initialCqms }) {
         { cqms
           .map((item) => (
             <ChplSearchResultCard
+              actionsBelow
               sx={resultCardSx}
               key={item.display}
               cardTitle="ID"

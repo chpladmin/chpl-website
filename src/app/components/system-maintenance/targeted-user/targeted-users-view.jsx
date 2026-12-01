@@ -245,6 +245,7 @@ function ChplTargetedUsersView({ certificationStatuses: initialStatuses }) {
                 { targetedUsers
                   .map((item) => (
                     <ChplSearchResultCard
+                      actionsBelow
                       sx={resultCardSx}
                       key={item.id}
                       cardTitle="Targeted User"

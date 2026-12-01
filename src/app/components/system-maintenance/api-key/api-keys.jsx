@@ -55,7 +55,7 @@ function ChplApiKeys() {
   }
 
   return (
-    <Card>
+    <Card style={{ overflow: 'visible' }}>
       <CardHeader
         style={{ paddingLeft: '16px' }}
         title={(
@@ -65,7 +65,7 @@ function ChplApiKeys() {
           </>
 )}
       />
-      <CardContent>
+      <CardContent style={{ overflow: 'visible' }}>
         <ChplApiKeysView
           apiKeys={apiKeys}
           dispatch={handleDispatch}

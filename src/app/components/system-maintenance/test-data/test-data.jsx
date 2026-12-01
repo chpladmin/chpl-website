@@ -32,7 +32,7 @@ function ChplTestData() {
   }
 
   return (
-    <Card>
+    <Card style={{ overflow: 'visible' }}>
       <CardHeader
         style={{ paddingLeft: '16px' }}
         title={(
@@ -42,7 +42,7 @@ function ChplTestData() {
           </>
 )}
       />
-      <CardContent>
+      <CardContent style={{ overflow: 'visible' }}>
         <ChplTestDataView
           testData={testData}
         />

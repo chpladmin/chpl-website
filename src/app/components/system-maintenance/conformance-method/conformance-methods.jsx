@@ -110,7 +110,7 @@ function ChplConformanceMethods() {
 
   if (activeConformanceMethod) {
     return (
-      <Card>
+      <Card style={{ overflow: 'visible' }}>
         <CardHeader title={(
           <>
             <AccountBalanceOutlinedIcon style={{ verticalAlign: 'middle', marginRight: '8px' }} />
@@ -118,7 +118,7 @@ function ChplConformanceMethods() {
           </>
 )}
         />
-        <CardContent>
+        <CardContent style={{ overflow: 'visible' }}>
           <ChplConformanceMethodEdit
             conformanceMethod={activeConformanceMethod}
             dispatch={handleDispatch}
@@ -143,7 +143,7 @@ function ChplConformanceMethods() {
   }
 
   return (
-    <Card>
+    <Card style={{ overflow: 'visible' }}>
       <CardHeader
         style={{ paddingLeft: '16px' }}
         title={(
@@ -153,7 +153,7 @@ function ChplConformanceMethods() {
           </>
 )}
       />
-      <CardContent>
+      <CardContent style={{ overflow: 'visible' }}>
         { (deleteConformanceMethod.isLoading || postConformanceMethod.isLoading || putConformanceMethod.isLoading)
             && (
               <CircularProgress />

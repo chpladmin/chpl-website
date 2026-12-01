@@ -165,6 +165,7 @@ function ChplSubscriptionsView({ analytics }) {
                       <Box>
                         { subscriptions.map((item) => (
                           <ChplSearchResultCard
+                            actionsBelow
                             sx={resultCardSx}
                             key={`${item.subscriberId}-${item.subscribedObjectId}`}
                             cardTitle="CHPL Product"

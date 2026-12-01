@@ -49,17 +49,20 @@ function ChplAccessibilityStandardsView({ dispatch, accessibilityStandards: init
         recordCount={accessibilityStandards.length}
         pageStart={1}
         pageEnd={accessibilityStandards.length}
-        sticky={false}
         wrapActions
         showEmptyState
+        showActionsWhenEmpty
         sx={resultsHeaderSx}
       >
-        <ChplSortControls
-          sortOptions={sortOptions}
-          orderBy={orderBy}
-          order={order}
-          onSort={handleSort}
-        />
+        { accessibilityStandards.length > 0
+          && (
+            <ChplSortControls
+              sortOptions={sortOptions}
+              orderBy={orderBy}
+              order={order}
+              onSort={handleSort}
+            />
+          )}
         { hasAnyRole(['chpl-admin', 'chpl-onc']) && (
           <Button
             onClick={() => dispatch({ action: 'edit', payload: {} })}
@@ -76,6 +79,7 @@ function ChplAccessibilityStandardsView({ dispatch, accessibilityStandards: init
         { accessibilityStandards
           .map((item) => (
             <ChplSearchResultCard
+              actionsBelow
               sx={resultCardSx}
               key={`${item.id}`}
               cardTitle="Name"

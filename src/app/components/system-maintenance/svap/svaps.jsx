@@ -144,7 +144,7 @@ function ChplSvaps() {
 
   if (activeSvap) {
     return (
-      <Card>
+      <Card style={{ overflow: 'visible' }}>
         <CardHeader title={(
           <>
             <TrendingUpOutlinedIcon style={{ verticalAlign: 'middle', marginRight: '8px' }} />
@@ -152,7 +152,7 @@ function ChplSvaps() {
           </>
 )}
         />
-        <CardContent>
+        <CardContent style={{ overflow: 'visible' }}>
           <ChplSvapEdit
             svap={activeSvap}
             dispatch={handleDispatch}
@@ -187,7 +187,7 @@ function ChplSvaps() {
       isLoading={filtersLoading}
       storageKey="storageKey-svapManagement"
     >
-      <Card>
+      <Card style={{ overflow: 'visible' }}>
         <CardHeader
           style={{ paddingLeft: '16px' }}
           title={(
@@ -197,7 +197,7 @@ function ChplSvaps() {
             </>
 )}
         />
-        <CardContent>
+        <CardContent style={{ overflow: 'visible' }}>
           { (deleteSvap.isLoading || postSvap.isLoading || putSvap.isLoading)
             && (
               <CircularProgress />

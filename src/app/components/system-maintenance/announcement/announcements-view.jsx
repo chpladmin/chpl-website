@@ -75,9 +75,9 @@ function ChplAnnouncementsView({ announcements: initialAnnouncements = [], dispa
   };
 
   return (
-    <Card>
+    <Card style={{ overflow: 'visible' }}>
       <CardHeader style={{ paddingLeft: '16px' }} title={getTitle()} />
-      <CardContent>
+      <CardContent style={{ overflow: 'visible' }}>
         { announcement
           && (
             <Box sx={styles.actionContainer}>
@@ -95,7 +95,6 @@ function ChplAnnouncementsView({ announcements: initialAnnouncements = [], dispa
                 pageStart={1}
                 pageEnd={announcements.length}
                 showActionsWhenEmpty
-                sticky={false}
                 wrapActions
                 showEmptyState
                 sx={resultsHeaderSx}
@@ -122,6 +121,7 @@ function ChplAnnouncementsView({ announcements: initialAnnouncements = [], dispa
                     { announcements
                       .map((item) => (
                         <ChplSearchResultCard
+                          actionsBelow
                           sx={resultCardSx}
                           key={item.id}
                           cardTitle="Title"

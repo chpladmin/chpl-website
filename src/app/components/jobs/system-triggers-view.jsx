@@ -95,7 +95,7 @@ function ChplSystemTriggersView({
           pendingMessage={pendingMessage}
         />
         )}
-      <Card>
+      <Card style={{ overflow: 'visible' }}>
         <CardHeader
           style={{ paddingLeft: '16px' }}
           title={(
@@ -105,7 +105,7 @@ function ChplSystemTriggersView({
             </>
           )}
         />
-        <CardContent>
+        <CardContent style={{ overflow: 'visible' }}>
           <>
             {' '}
             { (triggers.length === 0)
@@ -121,7 +121,6 @@ function ChplSystemTriggersView({
                     recordCount={triggers.length}
                     pageStart={1}
                     pageEnd={triggers.length}
-                    sticky={false}
                     wrapActions
                     showEmptyState
                     sx={resultsHeaderSx}
@@ -133,9 +132,10 @@ function ChplSystemTriggersView({
                       onSort={handleSort}
                     />
                   </ChplSearchResultControls>
-                  <Box style={{ maxHeight: 'calc(100vh - 400px)', overflow: 'auto', padding: '0 16px' }}>
+                  <Box sx={{ padding: '0 16px' }}>
                     { triggers.map((item) => (
                       <ChplSearchResultCard
+                        actionsBelow
                         sx={resultCardSx}
                         key={item.nextRunDate}
                         cardTitle="Job Name"

@@ -103,7 +103,7 @@ function ChplUcdProcesses() {
 
   if (activeUcdProcess) {
     return (
-      <Card>
+      <Card style={{ overflow: 'visible' }}>
         <CardHeader title={(
           <>
             <TouchAppOutlinedIcon style={{ verticalAlign: 'middle', marginRight: '8px' }} />
@@ -111,7 +111,7 @@ function ChplUcdProcesses() {
           </>
 )}
         />
-        <CardContent>
+        <CardContent style={{ overflow: 'visible' }}>
           <ChplUcdProcessEdit
             ucdProcess={activeUcdProcess}
             dispatch={handleDispatch}
@@ -133,7 +133,7 @@ function ChplUcdProcesses() {
   }
 
   return (
-    <Card>
+    <Card style={{ overflow: 'visible' }}>
       <CardHeader
         style={{ paddingLeft: '16px' }}
         title={(
@@ -143,7 +143,7 @@ function ChplUcdProcesses() {
           </>
 )}
       />
-      <CardContent>
+      <CardContent style={{ overflow: 'visible' }}>
         { (deleteUcdProcess.isLoading || postUcdProcess.isLoading || putUcdProcess.isLoading)
           && (
             <CircularProgress />

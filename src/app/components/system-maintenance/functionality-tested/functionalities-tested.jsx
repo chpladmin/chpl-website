@@ -225,7 +225,7 @@ function ChplFunctionalitiesTested() {
 
   if (activeFunctionalityTested) {
     return (
-      <Card>
+      <Card style={{ overflow: 'visible' }}>
         <CardHeader title={(
           <>
             <BeenhereOutlinedIcon style={{ verticalAlign: 'middle', marginRight: '8px' }} />
@@ -233,7 +233,7 @@ function ChplFunctionalitiesTested() {
           </>
 )}
         />
-        <CardContent>
+        <CardContent style={{ overflow: 'visible' }}>
           <ChplFunctionalityTestedEdit
             functionalityTested={activeFunctionalityTested}
             dispatch={handleDispatch}

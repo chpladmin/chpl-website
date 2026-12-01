@@ -4,6 +4,7 @@ import {
 } from '@mui/material';
 import {
   arrayOf,
+  bool,
   node,
   number,
   oneOfType,
@@ -29,6 +30,17 @@ const styles = {
     flexDirection: 'column',
     '&:last-child': {
       paddingBottom: '16px',
+    },
+    [theme.breakpoints.up('lg')]: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+    },
+  },
+  // opt-in (actionsBelow): the actions always sit below the details
+  cardContentActionsBelow: {
+    [theme.breakpoints.up('lg')]: {
+      flexDirection: 'column',
+      alignItems: 'stretch',
     },
   },
   contentBody: {
@@ -108,16 +120,53 @@ const styles = {
     flex: '1.75 1 320px',
   },
   actionsContainer: {
+    alignItems: 'flex-end',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: theme.spacing(1.5),
+    justifyContent: 'space-between',
+    minHeight: '100%',
+    [theme.breakpoints.down('lg')]: {
+      alignItems: 'stretch',
+      width: '100%',
+    },
+    // actions sit below the details here; lay the buttons out in a row instead of a column
+    '@media (min-width: 800px) and (max-width: 1199.95px)': {
+      borderTop: `1px solid ${theme.palette.divider}`,
+      paddingTop: theme.spacing(1.5),
+      '& > *': {
+        flexDirection: 'row',
+        flexWrap: 'nowrap',
+        gap: theme.spacing(1),
+        '& > *': {
+          flex: 1,
+        },
+      },
+    },
+  },
+  // opt-in (actionsBelow): a bordered row below the details, buttons at natural width
+  actionsContainerBelow: {
     alignItems: 'center',
     borderTop: `1px solid ${theme.palette.divider}`,
-    display: 'flex',
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: theme.spacing(1),
     justifyContent: 'flex-end',
+    minHeight: 'auto',
     paddingTop: theme.spacing(1.5),
     width: '100%',
-    // action buttons keep their natural width and sit at the bottom right
+    '@media (min-width: 800px) and (max-width: 1199.95px)': {
+      '& > *': {
+        flex: '0 0 auto',
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: theme.spacing(1),
+        width: 'auto',
+        '& > *': {
+          flex: '0 0 auto',
+        },
+      },
+    },
     '& > *': {
       flex: '0 0 auto',
       width: 'auto',
@@ -138,11 +187,12 @@ function ChplSearchResultCard({
   additionalTitleContent = undefined,
   fieldGroups = [],
   actions = undefined,
+  actionsBelow = false,
   sx = undefined,
 }) {
   return (
     <Card sx={[styles.card, sx]}>
-      <CardContent sx={styles.cardContent}>
+      <CardContent sx={[styles.cardContent, actionsBelow && styles.cardContentActionsBelow]}>
         <Box sx={styles.contentBody}>
           { (cardTitle || cardTitleValue)
             && (
@@ -202,9 +252,12 @@ function ChplSearchResultCard({
             </Box>
           ))}
         </Box>
-        <Box sx={styles.actionsContainer}>
-          { actions }
-        </Box>
+        { (!actionsBelow || actions)
+          && (
+            <Box sx={[styles.actionsContainer, actionsBelow && styles.actionsContainerBelow]}>
+              { actions }
+            </Box>
+          )}
       </CardContent>
     </Card>
   );
@@ -229,5 +282,6 @@ ChplSearchResultCard.propTypes = {
     ),
   ),
   actions: node,
+  actionsBelow: bool,
   sx: shape({}),
 };

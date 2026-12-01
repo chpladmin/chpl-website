@@ -225,7 +225,7 @@ function ChplStandards() {
 
   if (activeStandard) {
     return (
-      <Card>
+      <Card style={{ overflow: 'visible' }}>
         <CardHeader title={(
           <>
             <PlaylistAddCheckOutlinedIcon style={{ verticalAlign: 'middle', marginRight: '8px' }} />
@@ -233,7 +233,7 @@ function ChplStandards() {
           </>
 )}
         />
-        <CardContent>
+        <CardContent style={{ overflow: 'visible' }}>
           <ChplStandardEdit
             standard={activeStandard}
             dispatch={handleDispatch}

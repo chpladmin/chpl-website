@@ -103,7 +103,7 @@ function ChplQmsStandards() {
 
   if (activeQmsStandard) {
     return (
-      <Card>
+      <Card style={{ overflow: 'visible' }}>
         <CardHeader title={(
           <>
             <AssignmentTurnedInOutlinedIcon style={{ verticalAlign: 'middle', marginRight: '8px' }} />
@@ -111,7 +111,7 @@ function ChplQmsStandards() {
           </>
 )}
         />
-        <CardContent>
+        <CardContent style={{ overflow: 'visible' }}>
           <ChplQmsStandardEdit
             qmsStandard={activeQmsStandard}
             dispatch={handleDispatch}
@@ -133,7 +133,7 @@ function ChplQmsStandards() {
   }
 
   return (
-    <Card>
+    <Card style={{ overflow: 'visible' }}>
       <CardHeader
         style={{ paddingLeft: '16px' }}
         title={(
@@ -143,7 +143,7 @@ function ChplQmsStandards() {
           </>
 )}
       />
-      <CardContent>
+      <CardContent style={{ overflow: 'visible' }}>
         { (deleteQmsStandard.isLoading || postQmsStandard.isLoading || putQmsStandard.isLoading)
           && (
             <CircularProgress />
