@@ -110,7 +110,7 @@ function ChplCodeSets() {
 
   if (activeCodeSet) {
     return (
-      <Card>
+      <Card style={{ overflow: 'visible' }}>
         <CardHeader title={(
           <>
             <SettingsEthernetIcon style={{ verticalAlign: 'middle', marginRight: '8px' }} />
@@ -118,7 +118,7 @@ function ChplCodeSets() {
           </>
 )}
         />
-        <CardContent>
+        <CardContent style={{ overflow: 'visible' }}>
           <ChplCodeSetEdit
             codeSet={activeCodeSet}
             dispatch={handleDispatch}
@@ -142,7 +142,7 @@ function ChplCodeSets() {
   }
 
   return (
-    <Card>
+    <Card style={{ overflow: 'visible' }}>
       <CardHeader
         style={{ paddingLeft: '16px' }}
         title={(
@@ -152,7 +152,7 @@ function ChplCodeSets() {
           </>
 )}
       />
-      <CardContent>
+      <CardContent style={{ overflow: 'visible' }}>
         <ChplCodeSetsView
           codeSets={codeSets}
           dispatch={handleDispatch}

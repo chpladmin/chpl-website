@@ -62,7 +62,7 @@ function ChplOptionalStandards() {
       isLoading={filtersLoading}
       storageKey="storageKey-optionalStandardsManagement"
     >
-      <Card>
+      <Card style={{ overflow: 'visible' }}>
         <CardHeader
           style={{ paddingLeft: '16px' }}
           title={(
@@ -72,7 +72,7 @@ function ChplOptionalStandards() {
             </>
 )}
         />
-        <CardContent>
+        <CardContent style={{ overflow: 'visible' }}>
           <ChplOptionalStandardsView
             optionalStandards={optionalStandards}
           />

@@ -31,7 +31,7 @@ function ChplCqms() {
   }
 
   return (
-    <Card>
+    <Card style={{ overflow: 'visible' }}>
       <CardHeader
         style={{ paddingLeft: '16px' }}
         title={(
@@ -41,7 +41,7 @@ function ChplCqms() {
           </>
 )}
       />
-      <CardContent>
+      <CardContent style={{ overflow: 'visible' }}>
         <ChplCqmsView
           cqms={cqms}
         />

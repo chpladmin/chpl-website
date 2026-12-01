@@ -159,9 +159,9 @@ function ChplJobs() {
 
   if (job) {
     return (
-      <Card>
+      <Card style={{ overflow: 'visible' }}>
         <CardHeader title="Schedule System Job" />
-        <CardContent>
+        <CardContent style={{ overflow: 'visible' }}>
           <ChplJobEdit
             job={job}
             dispatch={handleDispatch}
@@ -179,7 +179,7 @@ function ChplJobs() {
   }
 
   return (
-    <Card>
+    <Card style={{ overflow: 'visible' }}>
       <CardHeader
         style={{ paddingLeft: '16px' }}
         title={(
@@ -189,7 +189,7 @@ function ChplJobs() {
           </>
         )}
       />
-      <CardContent>
+      <CardContent style={{ overflow: 'visible' }}>
         <Box sx={styles.container}>
           { systemQuery.isSuccess
             && (
