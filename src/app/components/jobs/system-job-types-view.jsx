@@ -35,7 +35,7 @@ function ChplSystemJobTypesView(props) {
   };
 
   return (
-    <Card>
+    <Card style={{ overflow: 'visible' }}>
       <CardHeader
         style={{ paddingLeft: '16px' }}
         title={(
@@ -45,12 +45,11 @@ function ChplSystemJobTypesView(props) {
           </>
         )}
       />
-      <CardContent>
+      <CardContent style={{ overflow: 'visible' }}>
         <ChplSearchResultControls
           recordCount={jobTypes.length}
           pageStart={1}
           pageEnd={jobTypes.length}
-          sticky={false}
           wrapActions
           showEmptyState
           sx={resultsHeaderSx}
@@ -62,9 +61,10 @@ function ChplSystemJobTypesView(props) {
             onSort={handleTableSort}
           />
         </ChplSearchResultControls>
-        <Box style={{ maxHeight: 'calc(100vh - 400px)', overflow: 'auto', padding: '0 16px' }}>
+        <Box sx={{ padding: '0 16px' }}>
           { jobTypes.map((item) => (
             <ChplSearchResultCard
+              actionsBelow
               sx={resultCardSx}
               key={item.name}
               cardTitle="Job Name"

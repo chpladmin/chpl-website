@@ -56,17 +56,20 @@ function ChplConformanceMethodsView({ dispatch, conformanceMethods: initialConfo
         recordCount={conformanceMethods.length}
         pageStart={1}
         pageEnd={conformanceMethods.length}
-        sticky={false}
         wrapActions
         showEmptyState
+        showActionsWhenEmpty
         sx={resultsHeaderSx}
       >
-        <ChplSortControls
-          sortOptions={sortOptions}
-          orderBy={orderBy}
-          order={order}
-          onSort={handleSort}
-        />
+        { conformanceMethods.length > 0
+          && (
+            <ChplSortControls
+              sortOptions={sortOptions}
+              orderBy={orderBy}
+              order={order}
+              onSort={handleSort}
+            />
+          )}
         <ChplSystemMaintenanceActivity
           fetch={useFetchConformanceMethodsActivity}
           title="Conformance Methods"
@@ -87,6 +90,7 @@ function ChplConformanceMethodsView({ dispatch, conformanceMethods: initialConfo
         { conformanceMethods
           .map((item) => (
             <ChplSearchResultCard
+              actionsBelow
               sx={resultCardSx}
               key={`${item.id}`}
               cardTitle="Name"

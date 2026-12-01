@@ -82,6 +82,7 @@ function ChplG1g2View({ g1g2: initialG1g2 }) {
           { g1g2
             .map((item) => (
               <ChplSearchResultCard
+                actionsBelow
                 sx={resultCardSx}
                 key={`${item.id}`}
                 cardTitle="Name"

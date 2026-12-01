@@ -41,9 +41,9 @@ function ChplCodeSetsView({ dispatch, codeSets: initialCodeSets }) {
         recordCount={codeSets.length}
         pageStart={1}
         pageEnd={codeSets.length}
-        sticky={false}
         wrapActions
         showEmptyState
+        showActionsWhenEmpty
         sx={resultsHeaderSx}
       >
         <ChplSystemMaintenanceActivity
@@ -66,6 +66,7 @@ function ChplCodeSetsView({ dispatch, codeSets: initialCodeSets }) {
         { codeSets
           .map((item) => (
             <ChplSearchResultCard
+              actionsBelow
               sx={resultCardSx}
               key={item.id}
               cardTitle="CHPL Entry Value"

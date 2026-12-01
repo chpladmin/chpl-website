@@ -114,6 +114,7 @@ function ChplCertificationCriteriaView({ certificationCriteria: initialCertifica
           {certificationCriteria
             .map((item) => (
               <ChplSearchResultCard
+                actionsBelow
                 sx={resultCardSx}
                 key={`${item.id}`}
                 cardTitle="Number"

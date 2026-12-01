@@ -28,7 +28,6 @@ function ChplTestDataView({ testData: initialTestData }) {
         recordCount={testData.length}
         pageStart={1}
         pageEnd={testData.length}
-        sticky={false}
         wrapActions
         showEmptyState
         sx={resultsHeaderSx}
@@ -37,6 +36,7 @@ function ChplTestDataView({ testData: initialTestData }) {
         { testData
           .map((item) => (
             <ChplSearchResultCard
+              actionsBelow
               sx={resultCardSx}
               key={`${item.id}`}
               cardTitle="Name"

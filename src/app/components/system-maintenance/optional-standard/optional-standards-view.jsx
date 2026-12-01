@@ -76,6 +76,7 @@ function ChplOptionalStandardsView({ optionalStandards: initialOptionalStandards
           { optionalStandards
             .map((item) => (
               <ChplSearchResultCard
+                actionsBelow
                 sx={resultCardSx}
                 key={`${item.id}`}
                 cardTitle="Display Value"

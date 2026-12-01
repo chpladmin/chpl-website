@@ -49,17 +49,20 @@ function ChplUcdProcessesView({ dispatch, ucdProcesses: initialUcdProcesses }) {
         recordCount={ucdProcesses.length}
         pageStart={1}
         pageEnd={ucdProcesses.length}
-        sticky={false}
         wrapActions
         showEmptyState
+        showActionsWhenEmpty
         sx={resultsHeaderSx}
       >
-        <ChplSortControls
-          sortOptions={sortOptions}
-          orderBy={orderBy}
-          order={order}
-          onSort={handleSort}
-        />
+        { ucdProcesses.length > 0
+          && (
+            <ChplSortControls
+              sortOptions={sortOptions}
+              orderBy={orderBy}
+              order={order}
+              onSort={handleSort}
+            />
+          )}
         { hasAnyRole(['chpl-admin', 'chpl-onc']) && (
           <Button
             onClick={() => dispatch({ action: 'edit', payload: {} })}
@@ -76,6 +79,7 @@ function ChplUcdProcessesView({ dispatch, ucdProcesses: initialUcdProcesses }) {
         { ucdProcesses
           .map((item) => (
             <ChplSearchResultCard
+              actionsBelow
               sx={resultCardSx}
               key={`${item.id}`}
               cardTitle="Name"

@@ -108,6 +108,7 @@ function ChplFunctionalitiesTestedView({ dispatch, functionalitiesTested: initia
           {functionalitiesTested
             .map((item) => (
               <ChplSearchResultCard
+                actionsBelow
                 sx={resultCardSx}
                 key={`${item.id}-${item.value}`}
                 cardTitle="Value"

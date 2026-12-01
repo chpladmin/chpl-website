@@ -73,14 +73,18 @@ function ChplSvapsView({ dispatch, svaps: initialSvaps }) {
           fadeBackground={palette.white}
           wrapActions
           showEmptyState
+          showActionsWhenEmpty
           sx={resultsHeaderSx}
         >
-          <ChplSortControls
-            sortOptions={sortOptions}
-            orderBy={orderBy}
-            order={order}
-            onSort={handleSort}
-          />
+          { svaps.length > 0
+            && (
+              <ChplSortControls
+                sortOptions={sortOptions}
+                orderBy={orderBy}
+                order={order}
+                onSort={handleSort}
+              />
+            )}
           <ChplSystemMaintenanceActivity
             fetch={useFetchSvapsActivity}
             title="SVAP"
@@ -101,6 +105,7 @@ function ChplSvapsView({ dispatch, svaps: initialSvaps }) {
           { svaps
             .map((item) => (
               <ChplSearchResultCard
+                actionsBelow
                 sx={resultCardSx}
                 key={`${item.regulatoryTextCitation}-${item.approvedStandardVersion}`}
                 cardTitle="Approved Standard Version"
