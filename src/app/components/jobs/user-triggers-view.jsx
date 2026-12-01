@@ -5,7 +5,7 @@ import {
 import EditIcon from '@mui/icons-material/Edit';
 import { arrayOf, func } from 'prop-types';
 
-import { resultCardSx, resultsHeaderSx } from 'components/system-maintenance/results-styles';
+import { resultCardSx, standaloneResultsHeaderSx } from 'components/system-maintenance/results-styles';
 import {
   ChplSearchResultCard,
   ChplSearchResultControls,
@@ -76,7 +76,7 @@ function ChplUserTriggersView({
                   pageEnd={triggers.length}
                   wrapActions
                   showEmptyState
-                  sx={resultsHeaderSx}
+                  sx={standaloneResultsHeaderSx}
                 >
                   <ChplSortControls
                     sortOptions={sortOptions}

@@ -7,7 +7,7 @@ import AddIcon from '@mui/icons-material/Add';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import InfoIcon from '@mui/icons-material/Info';
 
-import { resultCardSx, resultsHeaderSx } from 'components/system-maintenance/results-styles';
+import { resultCardSx, standaloneResultsHeaderSx } from 'components/system-maintenance/results-styles';
 import {
   ChplSearchResultCard,
   ChplSearchResultControls,
@@ -52,7 +52,7 @@ function ChplUcdProcessesView({ dispatch, ucdProcesses: initialUcdProcesses }) {
         wrapActions
         showEmptyState
         showActionsWhenEmpty
-        sx={resultsHeaderSx}
+        sx={standaloneResultsHeaderSx}
       >
         { ucdProcesses.length > 0
           && (

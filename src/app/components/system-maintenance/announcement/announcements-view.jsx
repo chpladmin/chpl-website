@@ -11,7 +11,7 @@ import ChplAnnouncementEdit from './announcement-edit';
 
 import { useFetchAnnouncementsActivity } from 'api/activity';
 import ChplSystemMaintenanceActivity from 'components/activity/system-maintenance-activity';
-import { resultCardSx, resultsHeaderSx } from 'components/system-maintenance/results-styles';
+import { resultCardSx, standaloneResultsHeaderSx } from 'components/system-maintenance/results-styles';
 import { ChplSearchResultCard, ChplSearchResultControls } from 'components/util';
 import { getDisplayDateFormat } from 'services/date-util';
 import { UserContext } from 'shared/contexts';
@@ -97,7 +97,7 @@ function ChplAnnouncementsView({ announcements: initialAnnouncements = [], dispa
                 showActionsWhenEmpty
                 wrapActions
                 showEmptyState
-                sx={resultsHeaderSx}
+                sx={standaloneResultsHeaderSx}
               >
                 <ChplSystemMaintenanceActivity
                   fetch={useFetchAnnouncementsActivity}

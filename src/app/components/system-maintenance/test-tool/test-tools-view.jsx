@@ -62,6 +62,8 @@ function ChplTestToolsView({ dispatch, testTools: initialTestTools }) {
     <>
       <ChplFilterSearchBar
         placeholder="Search by Value..."
+        sticky
+        fadeBackground={palette.white}
       />
       <ChplFilterLayout>
         <ChplSearchResultControls

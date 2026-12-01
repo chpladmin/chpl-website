@@ -8,7 +8,7 @@ import Moment from 'react-moment';
 import { arrayOf, func } from 'prop-types';
 
 import ChplActionBarConfirmation from 'components/action-bar/action-bar-confirmation';
-import { resultCardSx, resultsHeaderSx } from 'components/system-maintenance/results-styles';
+import { resultCardSx, standaloneResultsHeaderSx } from 'components/system-maintenance/results-styles';
 import { ChplSearchResultCard, ChplSearchResultControls, ChplSortControls } from 'components/util';
 import { sortComparator } from 'components/util/sortable-headers';
 import { scheduledSystemTrigger } from 'shared/prop-types';
@@ -123,7 +123,7 @@ function ChplSystemTriggersView({
                     pageEnd={triggers.length}
                     wrapActions
                     showEmptyState
-                    sx={resultsHeaderSx}
+                    sx={standaloneResultsHeaderSx}
                   >
                     <ChplSortControls
                       sortOptions={sortOptions}
