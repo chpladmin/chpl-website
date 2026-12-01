@@ -64,6 +64,8 @@ function ChplSvapsView({ dispatch, svaps: initialSvaps }) {
     <>
       <ChplFilterSearchBar
         placeholder="Search by Citation or Version..."
+        sticky
+        fadeBackground={palette.white}
       />
       <ChplFilterLayout>
         <ChplSearchResultControls

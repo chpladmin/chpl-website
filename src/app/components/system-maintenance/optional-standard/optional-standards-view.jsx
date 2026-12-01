@@ -54,6 +54,8 @@ function ChplOptionalStandardsView({ optionalStandards: initialOptionalStandards
     <>
       <ChplFilterSearchBar
         placeholder="Search by Display Value, Citation, or Description..."
+        sticky
+        fadeBackground={palette.white}
       />
       <ChplFilterLayout>
         <ChplSearchResultControls
