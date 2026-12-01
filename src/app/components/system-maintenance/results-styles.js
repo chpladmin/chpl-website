@@ -60,8 +60,21 @@ const resultsHeaderSx = {
   },
 };
 
+// A page with no search bar above its results header has nothing to sit below,
+// so the header sticks near the top of the viewport instead of 96px down, and
+// fades the content that scrolls up behind it, the way the search bar does.
+const standaloneResultsHeaderSx = {
+  ...resultsHeaderSx,
+  top: '8px',
+  '&::before': {
+    ...resultsHeaderSx['&::before'],
+    height: '24px',
+    background: `linear-gradient(to top, ${palette.white} 40%, transparent)`,
+  },
+};
+
 const resultCardSx = {
   border,
 };
 
-export { resultCardSx, resultsHeaderSx };
+export { resultCardSx, resultsHeaderSx, standaloneResultsHeaderSx };

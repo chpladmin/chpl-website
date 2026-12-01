@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Box } from '@mui/material';
 import { arrayOf, object } from 'prop-types';
 
-import { resultCardSx, resultsHeaderSx } from 'components/system-maintenance/results-styles';
+import { resultCardSx, standaloneResultsHeaderSx } from 'components/system-maintenance/results-styles';
 import { ChplSearchResultCard, ChplSearchResultControls } from 'components/util';
 import { sortComparator } from 'components/util/sortable-headers';
 import { sortCriteria } from 'services/criteria.service';
@@ -30,7 +30,7 @@ function ChplTestDataView({ testData: initialTestData }) {
         pageEnd={testData.length}
         wrapActions
         showEmptyState
-        sx={resultsHeaderSx}
+        sx={standaloneResultsHeaderSx}
       />
       <Box>
         { testData

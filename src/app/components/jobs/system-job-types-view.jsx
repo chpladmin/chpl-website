@@ -6,7 +6,7 @@ import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import PlayArrowOutlinedIcon from '@mui/icons-material/PlayArrowOutlined';
 import { arrayOf, func } from 'prop-types';
 
-import { resultCardSx, resultsHeaderSx } from 'components/system-maintenance/results-styles';
+import { resultCardSx, standaloneResultsHeaderSx } from 'components/system-maintenance/results-styles';
 import {
   ChplSearchResultCard,
   ChplSearchResultControls,
@@ -52,7 +52,7 @@ function ChplSystemJobTypesView(props) {
           pageEnd={jobTypes.length}
           wrapActions
           showEmptyState
-          sx={resultsHeaderSx}
+          sx={standaloneResultsHeaderSx}
         >
           <ChplSortControls
             sortOptions={sortOptions}
