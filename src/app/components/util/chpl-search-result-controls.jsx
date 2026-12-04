@@ -94,10 +94,9 @@ function ChplSearchResultControls({
   const hasFilters = !!filterContext
     && (filterContext.searchTerm !== ''
       || filterContext.filters.some((f) => f.values?.some((v) => v.selected)));
-  const clearFilters = () => {
-    filterContext.dispatch('seeAllTextSearchResults');
-    filterContext.setSearchTerm('');
-  };
+  // Same as "Reset All Filters" on the search pages: back to the default
+  // filters, leaving the search term alone
+  const clearFilters = () => filterContext.dispatch('resetAll');
   const widgetIsOpen = useSelector((state) => state.widget.open !== null);
   // an open widget narrows the page without changing the viewport, so breakpoints alone won't wrap
   const styles = getStyles({ fadeBackground, sticky, wrapActions: wrapActions || widgetIsOpen });
@@ -138,7 +137,7 @@ function ChplSearchResultControls({
                 sx={{ fontSize: '12px', minHeight: 0, padding: '2px 8px' }}
                 onClick={clearFilters}
               >
-                Clear All Filters
+                Reset All Filters
               </Button>
             )}
           >

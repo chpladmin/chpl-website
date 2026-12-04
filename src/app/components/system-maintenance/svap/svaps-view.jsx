@@ -88,7 +88,7 @@ function ChplSvapsView({ dispatch, svaps: initialSvaps }) {
             )}
           <ChplSystemMaintenanceActivity
             fetch={useFetchSvapsActivity}
-            title="SVAP"
+            title="SVAPs"
           />
           { hasAnyRole(['chpl-admin', 'chpl-onc']) && (
             <Button
