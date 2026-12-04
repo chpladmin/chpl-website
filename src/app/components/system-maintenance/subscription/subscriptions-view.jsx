@@ -10,7 +10,7 @@ import { NotificationsOutlined } from '@mui/icons-material';
 
 import { useFetchAllSubscriptions, usePostGetDeliveredNotifications } from 'api/subscriptions';
 import { usePageState } from 'components/page-state';
-import { resultCardSx, resultsHeaderSx } from 'components/system-maintenance/results-styles';
+import { resultCardSx, resultsHeaderSx } from 'components/util/results-styles';
 import {
   ChplLink,
   ChplLoadingCards,

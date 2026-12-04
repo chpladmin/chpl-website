@@ -11,6 +11,7 @@ import ChplCqmsView from './cqms-view';
 
 import { useFetchCqms } from 'api/standards';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
+import { cardSx } from 'components/util/results-styles';
 
 function ChplCqms() {
   const { data, isLoading, isSuccess } = useFetchCqms();
@@ -31,7 +32,7 @@ function ChplCqms() {
   }
 
   return (
-    <Card style={{ overflow: 'visible' }}>
+    <Card sx={cardSx}>
       <CardHeader
         style={{ paddingLeft: '16px' }}
         title={(
@@ -41,7 +42,7 @@ function ChplCqms() {
           </>
 )}
       />
-      <CardContent style={{ overflow: 'visible' }}>
+      <CardContent sx={cardSx}>
         <ChplCqmsView
           cqms={cqms}
         />

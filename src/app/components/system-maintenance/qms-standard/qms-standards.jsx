@@ -19,6 +19,7 @@ import {
   usePutQmsStandard,
 } from 'api/standards';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
+import { cardSx } from 'components/util/results-styles';
 
 function ChplQmsStandards() {
   const { data, isLoading, isSuccess } = useFetchQmsStandards();
@@ -103,7 +104,7 @@ function ChplQmsStandards() {
 
   if (activeQmsStandard) {
     return (
-      <Card style={{ overflow: 'visible' }}>
+      <Card sx={cardSx}>
         <CardHeader title={(
           <>
             <AssignmentTurnedInOutlinedIcon style={{ verticalAlign: 'middle', marginRight: '8px' }} />
@@ -111,7 +112,7 @@ function ChplQmsStandards() {
           </>
 )}
         />
-        <CardContent style={{ overflow: 'visible' }}>
+        <CardContent sx={cardSx}>
           <ChplQmsStandardEdit
             qmsStandard={activeQmsStandard}
             dispatch={handleDispatch}
@@ -133,7 +134,7 @@ function ChplQmsStandards() {
   }
 
   return (
-    <Card style={{ overflow: 'visible' }}>
+    <Card sx={cardSx}>
       <CardHeader
         style={{ paddingLeft: '16px' }}
         title={(
@@ -143,7 +144,7 @@ function ChplQmsStandards() {
           </>
 )}
       />
-      <CardContent style={{ overflow: 'visible' }}>
+      <CardContent sx={cardSx}>
         { (deleteQmsStandard.isLoading || postQmsStandard.isLoading || putQmsStandard.isLoading)
           && (
             <CircularProgress />

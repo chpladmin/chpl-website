@@ -9,7 +9,7 @@ import InfoIcon from '@mui/icons-material/Info';
 
 import { useFetchConformanceMethodsActivity } from 'api/activity';
 import ChplSystemMaintenanceActivity from 'components/activity/system-maintenance-activity';
-import { resultCardSx, standaloneResultsHeaderSx } from 'components/system-maintenance/results-styles';
+import { resultCardSx, standaloneResultsHeaderSx } from 'components/util/results-styles';
 import {
   ChplSearchResultCard,
   ChplSearchResultControls,
@@ -58,7 +58,6 @@ function ChplConformanceMethodsView({ dispatch, conformanceMethods: initialConfo
         pageEnd={conformanceMethods.length}
         wrapActions
         showEmptyState
-        showActionsWhenEmpty
         sx={standaloneResultsHeaderSx}
       >
         { conformanceMethods.length > 0

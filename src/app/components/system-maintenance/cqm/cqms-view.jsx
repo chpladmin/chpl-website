@@ -3,7 +3,7 @@ import { Box, IconButton } from '@mui/material';
 import InfoIcon from '@mui/icons-material/Info';
 import { arrayOf } from 'prop-types';
 
-import { resultCardSx, standaloneResultsHeaderSx } from 'components/system-maintenance/results-styles';
+import { resultCardSx, standaloneResultsHeaderSx } from 'components/util/results-styles';
 import {
   ChplSearchResultCard,
   ChplSearchResultControls,
@@ -57,12 +57,14 @@ function ChplCqmsView({ cqms: initialCqms }) {
         showEmptyState
         sx={standaloneResultsHeaderSx}
       >
-        <ChplSortControls
-          sortOptions={sortOptions}
-          orderBy={orderBy}
-          order={order}
-          onSort={handleSort}
-        />
+        { cqms.length > 0 && (
+          <ChplSortControls
+            sortOptions={sortOptions}
+            orderBy={orderBy}
+            order={order}
+            onSort={handleSort}
+          />
+        )}
       </ChplSearchResultControls>
       <Box>
         { cqms

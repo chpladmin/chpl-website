@@ -11,7 +11,7 @@ import ChplAnnouncementEdit from './announcement-edit';
 
 import { useFetchAnnouncementsActivity } from 'api/activity';
 import ChplSystemMaintenanceActivity from 'components/activity/system-maintenance-activity';
-import { resultCardSx, standaloneResultsHeaderSx } from 'components/system-maintenance/results-styles';
+import { cardSx, resultCardSx, standaloneResultsHeaderSx } from 'components/util/results-styles';
 import { ChplSearchResultCard, ChplSearchResultControls } from 'components/util';
 import { getDisplayDateFormat } from 'services/date-util';
 import { UserContext } from 'shared/contexts';
@@ -75,9 +75,9 @@ function ChplAnnouncementsView({ announcements: initialAnnouncements = [], dispa
   };
 
   return (
-    <Card style={{ overflow: 'visible' }}>
+    <Card sx={cardSx}>
       <CardHeader style={{ paddingLeft: '16px' }} title={getTitle()} />
-      <CardContent style={{ overflow: 'visible' }}>
+      <CardContent sx={cardSx}>
         { announcement
           && (
             <Box sx={styles.actionContainer}>
@@ -94,7 +94,6 @@ function ChplAnnouncementsView({ announcements: initialAnnouncements = [], dispa
                 recordCount={announcements.length}
                 pageStart={1}
                 pageEnd={announcements.length}
-                showActionsWhenEmpty
                 wrapActions
                 showEmptyState
                 sx={standaloneResultsHeaderSx}

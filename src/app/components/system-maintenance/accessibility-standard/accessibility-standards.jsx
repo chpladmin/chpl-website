@@ -19,6 +19,7 @@ import {
   usePutAccessibilityStandard,
 } from 'api/standards';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
+import { cardSx } from 'components/util/results-styles';
 
 function ChplAccessibilityStandards() {
   const { data, isLoading, isSuccess } = useFetchAccessibilityStandards();
@@ -103,7 +104,7 @@ function ChplAccessibilityStandards() {
 
   if (activeAccessibilityStandard) {
     return (
-      <Card style={{ overflow: 'visible' }}>
+      <Card sx={cardSx}>
         <CardHeader title={(
           <>
             <AccessibilityNewOutlinedIcon style={{ verticalAlign: 'middle', marginRight: '8px' }} />
@@ -111,7 +112,7 @@ function ChplAccessibilityStandards() {
           </>
 )}
         />
-        <CardContent style={{ overflow: 'visible' }}>
+        <CardContent sx={cardSx}>
           <ChplAccessibilityStandardEdit
             accessibilityStandard={activeAccessibilityStandard}
             dispatch={handleDispatch}
@@ -133,7 +134,7 @@ function ChplAccessibilityStandards() {
   }
 
   return (
-    <Card style={{ overflow: 'visible' }}>
+    <Card sx={cardSx}>
       <CardHeader
         style={{ paddingLeft: '16px' }}
         title={(
@@ -143,7 +144,7 @@ function ChplAccessibilityStandards() {
           </>
 )}
       />
-      <CardContent style={{ overflow: 'visible' }}>
+      <CardContent sx={cardSx}>
         { (deleteAccessibilityStandard.isLoading || postAccessibilityStandard.isLoading || putAccessibilityStandard.isLoading)
           && (
             <CircularProgress />

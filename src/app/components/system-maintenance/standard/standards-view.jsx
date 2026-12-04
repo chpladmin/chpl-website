@@ -8,7 +8,7 @@ import InfoIcon from '@mui/icons-material/Info';
 import { useFetchStandardsActivity } from 'api/activity';
 import ChplSystemMaintenanceActivity from 'components/activity/system-maintenance-activity';
 import { ChplFilterLayout, ChplFilterSearchBar, useFilterContext } from 'components/filter';
-import { resultCardSx, resultsHeaderSx } from 'components/system-maintenance/results-styles';
+import { resultCardSx, resultsHeaderSx } from 'components/util/results-styles';
 import {
   ChplSearchResultCard,
   ChplSearchResultControls,
@@ -75,7 +75,6 @@ function ChplStandardsView({ dispatch, standards: initialStandards }) {
       <ChplFilterLayout>
         <ChplSearchResultControls
           showEmptyState
-          showActionsWhenEmpty
           sx={resultsHeaderSx}
           wrapActions
           recordCount={standards.length}

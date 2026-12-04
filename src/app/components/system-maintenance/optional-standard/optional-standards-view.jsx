@@ -3,7 +3,7 @@ import { Box, IconButton } from '@mui/material';
 import { arrayOf, shape } from 'prop-types';
 import InfoIcon from '@mui/icons-material/Info';
 
-import { resultCardSx, resultsHeaderSx } from 'components/system-maintenance/results-styles';
+import { resultCardSx, resultsHeaderSx } from 'components/util/results-styles';
 import {
   ChplSearchResultCard,
   ChplSearchResultControls,
@@ -67,12 +67,14 @@ function ChplOptionalStandardsView({ optionalStandards: initialOptionalStandards
           showEmptyState
           sx={resultsHeaderSx}
         >
-          <ChplSortControls
-            sortOptions={sortOptions}
-            orderBy={orderBy}
-            order={order}
-            onSort={handleSort}
-          />
+          { optionalStandards.length > 0 && (
+            <ChplSortControls
+              sortOptions={sortOptions}
+              orderBy={orderBy}
+              order={order}
+              onSort={handleSort}
+            />
+          )}
         </ChplSearchResultControls>
         <Box>
           { optionalStandards

@@ -10,7 +10,7 @@ import InfoIcon from '@mui/icons-material/Info';
 import { useFetchSvapsActivity } from 'api/activity';
 import ChplSystemMaintenanceActivity from 'components/activity/system-maintenance-activity';
 import { ChplFilterLayout, ChplFilterSearchBar, useFilterContext } from 'components/filter';
-import { resultCardSx, resultsHeaderSx } from 'components/system-maintenance/results-styles';
+import { resultCardSx, resultsHeaderSx } from 'components/util/results-styles';
 import {
   ChplSearchResultCard,
   ChplSearchResultControls,
@@ -75,7 +75,6 @@ function ChplSvapsView({ dispatch, svaps: initialSvaps }) {
           fadeBackground={palette.white}
           wrapActions
           showEmptyState
-          showActionsWhenEmpty
           sx={resultsHeaderSx}
         >
           { svaps.length > 0
@@ -89,7 +88,7 @@ function ChplSvapsView({ dispatch, svaps: initialSvaps }) {
             )}
           <ChplSystemMaintenanceActivity
             fetch={useFetchSvapsActivity}
-            title="SVAP"
+            title="SVAPs"
           />
           { hasAnyRole(['chpl-admin', 'chpl-onc']) && (
             <Button

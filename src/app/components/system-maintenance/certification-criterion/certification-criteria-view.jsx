@@ -3,7 +3,7 @@ import { Box } from '@mui/material';
 import { arrayOf } from 'prop-types';
 
 import { ChplFilterLayout, ChplFilterSearchBar, useFilterContext } from 'components/filter';
-import { resultCardSx, resultsHeaderSx } from 'components/system-maintenance/results-styles';
+import { resultCardSx, resultsHeaderSx } from 'components/util/results-styles';
 import {
   ChplLink,
   ChplSearchResultCard,
@@ -103,12 +103,14 @@ function ChplCertificationCriteriaView({ certificationCriteria: initialCertifica
           pageEnd={certificationCriteria.length}
           fadeBackground={palette.white}
         >
-          <ChplSortControls
-            sortOptions={sortOptions}
-            orderBy={orderBy}
-            order={order}
-            onSort={handleSort}
-          />
+          { certificationCriteria.length > 0 && (
+            <ChplSortControls
+              sortOptions={sortOptions}
+              orderBy={orderBy}
+              order={order}
+              onSort={handleSort}
+            />
+          )}
         </ChplSearchResultControls>
         <Box>
           {certificationCriteria

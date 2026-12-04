@@ -7,6 +7,7 @@ import {
   Divider,
   List,
   ListItem,
+  ListItemButton,
   ListItemText,
   Typography,
 } from '@mui/material';
@@ -214,7 +215,7 @@ const baseItems = [{
   id: 'svaps',
   primary: 'SVAPs',
   secondary: 'Add and update SVAP values for use by ONC-ACBs on each listing',
-  icon: <ChplToolTip title="SVAP"><TrendingUpOutlinedIcon /></ChplToolTip>,
+  icon: <ChplToolTip title="SVAPs"><TrendingUpOutlinedIcon /></ChplToolTip>,
 }, {
   id: 'systemJobs',
   primary: 'System Jobs',
@@ -331,8 +332,13 @@ function ChplSystemMaintenance() {
                             .filter((item) => item.showInList !== false && (!item.roles || hasAnyRole(item.roles)))
                             .map((item, index) => (
                               <React.Fragment key={item.id}>
-                                <ListItem>
-                                  <ListItemText sx={styles.maintenanceItemsText} primary={`${item.primary}:`} secondary={item.secondary} />
+                                <ListItem disablePadding>
+                                  <ListItemButton
+                                    id={`system-maintenance-home-${item.id}`}
+                                    onClick={() => navigate(item.id)}
+                                  >
+                                    <ListItemText sx={styles.maintenanceItemsText} primary={`${item.primary}:`} secondary={item.secondary} />
+                                  </ListItemButton>
                                 </ListItem>
                                 { index < maintenanceItems.length - 1 && <Divider component="li" /> }
                               </React.Fragment>

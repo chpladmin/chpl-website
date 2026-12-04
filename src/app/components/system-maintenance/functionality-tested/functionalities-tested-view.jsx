@@ -8,7 +8,7 @@ import InfoIcon from '@mui/icons-material/Info';
 import { useFetchFunctionalitiesTestedActivity } from 'api/activity';
 import ChplSystemMaintenanceActivity from 'components/activity/system-maintenance-activity';
 import { ChplFilterLayout, ChplFilterSearchBar, useFilterContext } from 'components/filter';
-import { resultCardSx, resultsHeaderSx } from 'components/system-maintenance/results-styles';
+import { resultCardSx, resultsHeaderSx } from 'components/util/results-styles';
 import {
   ChplSearchResultCard,
   ChplSearchResultControls,
@@ -82,12 +82,14 @@ function ChplFunctionalitiesTestedView({ dispatch, functionalitiesTested: initia
           pageEnd={functionalitiesTested.length}
           fadeBackground={palette.white}
         >
-          <ChplSortControls
-            sortOptions={sortOptions}
-            orderBy={orderBy}
-            order={order}
-            onSort={handleSort}
-          />
+          { functionalitiesTested.length > 0 && (
+            <ChplSortControls
+              sortOptions={sortOptions}
+              orderBy={orderBy}
+              order={order}
+              onSort={handleSort}
+            />
+          )}
           <ChplSystemMaintenanceActivity
             fetch={useFetchFunctionalitiesTestedActivity}
             title="Functionalities Tested"

@@ -11,6 +11,7 @@ import ChplTestDataView from './test-data-view';
 
 import { useFetchTestData } from 'api/standards';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
+import { cardSx } from 'components/util/results-styles';
 
 function ChplTestData() {
   const { data, isLoading, isSuccess } = useFetchTestData();
@@ -32,7 +33,7 @@ function ChplTestData() {
   }
 
   return (
-    <Card style={{ overflow: 'visible' }}>
+    <Card sx={cardSx}>
       <CardHeader
         style={{ paddingLeft: '16px' }}
         title={(
@@ -42,7 +43,7 @@ function ChplTestData() {
           </>
 )}
       />
-      <CardContent style={{ overflow: 'visible' }}>
+      <CardContent sx={cardSx}>
         <ChplTestDataView
           testData={testData}
         />

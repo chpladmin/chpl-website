@@ -84,16 +84,6 @@ const styles = {
     position: 'relative',
     zIndex: 2,
   },
-  emptyContent: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    textAlign: 'center',
-    gap: '8px',
-  },
-  emptyIcon: {
-    fontSize: '2rem',
-  },
   content: {
     minWidth: 0,
     position: 'relative',
