@@ -6,7 +6,7 @@ import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import PlayArrowOutlinedIcon from '@mui/icons-material/PlayArrowOutlined';
 import { arrayOf, func } from 'prop-types';
 
-import { resultCardSx, standaloneResultsHeaderSx } from 'components/system-maintenance/results-styles';
+import { cardSx, resultCardSx, standaloneResultsHeaderSx } from 'components/util/results-styles';
 import {
   ChplSearchResultCard,
   ChplSearchResultControls,
@@ -35,7 +35,7 @@ function ChplSystemJobTypesView(props) {
   };
 
   return (
-    <Card style={{ overflow: 'visible' }}>
+    <Card sx={cardSx}>
       <CardHeader
         style={{ paddingLeft: '16px' }}
         title={(
@@ -45,7 +45,7 @@ function ChplSystemJobTypesView(props) {
           </>
         )}
       />
-      <CardContent style={{ overflow: 'visible' }}>
+      <CardContent sx={cardSx}>
         <ChplSearchResultControls
           recordCount={jobTypes.length}
           pageStart={1}

@@ -8,7 +8,7 @@ import Moment from 'react-moment';
 import { arrayOf, func } from 'prop-types';
 
 import ChplActionBarConfirmation from 'components/action-bar/action-bar-confirmation';
-import { resultCardSx, standaloneResultsHeaderSx } from 'components/system-maintenance/results-styles';
+import { cardSx, resultCardSx, standaloneResultsHeaderSx } from 'components/util/results-styles';
 import { ChplSearchResultCard, ChplSearchResultControls, ChplSortControls } from 'components/util';
 import { sortComparator } from 'components/util/sortable-headers';
 import { scheduledSystemTrigger } from 'shared/prop-types';
@@ -95,7 +95,7 @@ function ChplSystemTriggersView({
           pendingMessage={pendingMessage}
         />
         )}
-      <Card style={{ overflow: 'visible' }}>
+      <Card sx={cardSx}>
         <CardHeader
           style={{ paddingLeft: '16px' }}
           title={(
@@ -105,7 +105,7 @@ function ChplSystemTriggersView({
             </>
           )}
         />
-        <CardContent style={{ overflow: 'visible' }}>
+        <CardContent sx={cardSx}>
           <>
             {' '}
             { (triggers.length === 0)

@@ -73,8 +73,16 @@ const standaloneResultsHeaderSx = {
   },
 };
 
+// The cards that wrap a System Maintenance or Jobs page must not clip, or the
+// sticky results header inside them could not stick to the viewport
+const cardSx = {
+  overflow: 'visible',
+};
+
 const resultCardSx = {
   border,
 };
 
-export { resultCardSx, resultsHeaderSx, standaloneResultsHeaderSx };
+export {
+  cardSx, resultCardSx, resultsHeaderSx, standaloneResultsHeaderSx,
+};

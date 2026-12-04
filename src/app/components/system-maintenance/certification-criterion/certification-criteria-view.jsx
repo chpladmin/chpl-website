@@ -3,7 +3,7 @@ import { Box } from '@mui/material';
 import { arrayOf } from 'prop-types';
 
 import { ChplFilterLayout, ChplFilterSearchBar, useFilterContext } from 'components/filter';
-import { resultCardSx, resultsHeaderSx } from 'components/system-maintenance/results-styles';
+import { resultCardSx, resultsHeaderSx } from 'components/util/results-styles';
 import {
   ChplLink,
   ChplSearchResultCard,

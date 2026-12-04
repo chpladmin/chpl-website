@@ -5,7 +5,7 @@ import { arrayOf, func, object } from 'prop-types';
 
 import { useFetchApiKeyActivity } from 'api/activity';
 import ChplSystemMaintenanceActivity from 'components/activity/system-maintenance-activity';
-import { resultCardSx, standaloneResultsHeaderSx } from 'components/system-maintenance/results-styles';
+import { resultCardSx, standaloneResultsHeaderSx } from 'components/util/results-styles';
 import { ChplSearchResultCard, ChplSearchResultControls, ChplSortControls } from 'components/util';
 import { sortComparator } from 'components/util/sortable-headers';
 import { getDisplayDateFormat } from 'services/date-util';

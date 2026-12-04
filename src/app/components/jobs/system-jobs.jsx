@@ -24,6 +24,7 @@ import {
   usePostOneTimeTrigger,
 } from 'api/jobs';
 import ChplSystemMaintenanceLoading, { ChplSystemMaintenanceResults } from 'components/system-maintenance/system-maintenance-loading';
+import { cardSx } from 'components/util/results-styles';
 import { UserContext } from 'shared/contexts';
 import { palette } from 'themes';
 
@@ -159,9 +160,9 @@ function ChplJobs() {
 
   if (job) {
     return (
-      <Card style={{ overflow: 'visible' }}>
+      <Card sx={cardSx}>
         <CardHeader title="Schedule System Job" />
-        <CardContent style={{ overflow: 'visible' }}>
+        <CardContent sx={cardSx}>
           <ChplJobEdit
             job={job}
             dispatch={handleDispatch}
@@ -179,7 +180,7 @@ function ChplJobs() {
   }
 
   return (
-    <Card style={{ overflow: 'visible' }}>
+    <Card sx={cardSx}>
       <CardHeader
         style={{ paddingLeft: '16px' }}
         title={(
@@ -189,7 +190,7 @@ function ChplJobs() {
           </>
         )}
       />
-      <CardContent style={{ overflow: 'visible' }}>
+      <CardContent sx={cardSx}>
         <Box sx={styles.container}>
           { systemQuery.isSuccess
             && (

@@ -16,6 +16,7 @@ import {
   subscriptionSubjects,
   subscriptionTypes,
 } from 'components/filter/filters';
+import { cardSx } from 'components/util/results-styles';
 import { FlagContext } from 'shared/contexts';
 
 const staticFilters = [{
@@ -73,7 +74,7 @@ function ChplSubscriptions() {
       filters={filters}
       storageKey="storageKey-manageSubscriptionsPage"
     >
-      <Card style={{ overflow: 'visible' }}>
+      <Card sx={cardSx}>
         <CardHeader
           style={{ paddingLeft: '16px' }}
           title={(
@@ -83,7 +84,7 @@ function ChplSubscriptions() {
             </>
           )}
         />
-        <CardContent style={{ overflow: 'visible' }}>
+        <CardContent sx={cardSx}>
           <ChplSubscriptionsView
             analytics={analytics}
           />

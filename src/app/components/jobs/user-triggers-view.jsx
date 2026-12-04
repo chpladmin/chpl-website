@@ -5,7 +5,7 @@ import {
 import EditIcon from '@mui/icons-material/Edit';
 import { arrayOf, func } from 'prop-types';
 
-import { resultCardSx, standaloneResultsHeaderSx } from 'components/system-maintenance/results-styles';
+import { cardSx, resultCardSx, standaloneResultsHeaderSx } from 'components/util/results-styles';
 import {
   ChplSearchResultCard,
   ChplSearchResultControls,
@@ -57,9 +57,9 @@ function ChplUserTriggersView({
   };
 
   return (
-    <Card style={{ overflow: 'visible' }}>
+    <Card sx={cardSx}>
       <CardHeader title="Currently Scheduled Reports" />
-      <CardContent style={{ overflow: 'visible' }}>
+      <CardContent sx={cardSx}>
         <>
           { (triggers.length === 0)
             && (

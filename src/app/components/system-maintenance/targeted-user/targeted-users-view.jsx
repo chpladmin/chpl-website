@@ -17,7 +17,7 @@ import { useSelector } from 'react-redux';
 import { useFetchTargetedUsers } from 'api/standards';
 import { ChplFilterLayout, ChplFilterSearchBar, useFilterContext } from 'components/filter';
 import { usePageState } from 'components/page-state';
-import { resultCardSx, resultsHeaderSx } from 'components/system-maintenance/results-styles';
+import { resultCardSx, resultsHeaderSx } from 'components/util/results-styles';
 import {
   ChplLoadingCards,
   ChplPagination,

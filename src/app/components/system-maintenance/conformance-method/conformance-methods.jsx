@@ -20,6 +20,7 @@ import {
   usePutConformanceMethod,
 } from 'api/standards';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
+import { cardSx } from 'components/util/results-styles';
 
 function ChplConformanceMethods() {
   const { data, isLoading, isSuccess } = useFetchConformanceMethods();
@@ -110,7 +111,7 @@ function ChplConformanceMethods() {
 
   if (activeConformanceMethod) {
     return (
-      <Card style={{ overflow: 'visible' }}>
+      <Card sx={cardSx}>
         <CardHeader title={(
           <>
             <AccountBalanceOutlinedIcon style={{ verticalAlign: 'middle', marginRight: '8px' }} />
@@ -118,7 +119,7 @@ function ChplConformanceMethods() {
           </>
 )}
         />
-        <CardContent style={{ overflow: 'visible' }}>
+        <CardContent sx={cardSx}>
           <ChplConformanceMethodEdit
             conformanceMethod={activeConformanceMethod}
             dispatch={handleDispatch}
@@ -143,7 +144,7 @@ function ChplConformanceMethods() {
   }
 
   return (
-    <Card style={{ overflow: 'visible' }}>
+    <Card sx={cardSx}>
       <CardHeader
         style={{ paddingLeft: '16px' }}
         title={(
@@ -153,7 +154,7 @@ function ChplConformanceMethods() {
           </>
 )}
       />
-      <CardContent style={{ overflow: 'visible' }}>
+      <CardContent sx={cardSx}>
         { (deleteConformanceMethod.isLoading || postConformanceMethod.isLoading || putConformanceMethod.isLoading)
             && (
               <CircularProgress />

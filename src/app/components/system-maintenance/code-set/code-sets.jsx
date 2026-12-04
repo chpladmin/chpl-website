@@ -19,6 +19,7 @@ import {
   usePutCodeSet,
 } from 'api/standards';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
+import { cardSx } from 'components/util/results-styles';
 
 function ChplCodeSets() {
   const { data, isLoading, isSuccess } = useFetchCodeSets();
@@ -110,7 +111,7 @@ function ChplCodeSets() {
 
   if (activeCodeSet) {
     return (
-      <Card style={{ overflow: 'visible' }}>
+      <Card sx={cardSx}>
         <CardHeader title={(
           <>
             <SettingsEthernetIcon style={{ verticalAlign: 'middle', marginRight: '8px' }} />
@@ -118,7 +119,7 @@ function ChplCodeSets() {
           </>
 )}
         />
-        <CardContent style={{ overflow: 'visible' }}>
+        <CardContent sx={cardSx}>
           <ChplCodeSetEdit
             codeSet={activeCodeSet}
             dispatch={handleDispatch}
@@ -142,7 +143,7 @@ function ChplCodeSets() {
   }
 
   return (
-    <Card style={{ overflow: 'visible' }}>
+    <Card sx={cardSx}>
       <CardHeader
         style={{ paddingLeft: '16px' }}
         title={(
@@ -152,7 +153,7 @@ function ChplCodeSets() {
           </>
 )}
       />
-      <CardContent style={{ overflow: 'visible' }}>
+      <CardContent sx={cardSx}>
         <ChplCodeSetsView
           codeSets={codeSets}
           dispatch={handleDispatch}

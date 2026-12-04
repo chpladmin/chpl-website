@@ -26,6 +26,7 @@ import {
 import { certificationCriteriaIds } from 'components/filter/filters';
 import { getRadioValueEntry } from 'components/filter/filters/value-entries';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
+import { cardSx } from 'components/util/results-styles';
 
 const staticFilters = [{
   ...defaultFilter,
@@ -144,7 +145,7 @@ function ChplSvaps() {
 
   if (activeSvap) {
     return (
-      <Card style={{ overflow: 'visible' }}>
+      <Card sx={cardSx}>
         <CardHeader title={(
           <>
             <TrendingUpOutlinedIcon style={{ verticalAlign: 'middle', marginRight: '8px' }} />
@@ -152,7 +153,7 @@ function ChplSvaps() {
           </>
 )}
         />
-        <CardContent style={{ overflow: 'visible' }}>
+        <CardContent sx={cardSx}>
           <ChplSvapEdit
             svap={activeSvap}
             dispatch={handleDispatch}
@@ -187,7 +188,7 @@ function ChplSvaps() {
       isLoading={filtersLoading}
       storageKey="storageKey-svapManagement"
     >
-      <Card style={{ overflow: 'visible' }}>
+      <Card sx={cardSx}>
         <CardHeader
           style={{ paddingLeft: '16px' }}
           title={(
@@ -197,7 +198,7 @@ function ChplSvaps() {
             </>
 )}
         />
-        <CardContent style={{ overflow: 'visible' }}>
+        <CardContent sx={cardSx}>
           { (deleteSvap.isLoading || postSvap.isLoading || putSvap.isLoading)
             && (
               <CircularProgress />
