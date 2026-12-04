@@ -96,7 +96,7 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Log in to GHCR
         uses: docker/login-action@v3
@@ -186,7 +186,7 @@ jobs:
 
       - name: Set up Docker Buildx
         if: hashFiles('docker/Dockerfile.maint') != ''
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Log in to GHCR
         if: hashFiles('docker/Dockerfile.maint') != ''
