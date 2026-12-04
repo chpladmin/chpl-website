@@ -125,6 +125,7 @@ fi
 
 # Build the Teams cards (card-NN.json). Prints counts only unless SHOW_FINDINGS=1.
 digest_args=(--manifest "$(native_path "$OUT_DIR/manifest.json")" --run-url "$RUN_URL"
+             --title "Nightly security scan: ${IMAGE##*/}"
              --out-dir "$(native_path "$OUT_DIR/cards")")
 [ "$SHOW_FINDINGS" = 1 ] && digest_args+=(--text)
 rm -rf "$OUT_DIR/cards"

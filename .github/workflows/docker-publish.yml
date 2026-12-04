@@ -48,10 +48,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: '24'
 
@@ -70,10 +70,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: '24'
 
@@ -93,13 +93,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Log in to GHCR
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -125,15 +125,15 @@ jobs:
       #                         branch (latest-development, latest-qa, latest-staging,
       #                         latest-production once triggered from those branches)
       - name: Build and push
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: docker/Dockerfile
           push: true
-          # build-push-action v6 enables these by default, which each push a
-          # separate untagged provenance/SBOM manifest to GHCR alongside the
-          # real image - not needed here, so turned off to keep the package
-          # version list clean.
+          # build-push-action adds a provenance attestation by default, and an
+          # SBOM when asked. Each is pushed as a separate untagged manifest to
+          # GHCR alongside the real image - not needed here, so both are
+          # turned off to keep the package version list clean.
           provenance: false
           sbom: false
           tags: |
@@ -153,11 +153,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Set up Node
         if: hashFiles('docker/Dockerfile.maint') != ''
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: '24'
 
@@ -186,11 +186,11 @@ jobs:
 
       - name: Set up Docker Buildx
         if: hashFiles('docker/Dockerfile.maint') != ''
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Log in to GHCR
         if: hashFiles('docker/Dockerfile.maint') != ''
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -215,7 +215,7 @@ jobs:
       #                               latest-maint-development)
       - name: Build and push (maintenance image)
         if: hashFiles('docker/Dockerfile.maint') != ''
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: docker
           file: docker/Dockerfile.maint
