@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Web UI for CHPL (Certified Health IT Product List), a healthit.gov site. A React single-page app routed with @uirouter/react. It was an AngularJS 1.8 shell until the router migration; if you find a stray reference to Angular, it is stale. Yarn 2+ (`packageManager: yarn@4.18.0`) is required — run `corepack enable` if `yarn` isn't already the right version.
+Web UI for CHPL (Certified Health IT Product List), a healthit.gov site. A React single-page app routed with @uirouter/react. Yarn 2+ (`packageManager: yarn@4.18.0`) is required — run `corepack enable` if `yarn` isn't already the right version.
 
 ## Commands
 
@@ -22,7 +22,7 @@ yarn test                           # jest + @testing-library/react in jsdom
 
 Tests run on jest + `@testing-library/react` in a jsdom environment, configured in `jest.config.js` with shared setup and asset stubs under `test/`.
 
-Coverage is still thin: it started with the `@uirouter/react` integration, added so the routing migration could be verified without a browser. **Grow it with every significant change.** Whenever a change alters functionality in a meaningful way, add tests that cover both sides of it:
+Coverage is still thin. **Grow it with every significant change.** Whenever a change alters functionality in a meaningful way, add tests that cover both sides of it:
 
 - **Before:** the existing behavior that must keep working, pinned so the change can't silently break it.
 - **After:** the new or changed behavior itself.
@@ -46,7 +46,7 @@ Note that this is separate from the local dev-server targets above: `yarn start:
 
 ## Architecture
 
-**This is a React app.** AngularJS is gone. `src/app/index.js` configures the router and mounts a single React root into `#root`; routing is `@uirouter/react`.
+**This is a React app.** AngularJS has been removed; if you find any leftover AngularJS code or references, remove them. `src/app/index.js` configures the router and mounts a single React root into `#root`; routing is `@uirouter/react`.
 
 ### Routing
 
@@ -62,7 +62,7 @@ Everything router-related lives in `src/app/router/`:
 
 Things worth knowing before changing routes:
 
-- **URLs are hash-based** (`#/search`) via `hashLocationPlugin`, matching what AngularJS produced. A lot of markup hard-codes `#/...` hrefs, so switching to pushState is not a small change.
+- **URLs are hash-based** (`#/search`) via `hashLocationPlugin`. A lot of markup hard-codes `#/...` hrefs, so switching to pushState is not a small change.
 - **A parent state with no `component` renders nothing**, including its children. Parents that only host a child must use `PassthroughView`; there is a test asserting both halves of this.
 - **Url params do not reach components as props.** `UIView` forwards resolves (and `transition`), not params, so a state needing `id` declares a resolve for it.
 - **`data` is inherited from parent states through the prototype chain.** Two surveillance states get their `roles` this way, so never spread or serialise a state's `data` — the inherited keys vanish and the route opens up. `router/configure.test.jsx` pins the effective role gate for every protected state.
@@ -75,7 +75,7 @@ Most pages/features under `src/app/pages/**` and `src/app/components/**` split i
 - `x.jsx` — the container: fetches data via react-query hooks from `api/*`, holds local state/context, has no markup logic of its own. A route points straight at it, and a page renders its own `ChplPageHeader` / `ChplPageBody`.
 - `x-view.jsx` — presentational component, receives data/handlers as props.
 
-Don't add a `x-wrapper.jsx` that only passes props through to `x.jsx`. Those existed to bridge AngularJS, and `AppWrapper` is mounted once in `router/app-root.jsx`, not per page. When a component is a page on its own route but is also embedded in other pages without the page frame, its route gets a `x-page.jsx` that adds the frame around it (e.g. `components/change-request/change-requests-page.jsx`). The remaining `*-wrapper.jsx` files are real providers (`app-wrapper`, `api-wrapper`, `flag-wrapper`, `user-wrapper`, `snackbar-wrapper`, `url-checker-wrapper`).
+Don't add a `x-wrapper.jsx` that only passes props through to `x.jsx`; `AppWrapper` is mounted once in `router/app-root.jsx`, not per page. When a component is a page on its own route but is also embedded in other pages without the page frame, its route gets a `x-page.jsx` that adds the frame around it (e.g. `components/change-request/change-requests-page.jsx`). The remaining `*-wrapper.jsx` files are real providers (`app-wrapper`, `api-wrapper`, `flag-wrapper`, `user-wrapper`, `snackbar-wrapper`, `url-checker-wrapper`).
 
 ### Loading states
 
@@ -112,7 +112,7 @@ Two exceptions keep exact comparisons:
 
 ### Webpack entry point
 
-`webpack.config.js` defines a single `app` entry. It used to define ten, one per page area, but those existed only to register AngularJS modules and each pulled in a duplicate copy of the shared code.
+`webpack.config.js` defines a single `app` entry. Don't add per-area entries: each one pulls in its own duplicate copy of the shared code.
 
 ### Build-time globals
 
