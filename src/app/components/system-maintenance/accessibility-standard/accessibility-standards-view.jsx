@@ -51,7 +51,6 @@ function ChplAccessibilityStandardsView({ dispatch, accessibilityStandards: init
         pageEnd={accessibilityStandards.length}
         wrapActions
         showEmptyState
-        showActionsWhenEmpty
         sx={standaloneResultsHeaderSx}
       >
         { accessibilityStandards.length > 0

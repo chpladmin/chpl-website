@@ -51,7 +51,6 @@ function ChplUcdProcessesView({ dispatch, ucdProcesses: initialUcdProcesses }) {
         pageEnd={ucdProcesses.length}
         wrapActions
         showEmptyState
-        showActionsWhenEmpty
         sx={standaloneResultsHeaderSx}
       >
         { ucdProcesses.length > 0

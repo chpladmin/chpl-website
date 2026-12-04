@@ -75,7 +75,6 @@ function ChplSvapsView({ dispatch, svaps: initialSvaps }) {
           fadeBackground={palette.white}
           wrapActions
           showEmptyState
-          showActionsWhenEmpty
           sx={resultsHeaderSx}
         >
           { svaps.length > 0

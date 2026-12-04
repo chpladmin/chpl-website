@@ -54,12 +54,14 @@ function ChplSystemJobTypesView(props) {
           showEmptyState
           sx={standaloneResultsHeaderSx}
         >
-          <ChplSortControls
-            sortOptions={sortOptions}
-            orderBy={orderBy}
-            order={order}
-            onSort={handleTableSort}
-          />
+          { jobTypes.length > 0 && (
+            <ChplSortControls
+              sortOptions={sortOptions}
+              orderBy={orderBy}
+              order={order}
+              onSort={handleTableSort}
+            />
+          )}
         </ChplSearchResultControls>
         <Box sx={{ padding: '0 16px' }}>
           { jobTypes.map((item) => (

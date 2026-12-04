@@ -58,7 +58,6 @@ function ChplConformanceMethodsView({ dispatch, conformanceMethods: initialConfo
         pageEnd={conformanceMethods.length}
         wrapActions
         showEmptyState
-        showActionsWhenEmpty
         sx={standaloneResultsHeaderSx}
       >
         { conformanceMethods.length > 0

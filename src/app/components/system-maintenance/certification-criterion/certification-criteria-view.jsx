@@ -103,12 +103,14 @@ function ChplCertificationCriteriaView({ certificationCriteria: initialCertifica
           pageEnd={certificationCriteria.length}
           fadeBackground={palette.white}
         >
-          <ChplSortControls
-            sortOptions={sortOptions}
-            orderBy={orderBy}
-            order={order}
-            onSort={handleSort}
-          />
+          { certificationCriteria.length > 0 && (
+            <ChplSortControls
+              sortOptions={sortOptions}
+              orderBy={orderBy}
+              order={order}
+              onSort={handleSort}
+            />
+          )}
         </ChplSearchResultControls>
         <Box>
           {certificationCriteria

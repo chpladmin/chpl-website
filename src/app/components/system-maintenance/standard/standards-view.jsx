@@ -75,7 +75,6 @@ function ChplStandardsView({ dispatch, standards: initialStandards }) {
       <ChplFilterLayout>
         <ChplSearchResultControls
           showEmptyState
-          showActionsWhenEmpty
           sx={resultsHeaderSx}
           wrapActions
           recordCount={standards.length}

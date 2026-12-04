@@ -71,12 +71,14 @@ function ChplG1g2View({ g1g2: initialG1g2 }) {
           pageEnd={g1g2.length}
           fadeBackground={palette.white}
         >
-          <ChplSortControls
-            sortOptions={sortOptions}
-            orderBy={orderBy}
-            order={order}
-            onSort={handleSort}
-          />
+          { g1g2.length > 0 && (
+            <ChplSortControls
+              sortOptions={sortOptions}
+              orderBy={orderBy}
+              order={order}
+              onSort={handleSort}
+            />
+          )}
         </ChplSearchResultControls>
         <Box>
           { g1g2

@@ -57,12 +57,14 @@ function ChplCqmsView({ cqms: initialCqms }) {
         showEmptyState
         sx={standaloneResultsHeaderSx}
       >
-        <ChplSortControls
-          sortOptions={sortOptions}
-          orderBy={orderBy}
-          order={order}
-          onSort={handleSort}
-        />
+        { cqms.length > 0 && (
+          <ChplSortControls
+            sortOptions={sortOptions}
+            orderBy={orderBy}
+            order={order}
+            onSort={handleSort}
+          />
+        )}
       </ChplSearchResultControls>
       <Box>
         { cqms

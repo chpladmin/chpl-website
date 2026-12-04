@@ -85,7 +85,6 @@ function ChplSearchResultControls({
   children = undefined,
   fadeBackground = palette.backgroundPage,
   showEmptyState = false,
-  showActionsWhenEmpty = false,
   sticky = true,
   wrapActions = false,
   sx = undefined,
@@ -121,7 +120,7 @@ function ChplSearchResultControls({
               </Typography>
             )}
         </Box>
-        { (recordCount > 0 || showActionsWhenEmpty) && children
+        { (recordCount > 0 || showEmptyState) && children
           && (
             <Box sx={styles.actions}>
               { children }
@@ -161,7 +160,6 @@ ChplSearchResultControls.propTypes = {
   children: node,
   fadeBackground: string,
   showEmptyState: bool,
-  showActionsWhenEmpty: bool,
   sticky: bool,
   wrapActions: bool,
   sx: shape({}),

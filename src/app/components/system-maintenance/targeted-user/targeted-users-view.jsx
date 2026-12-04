@@ -219,13 +219,15 @@ function ChplTargetedUsersView({ certificationStatuses: initialStatuses }) {
                 pageEnd={pageEnd}
                 fadeBackground={palette.white}
               >
-                <ChplSortControls
-                  sortOptions={sortOptions}
-                  orderBy={orderBy}
-                  order={sortDescending ? 'desc' : 'asc'}
-                  onSort={handleSort}
-                  isUpdating={isUpdating}
-                />
+                { recordCount > 0 && (
+                  <ChplSortControls
+                    sortOptions={sortOptions}
+                    orderBy={orderBy}
+                    order={sortDescending ? 'desc' : 'asc'}
+                    onSort={handleSort}
+                    isUpdating={isUpdating}
+                  />
+                )}
                 <Button
                   onClick={downloadTargetedUsers}
                   id="download-targeted-users"

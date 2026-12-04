@@ -82,12 +82,14 @@ function ChplFunctionalitiesTestedView({ dispatch, functionalitiesTested: initia
           pageEnd={functionalitiesTested.length}
           fadeBackground={palette.white}
         >
-          <ChplSortControls
-            sortOptions={sortOptions}
-            orderBy={orderBy}
-            order={order}
-            onSort={handleSort}
-          />
+          { functionalitiesTested.length > 0 && (
+            <ChplSortControls
+              sortOptions={sortOptions}
+              orderBy={orderBy}
+              order={order}
+              onSort={handleSort}
+            />
+          )}
           <ChplSystemMaintenanceActivity
             fetch={useFetchFunctionalitiesTestedActivity}
             title="Functionalities Tested"

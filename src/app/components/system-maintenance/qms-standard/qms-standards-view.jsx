@@ -51,7 +51,6 @@ function ChplQmsStandardsView({ dispatch, qmsStandards: initialQmsStandards }) {
         pageEnd={qmsStandards.length}
         wrapActions
         showEmptyState
-        showActionsWhenEmpty
         sx={standaloneResultsHeaderSx}
       >
         { qmsStandards.length > 0

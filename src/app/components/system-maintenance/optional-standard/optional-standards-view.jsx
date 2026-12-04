@@ -67,12 +67,14 @@ function ChplOptionalStandardsView({ optionalStandards: initialOptionalStandards
           showEmptyState
           sx={resultsHeaderSx}
         >
-          <ChplSortControls
-            sortOptions={sortOptions}
-            orderBy={orderBy}
-            order={order}
-            onSort={handleSort}
-          />
+          { optionalStandards.length > 0 && (
+            <ChplSortControls
+              sortOptions={sortOptions}
+              orderBy={orderBy}
+              order={order}
+              onSort={handleSort}
+            />
+          )}
         </ChplSearchResultControls>
         <Box>
           { optionalStandards

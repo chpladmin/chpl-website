@@ -43,7 +43,6 @@ function ChplCodeSetsView({ dispatch, codeSets: initialCodeSets }) {
         pageEnd={codeSets.length}
         wrapActions
         showEmptyState
-        showActionsWhenEmpty
         sx={standaloneResultsHeaderSx}
       >
         <ChplSystemMaintenanceActivity

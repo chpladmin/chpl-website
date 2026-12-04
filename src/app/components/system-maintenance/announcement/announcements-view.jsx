@@ -94,7 +94,6 @@ function ChplAnnouncementsView({ announcements: initialAnnouncements = [], dispa
                 recordCount={announcements.length}
                 pageStart={1}
                 pageEnd={announcements.length}
-                showActionsWhenEmpty
                 wrapActions
                 showEmptyState
                 sx={standaloneResultsHeaderSx}

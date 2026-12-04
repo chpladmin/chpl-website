@@ -51,7 +51,6 @@ function ChplApiKeysView({ dispatch, apiKeys: initialApiKeys }) {
         pageEnd={apiKeys.length}
         wrapActions
         showEmptyState
-        showActionsWhenEmpty
         sx={standaloneResultsHeaderSx}
       >
         { apiKeys.length > 0

@@ -125,12 +125,14 @@ function ChplSystemTriggersView({
                     showEmptyState
                     sx={standaloneResultsHeaderSx}
                   >
-                    <ChplSortControls
-                      sortOptions={sortOptions}
-                      orderBy={orderBy}
-                      order={order}
-                      onSort={handleSort}
-                    />
+                    { triggers.length > 0 && (
+                      <ChplSortControls
+                        sortOptions={sortOptions}
+                        orderBy={orderBy}
+                        order={order}
+                        onSort={handleSort}
+                      />
+                    )}
                   </ChplSearchResultControls>
                   <Box sx={{ padding: '0 16px' }}>
                     { triggers.map((item) => (
