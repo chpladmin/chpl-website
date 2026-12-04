@@ -12,3 +12,8 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+    # One PR per run for every action bump, instead of one PR each.
+    groups:
+      github-actions:
+        patterns:
+          - "*"
