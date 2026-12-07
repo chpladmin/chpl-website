@@ -193,7 +193,7 @@ function ChplSvaps() {
           style={{ paddingLeft: '16px' }}
           title={(
             <>
-              SVAP
+              SVAPs
               <TrendingUpOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
             </>
 )}
