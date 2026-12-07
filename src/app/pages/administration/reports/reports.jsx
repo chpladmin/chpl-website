@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import {
   Box,
+  Button,
   Card,
   CardContent,
   CardHeader,
@@ -175,6 +176,18 @@ function ChplReports() {
   const [job, setJob] = useState(undefined);
   const [jobTypes, setJobTypes] = useState([]);
   const [userTriggers, setUserTriggers] = useState([]);
+  // TEMPORARY (OCD-5388): a header button toggles the skeleton for a visual check. Remove before committing
+  const [forceSkeleton, setForceSkeleton] = useState(true);
+  const pageHeader = (
+    <ChplPageHeader
+      text="Scheduled Reports"
+      actions={(
+        <Button variant="outlined" onClick={() => setForceSkeleton((on) => !on)}>
+          {`TEMPORARY: skeleton ${forceSkeleton ? 'on' : 'off'}`}
+        </Button>
+      )}
+    />
+  );
 
   useEffect(() => {
     if (acbQuery.isLoading || !acbQuery.isSuccess) { return; }
@@ -246,13 +259,13 @@ function ChplReports() {
   // Both cards wait together, so neither appears beside a skeleton, and so do
   // the ONC-ACBs the scheduled reports are labelled with. The effects above copy
   // each result into state a render after it arrives, so wait for those too
-  if (acbQuery.isLoading || jobTypeQuery.isLoading || userQuery.isLoading
+  if (forceSkeleton || acbQuery.isLoading || jobTypeQuery.isLoading || userQuery.isLoading
       || (acbQuery.data?.acbs?.length > 0 && acbs.length === 0)
       || (jobTypeQuery.data?.some((j) => j.group === 'chplJobs') && jobTypes.length === 0)
       || (userQuery.data?.length > 0 && userTriggers.length === 0)) {
     return (
       <>
-        <ChplPageHeader text="Scheduled Reports" />
+        { pageHeader }
         <ChplPageBody>
           <ChplReportsLoading />
         </ChplPageBody>
@@ -262,7 +275,7 @@ function ChplReports() {
 
   return (
     <>
-      <ChplPageHeader text="Scheduled Reports" />
+      { pageHeader }
       <ChplPageBody>
         { !job
           && (

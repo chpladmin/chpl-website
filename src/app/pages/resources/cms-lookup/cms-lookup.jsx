@@ -153,7 +153,9 @@ function ChplCmsLookup() {
   const dispatch = useDispatch();
   const queries = useFetchListings({ cmsIds });
 
-  const finishedLoading = queries.every((query) => !query.isLoading);
+  // TEMPORARY (OCD-5388): a header button toggles the skeleton for a visual check. Remove before committing
+  const [forceSkeleton, setForceSkeleton] = useState(true);
+  const finishedLoading = !forceSkeleton && queries.every((query) => !query.isLoading);
 
   useEffect(() => {
     setListings(() => queries
@@ -221,7 +223,14 @@ function ChplCmsLookup() {
 
   return (
     <>
-      <ChplPageHeader text="CMS ID Reverse Lookup" />
+      <ChplPageHeader
+        text="CMS ID Reverse Lookup"
+        actions={(
+          <Button variant="outlined" onClick={() => setForceSkeleton((on) => !on)}>
+            {`TEMPORARY: skeleton ${forceSkeleton ? 'on' : 'off'}`}
+          </Button>
+        )}
+      />
       <ChplPageBody>
         <Box display="flex" flexDirection="column" gap="16px">
           <Card>
