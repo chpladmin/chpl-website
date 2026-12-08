@@ -1,5 +1,13 @@
 # Release Notes
 
+## Version 14.14.1
+_7 December 2026_
+
+### User Interface Updates
+* Update Swagger UI to newer version
+
+---
+
 ## Version 14.14.0
 _23 November 2026_
 
