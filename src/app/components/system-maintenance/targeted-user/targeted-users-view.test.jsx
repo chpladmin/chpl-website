@@ -336,10 +336,10 @@ describe('downloading the targeted users', () => {
     expect(downloadButton()).toHaveTextContent('Download information for 1 Targeted User');
   });
 
-  it('is hidden when nothing matches', () => {
+  it('stays available when nothing matches', () => {
     respondWith([], 0);
     renderView();
-    expect(downloadButton()).not.toBeInTheDocument();
+    expect(downloadButton()).toBeInTheDocument();
   });
 
   it('downloads with the API key and the current search, and no sign-in token', () => {
