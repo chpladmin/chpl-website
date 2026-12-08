@@ -8,13 +8,7 @@ import {
   List,
   ListItem,
   ListItemIcon,
-  Paper,
   Skeleton,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableRow,
   Typography,
 } from '@mui/material';
 import CloudDownloadOutlinedIcon from '@mui/icons-material/CloudDownloadOutlined';
@@ -29,15 +23,14 @@ import ChplChips from 'components/cms/chips';
 import ChplSearchTerm from 'components/cms/search-term';
 import {
   ChplLink,
-  ChplLoadingTable,
   ChplPageBody,
   ChplPageHeader,
+  ChplSearchResultCard,
   ChplSkeletonCard,
 } from 'components/util';
-import { ChplSortableHeaders } from 'components/util/sortable-headers';
 import { eventTrack } from 'services/analytics.service';
 import { FlagContext, useAnalyticsContext } from 'shared/contexts';
-import { palette, utilStyles } from 'themes';
+import { palette, theme, utilStyles } from 'themes';
 
 const csvOptions = {
   filename: 'cms-id-data',
@@ -51,15 +44,8 @@ const csvOptions = {
   ],
 };
 
-const headers = csvOptions.headers.map((h) => ({ text: h.headerName }));
-
 const styles = {
-  tableContainer: {
-    overflowWrap: 'normal',
-    border: '.5px solid #c2c6ca',
-    width: 'auto',
-  },
-  tableResultsHeaderContainer: {
+  resultsHeaderContainer: {
     display: 'flex',
     justifyContent: 'flex-end',
   },
@@ -84,12 +70,45 @@ const loadingStyles = {
     display: 'flex',
     justifyContent: 'flex-end',
   },
+  // A ChplSearchResultCard, outlined rather than filled, since it sits inside
+  // the skeleton card that stands in for the results card
+  resultCard: {
+    border: `1px solid ${palette.skeletonBorder}`,
+    borderRadius: '8px',
+    marginBottom: theme.spacing(1.5),
+    padding: theme.spacing(4, 8),
+    paddingBottom: '16px',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: theme.spacing(1.5),
+  },
+  row: {
+    display: 'flex',
+    gap: theme.spacing(1.25, 3.5),
+  },
+  field: {
+    flex: '1 1 200px',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: theme.spacing(0.25),
+    minWidth: 0,
+  },
+  wideField: {
+    flex: '2 1 320px',
+  },
 };
 
 // The results card while the CMS IDs are looked up: the download button above
-// a table of the same columns. The lookup form above it stays real, since it
-// does not wait on anything
-function ChplCmsLookupLoading({ columns, rows }) {
+// one result card per product, each with the same rows of fields. The lookup
+// form above it stays real, since it does not wait on anything
+function ChplCmsLookupLoading({ cards }) {
+  const renderField = (key, wide = false) => (
+    <Box key={key} sx={[loadingStyles.field, wide && loadingStyles.wideField]}>
+      <Skeleton variant="text" width="45%" height="16px" />
+      <Skeleton variant="text" width="70%" height="22px" />
+    </Box>
+  );
+
   return (
     <Box role="status" aria-live="polite">
       <Box component="span" sx={utilStyles.visuallyHidden}>Loading CMS ID results</Box>
@@ -98,7 +117,20 @@ function ChplCmsLookupLoading({ columns, rows }) {
           <Box sx={loadingStyles.header}>
             <Skeleton variant="rectangular" width="180px" height="32px" sx={{ borderRadius: '4px' }} />
           </Box>
-          <ChplLoadingTable columns={columns} rows={rows} showControls={false} />
+          {[...Array(cards)].map((_card, idx) => (
+            // eslint-disable-next-line react/no-array-index-key
+            <Box key={idx} sx={loadingStyles.resultCard}>
+              <Box sx={loadingStyles.row}>
+                { renderField('developer', true) }
+                { renderField('product') }
+                { renderField('version') }
+              </Box>
+              <Box sx={loadingStyles.row}>
+                { renderField('chplProductNumber', true) }
+                { renderField('certificationId') }
+              </Box>
+            </Box>
+          ))}
         </Box>
       </ChplSkeletonCard>
     </Box>
@@ -106,8 +138,7 @@ function ChplCmsLookupLoading({ columns, rows }) {
 }
 
 ChplCmsLookupLoading.propTypes = {
-  columns: number.isRequired,
-  rows: number.isRequired,
+  cards: number.isRequired,
 };
 
 function ChplCmsLookup() {
@@ -228,14 +259,14 @@ function ChplCmsLookup() {
           </Card>
           { !finishedLoading
             && (
-              <ChplCmsLookupLoading columns={headers.length} rows={Math.max(cmsIds.length, 3)} />
+              <ChplCmsLookupLoading cards={Math.max(cmsIds.length, 3)} />
             )}
           { finishedLoading && listings.length > 0
           && (
             <Card>
               <CardContent>
                 <Box display="flex" flexDirection="column" gap="16px">
-                  <Box sx={styles.tableResultsHeaderContainer}>
+                  <Box sx={styles.resultsHeaderContainer}>
                     <ButtonGroup size="small" sx={styles.wrap}>
                       <Button
                         color="secondary"
@@ -250,24 +281,21 @@ function ChplCmsLookup() {
                       </Button>
                     </ButtonGroup>
                   </Box>
-                  <TableContainer sx={styles.tableContainer} component={Paper}>
-                    <Table
-                      stickyHeader
-                      aria-label="CMS ID Listing Data table"
-                    >
-                      <ChplSortableHeaders
-                        headers={headers}
-                        stickyHeader
-                      />
-                      <TableBody>
-                        { listings
-                          .map((item) => (
-                            <TableRow key={`${item.certificationId}-${item.id}`}>
-                              <TableCell>{ item.certificationId }</TableCell>
-                              <TableCell>{ item.name }</TableCell>
-                              <TableCell>{ item.version }</TableCell>
-                              <TableCell>{ item.vendor }</TableCell>
-                              <TableCell>
+                  <Box>
+                    { listings.map((item) => (
+                      <ChplSearchResultCard
+                        key={`${item.certificationId}-${item.id}`}
+                        fieldGroups={[
+                          [
+                            { label: 'Developer', value: item.vendor, style: { flex: '2 1 320px' } },
+                            { label: 'Product Name', value: item.name },
+                            { label: 'Version', value: item.version },
+                          ],
+                          [
+                            {
+                              label: 'CHPL Product Number',
+                              style: { flex: '2 1 320px' },
+                              value: (
                                 <ChplLink
                                   href={`#/listing/${item.id}`}
                                   text={item.chplProductNumber}
@@ -280,12 +308,14 @@ function ChplCmsLookup() {
                                   external={false}
                                   router={{ sref: 'listing', params: { id: item.id } }}
                                 />
-                              </TableCell>
-                            </TableRow>
-                          ))}
-                      </TableBody>
-                    </Table>
-                  </TableContainer>
+                              ),
+                            },
+                            { label: 'CMS EHR Certification ID', value: item.certificationId },
+                          ],
+                        ]}
+                      />
+                    ))}
+                  </Box>
                 </Box>
               </CardContent>
             </Card>

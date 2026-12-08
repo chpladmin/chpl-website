@@ -57,14 +57,23 @@ describe('the scheduled reports page', () => {
     useFetchUserTriggers.mockReturnValue(loading);
     renderReports();
     expect(screen.getByRole('status')).toHaveTextContent('Loading scheduled reports');
-    expect(screen.queryByText('Types of Reports')).not.toBeInTheDocument();
+    expect(screen.queryByText('Summary Statistics')).not.toBeInTheDocument();
+  });
+
+  it('shows both card headers while loading, since they are static text', () => {
+    useFetchUserTriggers.mockReturnValue(loading);
+    renderReports();
+    expect(screen.getByText('Currently Scheduled Reports')).toBeInTheDocument();
+    expect(screen.getByText('Types of Reports')).toBeInTheDocument();
+    expect(screen.queryByText(/^No results found/)).not.toBeInTheDocument();
   });
 
   it('waits for the report types as well', () => {
     useFetchJobTypes.mockReturnValue(loading);
     renderReports();
     expect(screen.getByRole('status')).toBeInTheDocument();
-    expect(screen.queryByText('Currently Scheduled Reports')).not.toBeInTheDocument();
+    expect(screen.queryByText('Summary Statistics')).not.toBeInTheDocument();
+    expect(screen.queryByText(/^No results found/)).not.toBeInTheDocument();
   });
 
   it('shows both cards once everything has arrived', () => {

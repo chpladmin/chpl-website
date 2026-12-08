@@ -1,41 +1,44 @@
 import React, { useContext, useMemo, useState } from 'react';
 import {
+  Box,
   Card,
   CardContent,
   CardHeader,
   IconButton,
-  Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableRow,
+  Typography,
 } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import EventIcon from '@mui/icons-material/Event';
 import { arrayOf, func } from 'prop-types';
 
-import { ChplTooltip } from 'components/util';
-import { ChplSortableHeaders, sortComparator } from 'components/util/sortable-headers';
+import { ChplSearchResultCard, ChplSortControls, ChplTooltip } from 'components/util';
+import { sortComparator } from 'components/util/sortable-headers';
 import { UserContext } from 'shared/contexts';
 import { job as jobType } from 'shared/prop-types';
 
-const headers = [
-  { property: 'name', text: 'Report Name', sortable: true },
-  { property: 'description', text: 'Description' },
-  { property: 'oncAcbSpecific', text: 'ONC-ACB Specific', sortable: true },
-  { property: 'actions', text: 'Actions', invisible: true },
+const sortOptions = [
+  { property: 'name', text: 'Report Name' },
+  { property: 'oncAcbSpecific', text: 'ONC-ACB Specific' },
 ];
 
 const styles = {
-  container: {
-    maxHeight: '64vh',
+  headerContainer: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: '8px',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: '16px',
   },
-  firstColumn: {
-    position: 'sticky',
-    left: 0,
-    boxShadow: 'rgba(149, 157, 165, 0.1) 0px 4px 8px',
-    backgroundColor: '#fff',
+  resultsContainer: {
+    display: 'flex',
+    gap: '8px',
+    alignItems: 'center',
+  },
+  results: {
+    maxHeight: '64vh',
+    overflow: 'auto',
+    padding: '0 16px',
   },
 };
 
@@ -83,6 +86,7 @@ function ChplReportJobTypesView(props) {
   const { hasAnyRole } = useContext(UserContext);
   const [order, setOrder] = useState('asc');
   const [orderBy, setOrderBy] = useState('name');
+  const showOncAcbSpecific = hasAnyRole(['chpl-admin', 'chpl-onc']);
 
   // Built from the props on every change, so a report edited and saved opens with its saved values
   const jobTypes = useMemo(() => initialJobTypes
@@ -93,54 +97,45 @@ function ChplReportJobTypesView(props) {
     }))
     .sort(sortComparator(orderBy, order === 'desc')), [dispatch, initialJobTypes, order, orderBy]);
 
-  const filterHeaders = () => headers.filter((item) => hasAnyRole(['chpl-admin'])
-                          || (item.property === 'oncAcbSpecific' && hasAnyRole(['chpl-onc']))
-                          || (item.property !== 'oncAcbSpecific'));
-
-  const handleTableSort = (event, property, orderDirection) => {
+  const handleSort = (property, orderDirection) => {
     setOrderBy(property);
     setOrder(orderDirection);
   };
+
+  const getFields = (item) => [
+    { label: 'Description', value: item.description },
+    ...(showOncAcbSpecific ? [{ label: 'ONC-ACB Specific', value: item.oncAcbSpecific }] : []),
+  ];
 
   return (
     <Card>
       <CardHeader title="Types of Reports" />
       <CardContent>
-        <TableContainer sx={styles.container} component={Paper}>
-          <Table
-            aria-label="Types of Reports table"
-          >
-            <ChplSortableHeaders
-              headers={filterHeaders()}
-              onTableSort={handleTableSort}
-              orderBy={orderBy}
-              order={order}
-              stickyHeader
+        <Box sx={styles.headerContainer}>
+          <Box sx={styles.resultsContainer}>
+            <Typography variant="subtitle2">Reports:</Typography>
+            <Typography variant="body2">
+              {`(${jobTypes.length} Result${jobTypes.length !== 1 ? 's' : ''})`}
+            </Typography>
+          </Box>
+          <ChplSortControls
+            sortOptions={showOncAcbSpecific ? sortOptions : sortOptions.filter((option) => option.property !== 'oncAcbSpecific')}
+            orderBy={orderBy}
+            order={order}
+            onSort={handleSort}
+          />
+        </Box>
+        <Box sx={styles.results}>
+          { jobTypes.map((item) => (
+            <ChplSearchResultCard
+              key={item.name}
+              cardTitle="Report Name"
+              cardTitleValue={item.name}
+              fieldGroups={[getFields(item)]}
+              actions={item.action}
             />
-            <TableBody>
-              { jobTypes
-                .map((item) => (
-                  <TableRow key={item.name}>
-                    <TableCell sx={styles.firstColumn}>
-                      { item.name }
-                    </TableCell>
-                    <TableCell>
-                      { item.description }
-                    </TableCell>
-                    { hasAnyRole(['chpl-admin', 'chpl-onc'])
-                      && (
-                        <TableCell>
-                          { item.oncAcbSpecific }
-                        </TableCell>
-                      )}
-                    <TableCell align="right">
-                      { item.action }
-                    </TableCell>
-                  </TableRow>
-                ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
+          ))}
+        </Box>
       </CardContent>
     </Card>
   );
