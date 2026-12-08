@@ -7,6 +7,7 @@ import {
   Divider,
   List,
   ListItem,
+  ListItemButton,
   ListItemText,
   Typography,
 } from '@mui/material';
@@ -42,10 +43,10 @@ import ChplConformanceMethods from 'components/system-maintenance/conformance-me
 import ChplCqms from 'components/system-maintenance/cqm/cqms';
 import ChplFunctionalitiesTested from 'components/system-maintenance/functionality-tested/functionalities-tested';
 import ChplG1g2 from 'components/system-maintenance/g1g2/g1g2';
-import ChplManageSubscriptions from 'pages/subscriptions/manage-subscriptions';
 import ChplOptionalStandards from 'components/system-maintenance/optional-standard/optional-standards';
 import ChplQmsStandards from 'components/system-maintenance/qms-standard/qms-standards';
 import ChplStandards from 'components/system-maintenance/standard/standards';
+import ChplSubscriptions from 'components/system-maintenance/subscription/subscriptions';
 import ChplSvaps from 'components/system-maintenance/svap/svaps';
 import ChplSystemJobs from 'components/jobs/system-jobs';
 import ChplTargetedUsers from 'components/system-maintenance/targeted-user/targeted-users';
@@ -214,7 +215,7 @@ const baseItems = [{
   id: 'svaps',
   primary: 'SVAPs',
   secondary: 'Add and update SVAP values for use by ONC-ACBs on each listing',
-  icon: <ChplToolTip title="SVAP"><TrendingUpOutlinedIcon /></ChplToolTip>,
+  icon: <ChplToolTip title="SVAPs"><TrendingUpOutlinedIcon /></ChplToolTip>,
 }, {
   id: 'systemJobs',
   primary: 'System Jobs',
@@ -331,8 +332,13 @@ function ChplSystemMaintenance() {
                             .filter((item) => item.showInList !== false && (!item.roles || hasAnyRole(item.roles)))
                             .map((item, index) => (
                               <React.Fragment key={item.id}>
-                                <ListItem>
-                                  <ListItemText sx={styles.maintenanceItemsText} primary={`${item.primary}:`} secondary={item.secondary} />
+                                <ListItem disablePadding>
+                                  <ListItemButton
+                                    id={`system-maintenance-home-${item.id}`}
+                                    onClick={() => navigate(item.id)}
+                                  >
+                                    <ListItemText sx={styles.maintenanceItemsText} primary={`${item.primary}:`} secondary={item.secondary} />
+                                  </ListItemButton>
                                 </ListItem>
                                 { index < maintenanceItems.length - 1 && <Divider component="li" /> }
                               </React.Fragment>
@@ -353,7 +359,7 @@ function ChplSystemMaintenance() {
               { active === 'optionalStandards' && <ChplOptionalStandards /> }
               { active === 'qmsStandards' && <ChplQmsStandards /> }
               { active === 'standards' && <ChplStandards /> }
-              { active === 'subscriptions' && <ChplManageSubscriptions /> }
+              { active === 'subscriptions' && <ChplSubscriptions /> }
               { active === 'svaps' && <ChplSvaps /> }
               { active === 'systemJobs' && <ChplSystemJobs /> }
               { active === 'targetedUsers' && <ChplTargetedUsers /> }

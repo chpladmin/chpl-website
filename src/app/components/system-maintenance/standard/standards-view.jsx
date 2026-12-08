@@ -8,6 +8,7 @@ import InfoIcon from '@mui/icons-material/Info';
 import { useFetchStandardsActivity } from 'api/activity';
 import ChplSystemMaintenanceActivity from 'components/activity/system-maintenance-activity';
 import { ChplFilterLayout, ChplFilterSearchBar, useFilterContext } from 'components/filter';
+import { resultCardSx, resultsHeaderSx } from 'components/util/results-styles';
 import {
   ChplSearchResultCard,
   ChplSearchResultControls,
@@ -73,17 +74,23 @@ function ChplStandardsView({ dispatch, standards: initialStandards }) {
       />
       <ChplFilterLayout>
         <ChplSearchResultControls
+          showEmptyState
+          sx={resultsHeaderSx}
+          wrapActions
           recordCount={standards.length}
           pageStart={standards.length > 0 ? 1 : 0}
           pageEnd={standards.length}
           fadeBackground={palette.white}
         >
-          <ChplSortControls
-            sortOptions={sortOptions}
-            orderBy={orderBy}
-            order={order}
-            onSort={handleSort}
-          />
+          { standards.length > 0
+            && (
+              <ChplSortControls
+                sortOptions={sortOptions}
+                orderBy={orderBy}
+                order={order}
+                onSort={handleSort}
+              />
+            )}
           <ChplSystemMaintenanceActivity
             fetch={useFetchStandardsActivity}
             title="Standards"
@@ -104,6 +111,8 @@ function ChplStandardsView({ dispatch, standards: initialStandards }) {
           { standards
             .map((item) => (
               <ChplSearchResultCard
+                actionsBelow
+                sx={resultCardSx}
                 key={`${item.id}-${item.value}`}
                 cardTitle="Value"
                 cardTitleValue={`${item.value}${item.retired ? ' (Expired)' : ''}`}

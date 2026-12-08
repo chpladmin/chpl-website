@@ -69,4 +69,64 @@ describe('the search result card', () => {
     expect(getByText('WCAG')).toBeInTheDocument();
     expect(consoleError.mock.calls.filter((args) => args.some((arg) => typeof arg === 'string' && arg.includes('fieldGroups')))).toHaveLength(0);
   });
+
+  // The search pages keep the card exactly as it was; only pages that opt in
+  // with actionsBelow (System Maintenance, Jobs) get the new actions layout.
+  describe('actions layout', () => {
+    const renderCard = (actionsBelow = false) => {
+      const { getByTestId } = render(
+        <ChplSearchResultCard
+          cardTitle="Name"
+          cardTitleValue="Value"
+          actions={<button type="button" data-testid="action">Act</button>}
+          actionsBelow={actionsBelow}
+        />,
+      );
+      const actionsBox = getByTestId('action').parentElement;
+      return {
+        actions: window.getComputedStyle(actionsBox),
+        content: window.getComputedStyle(actionsBox.parentElement),
+      };
+    };
+
+    it('keeps the default layout: a right-aligned column with no divider', () => {
+      const { actions } = renderCard();
+
+      expect(actions.flexDirection).toBe('column');
+      expect(actions.alignItems).toBe('flex-end');
+      expect(actions.justifyContent).toBe('space-between');
+      expect(actions.borderTopStyle).not.toBe('solid');
+    });
+
+    it('lays the actions out below the details, in a bordered row, with actionsBelow', () => {
+      const { actions } = renderCard(true);
+
+      expect(actions.flexDirection).toBe('row');
+      expect(actions.justifyContent).toBe('flex-end');
+      expect(actions.alignItems).toBe('center');
+      expect(actions.borderTopStyle).toBe('solid');
+    });
+
+    it('renders no actions row, so no divider, when actionsBelow has no actions', () => {
+      const { container } = render(
+        <ChplSearchResultCard cardTitle="Name" cardTitleValue="Value" actionsBelow />,
+      );
+
+      const cardContent = container.querySelector('.MuiCardContent-root');
+      expect(cardContent.children).toHaveLength(1);
+    });
+
+    it('still renders the empty actions row by default when there are no actions', () => {
+      const { container } = render(
+        <ChplSearchResultCard cardTitle="Name" cardTitleValue="Value" />,
+      );
+
+      const cardContent = container.querySelector('.MuiCardContent-root');
+      expect(cardContent.children).toHaveLength(2);
+    });
+
+    it('does not change the card content layout by default', () => {
+      expect(renderCard().content.flexDirection).toBe('column');
+    });
+  });
 });
