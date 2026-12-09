@@ -1,17 +1,17 @@
 import React, { useContext, useMemo, useState } from 'react';
 import {
   Box,
+  Button,
   Card,
   CardContent,
   CardHeader,
-  IconButton,
   Typography,
 } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import EventIcon from '@mui/icons-material/Event';
 import { arrayOf, func } from 'prop-types';
 
-import { ChplSearchResultCard, ChplSortControls, ChplTooltip } from 'components/util';
+import { ChplSearchResultCard, ChplSortControls } from 'components/util';
 import { sortComparator } from 'components/util/sortable-headers';
 import { UserContext } from 'shared/contexts';
 import { job as jobType } from 'shared/prop-types';
@@ -45,37 +45,30 @@ const styles = {
 const getAction = (item, dispatch) => {
   if (item.jobDataMap.editableJobFields) {
     return (
-      <ChplTooltip
-        title="Edit Report"
-        placement="top"
+      <Button
+        onClick={() => dispatch({ action: 'edit', payload: item })}
+        variant="contained"
+        color="secondary"
+        size="small"
+        aria-label={`Edit Report ${item.name}`}
+        endIcon={<EditIcon />}
       >
-        <IconButton
-          onClick={() => dispatch({ action: 'edit', payload: item })}
-          variant="contained"
-          color="primary"
-          aria-label={`Edit Report ${item.name}`}
-          size="large"
-        >
-          <EditIcon />
-        </IconButton>
-      </ChplTooltip>
+        Edit
+      </Button>
     );
   }
   if (item.group === 'chplJobs') {
     return (
-      <ChplTooltip
-        title="Schedule Report"
-        placement="top"
+      <Button
+        onClick={() => dispatch({ action: 'schedule', payload: item })}
+        variant="contained"
+        color="secondary"
+        size="small"
+        aria-label={`Schedule Report ${item.name}`}
+        endIcon={<EventIcon />}
       >
-        <IconButton
-          onClick={() => dispatch({ action: 'schedule', payload: item })}
-          color="primary"
-          aria-label={`Schedule Report ${item.name}`}
-          size="large"
-        >
-          <EventIcon />
-        </IconButton>
-      </ChplTooltip>
+        Schedule
+      </Button>
     );
   }
   return null;

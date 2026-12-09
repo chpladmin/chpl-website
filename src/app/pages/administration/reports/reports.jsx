@@ -134,7 +134,7 @@ function ChplReportsLoadingCard({ fieldGroups, title }) {
                 ))}
               </Box>
               <Box sx={loadingStyles.actions}>
-                <Skeleton variant="circular" width="48px" height="48px" />
+                <Skeleton variant="rectangular" width="96px" height="30px" sx={{ borderRadius: '4px' }} />
               </Box>
             </Box>
           ))}

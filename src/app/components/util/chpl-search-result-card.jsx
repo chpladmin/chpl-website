@@ -252,7 +252,7 @@ function ChplSearchResultCard({
             </Box>
           ))}
         </Box>
-        { (!actionsBelow || actions)
+        { actions
           && (
             <Box sx={[styles.actionsContainer, actionsBelow && styles.actionsContainerBelow]}>
               { actions }

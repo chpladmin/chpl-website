@@ -1,6 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Box, Card, CardContent, CardHeader, IconButton, Typography,
+  Box,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  Typography,
 } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import { arrayOf, func } from 'prop-types';
@@ -10,7 +15,6 @@ import {
   ChplSearchResultCard,
   ChplSearchResultControls,
   ChplSortControls,
-  ChplTooltip,
 } from 'components/util';
 import { sortComparator } from 'components/util/sortable-headers';
 import { compareStrings } from 'services/sort.service';
@@ -64,7 +68,7 @@ function ChplUserTriggersView({
           { (triggers.length === 0)
             && (
               <Typography style={{ padding: '16px' }}>
-                No results found. To get started, click on the calendar icon next to the desired report to schedule it.
+                No results found. To get started, click Schedule next to the desired report in Types of Reports.
               </Typography>
             )}
           { triggers.length > 0
@@ -106,26 +110,22 @@ function ChplUserTriggersView({
 
                     return (
                       <ChplSearchResultCard
-                        actionsBelow
                         sx={resultCardSx}
                         key={`${item.name}-${item.job.name}`}
                         cardTitle="Report Name"
                         cardTitleValue={item.name}
                         fieldGroups={fieldGroups}
                         actions={(
-                          <ChplTooltip
-                            title="Edit Report"
-                            placement="top"
+                          <Button
+                            onClick={() => dispatch({ action: 'edit', payload: item })}
+                            variant="contained"
+                            color="secondary"
+                            size="small"
+                            aria-label={`Edit Report ${item.name}`}
+                            endIcon={<EditIcon />}
                           >
-                            <IconButton
-                              onClick={() => dispatch({ action: 'edit', payload: item })}
-                              color="primary"
-                              aria-label={`Edit Report ${item.name}`}
-                              size="large"
-                            >
-                              <EditIcon />
-                            </IconButton>
-                          </ChplTooltip>
+                            Edit
+                          </Button>
                         )}
                       />
                     );

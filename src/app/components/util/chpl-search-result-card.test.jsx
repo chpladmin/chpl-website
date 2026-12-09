@@ -116,13 +116,13 @@ describe('the search result card', () => {
       expect(cardContent.children).toHaveLength(1);
     });
 
-    it('still renders the empty actions row by default when there are no actions', () => {
+    it('renders no actions row, so no divider strip, on any card without actions', () => {
       const { container } = render(
         <ChplSearchResultCard cardTitle="Name" cardTitleValue="Value" />,
       );
 
       const cardContent = container.querySelector('.MuiCardContent-root');
-      expect(cardContent.children).toHaveLength(2);
+      expect(cardContent.children).toHaveLength(1);
     });
 
     it('does not change the card content layout by default', () => {
