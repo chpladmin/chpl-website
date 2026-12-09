@@ -96,14 +96,19 @@ const loadingStyles = {
   wideField: {
     flex: '2 1 320px',
   },
+  // matches the CMS ID field in the results card: spans the Product Name and
+  // Version columns so it starts under Product Name
+  spanningField: {
+    flex: '2 1 414px',
+  },
 };
 
 // The results card while the CMS IDs are looked up: the download button above
 // one result card per product, each with the same rows of fields. The lookup
 // form above it stays real, since it does not wait on anything
 function ChplCmsLookupLoading({ cards }) {
-  const renderField = (key, wide = false) => (
-    <Box key={key} sx={[loadingStyles.field, wide && loadingStyles.wideField]}>
+  const renderField = (key, flexStyle = undefined) => (
+    <Box key={key} sx={[loadingStyles.field, flexStyle]}>
       <Skeleton variant="text" width="45%" height="16px" />
       <Skeleton variant="text" width="70%" height="22px" />
     </Box>
@@ -121,13 +126,13 @@ function ChplCmsLookupLoading({ cards }) {
             // eslint-disable-next-line react/no-array-index-key
             <Box key={idx} sx={loadingStyles.resultCard}>
               <Box sx={loadingStyles.row}>
-                { renderField('developer', true) }
+                { renderField('developer', loadingStyles.wideField) }
                 { renderField('product') }
                 { renderField('version') }
               </Box>
               <Box sx={loadingStyles.row}>
-                { renderField('chplProductNumber', true) }
-                { renderField('certificationId') }
+                { renderField('chplProductNumber', loadingStyles.wideField) }
+                { renderField('certificationId', loadingStyles.spanningField) }
               </Box>
             </Box>
           ))}
@@ -319,7 +324,13 @@ function ChplCmsLookup() {
                                 />
                               ),
                             },
-                            { label: 'CMS EHR Certification ID', value: item.certificationId },
+                            {
+                              label: 'CMS EHR Certification ID',
+                              // spans the Product Name and Version columns above (200px each plus the 14px gap)
+                              // with the same grow as the first column, so it starts under Product Name
+                              style: { flex: '2 1 414px' },
+                              value: item.certificationId,
+                            },
                           ],
                         ]}
                       />

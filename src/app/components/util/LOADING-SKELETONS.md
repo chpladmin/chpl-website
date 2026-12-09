@@ -44,6 +44,7 @@ All of these are exported from `components/util`.
 - **`fieldGroups`:** one entry per row of the card's `fieldGroups`. Rows from the third on get the divider the real card has.
 - **`actions`:** the number of buttons in the card's actions column. Use `0` for none.
 - **`controls`:** the number of controls beside the result count, such as sort and download.
+- **Columns that line up:** `ChplSearchResultCard` shares a row's spare width among the fields in it, so a row with fewer fields starts its second column in a different place. To keep columns aligned between rows, give the shorter row's last field a `flex` that spans the columns above it (their bases plus the 14px gaps between them) with the same grow as the first column, as the CMS ID field does in `cms-lookup.jsx` (`'2 1 414px'`). Give the skeleton's field the same `flex`, so nothing moves when the result loads.
 
 If the shape depends on a flag or a role, work it out on the page and pass the result, as `real-world-testing-view.jsx` and `svap-view.jsx` do.
 
