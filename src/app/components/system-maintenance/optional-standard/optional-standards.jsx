@@ -13,6 +13,7 @@ import { useFetchCriteria, useFetchOptionalStandards } from 'api/standards';
 import { FilterProvider } from 'components/filter';
 import { certificationCriteriaIds } from 'components/filter/filters';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
+import { cardSx } from 'components/util/results-styles';
 
 function ChplOptionalStandards() {
   const { data, isLoading, isSuccess } = useFetchOptionalStandards();
@@ -62,7 +63,7 @@ function ChplOptionalStandards() {
       isLoading={filtersLoading}
       storageKey="storageKey-optionalStandardsManagement"
     >
-      <Card>
+      <Card sx={cardSx}>
         <CardHeader
           style={{ paddingLeft: '16px' }}
           title={(
@@ -72,7 +73,7 @@ function ChplOptionalStandards() {
             </>
 )}
         />
-        <CardContent>
+        <CardContent sx={cardSx}>
           <ChplOptionalStandardsView
             optionalStandards={optionalStandards}
           />
