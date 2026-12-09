@@ -1,17 +1,17 @@
 import React, { useContext, useMemo, useState } from 'react';
 import {
   Box,
-  Button,
   Card,
   CardContent,
   CardHeader,
+  IconButton,
   Typography,
 } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import EventIcon from '@mui/icons-material/Event';
 import { arrayOf, func } from 'prop-types';
 
-import { ChplSearchResultCard, ChplSortControls } from 'components/util';
+import { ChplSearchResultCard, ChplSortControls, ChplTooltip } from 'components/util';
 import { sortComparator } from 'components/util/sortable-headers';
 import { UserContext } from 'shared/contexts';
 import { job as jobType } from 'shared/prop-types';
@@ -45,30 +45,37 @@ const styles = {
 const getAction = (item, dispatch) => {
   if (item.jobDataMap.editableJobFields) {
     return (
-      <Button
-        onClick={() => dispatch({ action: 'edit', payload: item })}
-        variant="contained"
-        color="secondary"
-        size="small"
-        aria-label={`Edit Report ${item.name}`}
-        endIcon={<EditIcon />}
+      <ChplTooltip
+        title="Edit Report"
+        placement="top"
       >
-        Edit
-      </Button>
+        <IconButton
+          onClick={() => dispatch({ action: 'edit', payload: item })}
+          variant="contained"
+          color="primary"
+          aria-label={`Edit Report ${item.name}`}
+          size="large"
+        >
+          <EditIcon />
+        </IconButton>
+      </ChplTooltip>
     );
   }
   if (item.group === 'chplJobs') {
     return (
-      <Button
-        onClick={() => dispatch({ action: 'schedule', payload: item })}
-        variant="contained"
-        color="secondary"
-        size="small"
-        aria-label={`Schedule Report ${item.name}`}
-        endIcon={<EventIcon />}
+      <ChplTooltip
+        title="Schedule Report"
+        placement="top"
       >
-        Schedule
-      </Button>
+        <IconButton
+          onClick={() => dispatch({ action: 'schedule', payload: item })}
+          color="primary"
+          aria-label={`Schedule Report ${item.name}`}
+          size="large"
+        >
+          <EventIcon />
+        </IconButton>
+      </ChplTooltip>
     );
   }
   return null;
