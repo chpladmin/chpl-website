@@ -1,11 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Box,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  Typography,
+  Box, Card, CardContent, CardHeader, IconButton, Typography,
 } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import { arrayOf, func } from 'prop-types';
@@ -15,6 +10,7 @@ import {
   ChplSearchResultCard,
   ChplSearchResultControls,
   ChplSortControls,
+  ChplTooltip,
 } from 'components/util';
 import { sortComparator } from 'components/util/sortable-headers';
 import { compareStrings } from 'services/sort.service';
@@ -68,7 +64,7 @@ function ChplUserTriggersView({
           { (triggers.length === 0)
             && (
               <Typography style={{ padding: '16px' }}>
-                No results found. To get started, click Schedule next to the desired report in Types of Reports.
+                No results found. To get started, click on the calendar icon next to the desired report to schedule it.
               </Typography>
             )}
           { triggers.length > 0
@@ -116,16 +112,19 @@ function ChplUserTriggersView({
                         cardTitleValue={item.name}
                         fieldGroups={fieldGroups}
                         actions={(
-                          <Button
-                            onClick={() => dispatch({ action: 'edit', payload: item })}
-                            variant="contained"
-                            color="secondary"
-                            size="small"
-                            aria-label={`Edit Report ${item.name}`}
-                            endIcon={<EditIcon />}
+                          <ChplTooltip
+                            title="Edit Report"
+                            placement="top"
                           >
-                            Edit
-                          </Button>
+                            <IconButton
+                              onClick={() => dispatch({ action: 'edit', payload: item })}
+                              color="primary"
+                              aria-label={`Edit Report ${item.name}`}
+                              size="large"
+                            >
+                              <EditIcon />
+                            </IconButton>
+                          </ChplTooltip>
                         )}
                       />
                     );
