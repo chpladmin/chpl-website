@@ -106,7 +106,6 @@ function ChplUserTriggersView({
 
                     return (
                       <ChplSearchResultCard
-                        actionsBelow
                         sx={resultCardSx}
                         key={`${item.name}-${item.job.name}`}
                         cardTitle="Report Name"
