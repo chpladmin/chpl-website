@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Box } from '@mui/material';
 import Skeleton from '@mui/material/Skeleton';
-import { string } from 'prop-types';
 import { useSnackbar } from 'notistack';
 
 import { useFetchAcbs } from 'api/acbs';
@@ -17,6 +16,7 @@ import ChplJobEdit from 'components/jobs/job-edit';
 import ChplReportJobTypesView from 'components/jobs/report-job-types-view';
 import ChplUserTriggersView from 'components/jobs/user-triggers-view';
 import {
+  ChplLoadingTable,
   ChplPageBody,
   ChplPageHeader,
   ChplSkeletonCard,
@@ -31,8 +31,8 @@ const styles = {
   },
 };
 
-// Same layout as the loaded page: the Currently Scheduled Reports card and the
-// Types of Reports card, each with its result count, sort control and report cards
+// Same layout as the loaded page: the Currently Scheduled Reports card, with its
+// result count, sort control and report cards, over the Types of Reports table
 const loadingStyles = {
   container: {
     display: 'flex',
@@ -62,41 +62,39 @@ const loadingStyles = {
   },
 };
 
-// One of the two cards: a title, the result count and sort control, then report cards
-function ChplReportsLoadingCard({ titleWidth }) {
-  return (
-    <ChplSkeletonCard>
-      <Box aria-hidden="true">
-        <Box sx={loadingStyles.header}>
-          <Skeleton variant="text" width={titleWidth} height="32px" />
-        </Box>
-        <Box sx={loadingStyles.content}>
-          <Box sx={loadingStyles.resultsHeader}>
-            <Skeleton variant="text" width="25%" height="24px" />
-            <Skeleton variant="rectangular" width="120px" height="36px" sx={{ borderRadius: '4px' }} />
-          </Box>
-          <Box sx={loadingStyles.results}>
-            {[...Array(3)].map((_result, idx) => (
-              // eslint-disable-next-line react/no-array-index-key
-              <Skeleton key={idx} variant="rectangular" height="140px" sx={loadingStyles.result} />
-            ))}
-          </Box>
-        </Box>
-      </Box>
-    </ChplSkeletonCard>
-  );
-}
-
-ChplReportsLoadingCard.propTypes = {
-  titleWidth: string.isRequired,
-};
-
 function ChplReportsLoading() {
   return (
     <Box sx={loadingStyles.container} role="status" aria-live="polite">
       <Box component="span" sx={utilStyles.visuallyHidden}>Loading scheduled reports</Box>
-      <ChplReportsLoadingCard titleWidth="30%" />
-      <ChplReportsLoadingCard titleWidth="25%" />
+      <ChplSkeletonCard>
+        <Box aria-hidden="true">
+          <Box sx={loadingStyles.header}>
+            <Skeleton variant="text" width="30%" height="32px" />
+          </Box>
+          <Box sx={loadingStyles.content}>
+            <Box sx={loadingStyles.resultsHeader}>
+              <Skeleton variant="text" width="25%" height="24px" />
+              <Skeleton variant="rectangular" width="120px" height="36px" sx={{ borderRadius: '4px' }} />
+            </Box>
+            <Box sx={loadingStyles.results}>
+              {[...Array(3)].map((_result, idx) => (
+                // eslint-disable-next-line react/no-array-index-key
+                <Skeleton key={idx} variant="rectangular" height="140px" sx={loadingStyles.result} />
+              ))}
+            </Box>
+          </Box>
+        </Box>
+      </ChplSkeletonCard>
+      <ChplSkeletonCard>
+        <Box aria-hidden="true">
+          <Box sx={loadingStyles.header}>
+            <Skeleton variant="text" width="25%" height="32px" />
+          </Box>
+          <Box sx={loadingStyles.content}>
+            <ChplLoadingTable columns={4} rows={8} showControls={false} framed={false} />
+          </Box>
+        </Box>
+      </ChplSkeletonCard>
     </Box>
   );
 }

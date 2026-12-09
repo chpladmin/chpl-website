@@ -1,7 +1,5 @@
 import React from 'react';
-import { configureStore } from '@reduxjs/toolkit';
 import { render, screen } from '@testing-library/react';
-import { Provider } from 'react-redux';
 
 import ChplReports from './reports';
 
@@ -14,7 +12,6 @@ import {
   usePutJob,
   usePutTrigger,
 } from 'api/jobs';
-import widgetReducer from 'components/action-widget/widget.slice';
 import { UserContext } from 'shared/contexts';
 
 jest.mock('api/acbs', () => ({
@@ -43,11 +40,9 @@ const jobType = {
 };
 
 const renderReports = () => render(
-  <Provider store={configureStore({ reducer: { widget: widgetReducer } })}>
-    <UserContext.Provider value={{ hasAnyRole: () => true }}>
-      <ChplReports />
-    </UserContext.Provider>
-  </Provider>,
+  <UserContext.Provider value={{ hasAnyRole: () => true }}>
+    <ChplReports />
+  </UserContext.Provider>,
 );
 
 describe('the scheduled reports page', () => {
