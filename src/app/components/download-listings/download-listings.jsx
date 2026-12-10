@@ -94,6 +94,10 @@ const allHeaders = [
   { headerName: 'SVAP Notice URL', objectKey: 'svapNoticeUrl', group: 'svap' },
 ];
 
+// Removed by HTI-5 once the hti-5-erd flag is on
+const hti5ErdRemovedHeaders = ['riskManagementSummaryInformation', 'rwtPlansUrl'];
+const hti5ErdRemovedCategories = ['riskManagementSummaryInformation'];
+
 /* eslint object-curly-newline: ["error", { "minProperties": 5, "consistent": true }] */
 const allCategories = [
   { name: 'CHPL ID', key: 'chplProductNumber', selected: true },
@@ -126,7 +130,11 @@ const parseSvapCsv = ({ svaps }, data) => {
     .join('\n');
 };
 
-function ChplDownloadListings({ listings: initialListings = [], toggled = [] }) {
+// One shared default, so a caller that leaves out `listings` doesn't trigger the
+// effect below on every render
+const noListings = [];
+
+function ChplDownloadListings({ listings: initialListings = noListings, toggled = [] }) {
   const { analytics } = useAnalyticsContext();
   const { hti5ErdIsOn } = useContext(FlagContext);
   const { hasAnyRole } = useContext(UserContext);
@@ -172,7 +180,9 @@ function ChplDownloadListings({ listings: initialListings = [], toggled = [] }) 
     setSvaps(svapQuery.data);
   }, [svapQuery.data, svapQuery.isLoading, svapQuery.isSuccess]);
 
-  const canDownload = () => categories.some((cat) => cat.selected);
+  const isHti5ErdRemoved = (category) => hti5ErdIsOn && hti5ErdRemovedCategories.includes(category.key);
+
+  const canDownload = () => categories.some((cat) => cat.selected && !isHti5ErdRemoved(cat));
 
   const handleClick = (e) => {
     if (analytics) {
@@ -194,7 +204,7 @@ function ChplDownloadListings({ listings: initialListings = [], toggled = [] }) 
     const activeCategories = categories.filter((cat) => cat.selected).map((cat) => cat.key);
     const csvExporter = new ExportToCsv({
       ...csvOptions,
-      headers: allHeaders.filter((h) => ((activeCategories.includes(h.objectKey) || activeCategories.includes(h.group)) && (!hti5ErdIsOn || h.objectKey !== 'rwtPlansUrl'))),
+      headers: allHeaders.filter((h) => ((activeCategories.includes(h.objectKey) || activeCategories.includes(h.group)) && (!hti5ErdIsOn || !hti5ErdRemovedHeaders.includes(h.objectKey)))),
     });
     if (analytics) {
       eventTrack({
@@ -278,7 +288,7 @@ function ChplDownloadListings({ listings: initialListings = [], toggled = [] }) 
           },
         }}
       >
-        { categories.filter((c) => (c.key !== 'svap' || hasAnyRole(['chpl-admin', 'chpl-onc']))).map((c) => [
+        { categories.filter((c) => (c.key !== 'svap' || hasAnyRole(['chpl-admin', 'chpl-onc'])) && !isHti5ErdRemoved(c)).map((c) => [
           <MenuItem
             onClick={() => toggle(c)}
             key={c.key}
