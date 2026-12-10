@@ -1,7 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { Box } from '@mui/material';
+import React, { useContext, useEffect, useState } from 'react';
+import {
+  Box,
+  Card,
+  CardContent,
+  CardHeader,
+} from '@mui/material';
 import Skeleton from '@mui/material/Skeleton';
 import { useSnackbar } from 'notistack';
+import { arrayOf, number, string } from 'prop-types';
 
 import { useFetchAcbs } from 'api/acbs';
 import {
@@ -15,13 +21,9 @@ import {
 import ChplJobEdit from 'components/jobs/job-edit';
 import ChplReportJobTypesView from 'components/jobs/report-job-types-view';
 import ChplUserTriggersView from 'components/jobs/user-triggers-view';
-import {
-  ChplLoadingTable,
-  ChplPageBody,
-  ChplPageHeader,
-  ChplSkeletonCard,
-} from 'components/util';
-import { utilStyles } from 'themes';
+import { ChplPageBody, ChplPageHeader } from 'components/util';
+import { UserContext } from 'shared/contexts';
+import { palette, theme, utilStyles } from 'themes';
 
 const styles = {
   containerTrigger: {
@@ -31,19 +33,16 @@ const styles = {
   },
 };
 
-// Same layout as the loaded page: the Currently Scheduled Reports card, with its
-// result count, sort control and report cards, over the Types of Reports table
+// Same layout as the loaded page: the Currently Scheduled Reports card over the
+// Types of Reports card. Their headers are static text, so they're real; only
+// the result count, sort control and report cards wait on data. Each report is
+// drawn in the shape of its ChplSearchResultCard: the Report Name title, its
+// rows of fields and its Edit or Schedule button
 const loadingStyles = {
   container: {
     display: 'flex',
     flexDirection: 'column',
     gap: '16px',
-  },
-  header: {
-    padding: '16px',
-  },
-  content: {
-    padding: '16px',
   },
   resultsHeader: {
     display: 'flex',
@@ -52,49 +51,113 @@ const loadingStyles = {
     padding: '16px',
   },
   results: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '12px',
     padding: '0 16px',
   },
-  result: {
+  // A ChplSearchResultCard, outlined rather than filled, as on CMS ID Reverse Lookup
+  resultCard: {
+    border: `1px solid ${palette.skeletonBorder}`,
     borderRadius: '8px',
+    marginBottom: theme.spacing(1.5),
+    padding: theme.spacing(4, 8),
+    paddingBottom: '16px',
+    display: 'flex',
+    gap: theme.spacing(2),
+    alignItems: 'stretch',
+    flexDirection: 'column',
+    [theme.breakpoints.up('lg')]: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+    },
+  },
+  resultBody: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: theme.spacing(1.5),
+    flex: 1,
+  },
+  row: {
+    display: 'flex',
+    gap: theme.spacing(1.25, 3.5),
+    minWidth: 0,
+  },
+  field: {
+    flex: '1 1 200px',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: theme.spacing(0.25),
+    minWidth: 0,
+  },
+  titleField: {
+    flex: '1.75 1 320px',
+  },
+  actions: {
+    display: 'flex',
+    justifyContent: 'flex-end',
   },
 };
 
-function ChplReportsLoading() {
+const valueWidths = ['70%', '55%', '65%', '80%'];
+
+// fieldGroups: the number of fields in each row of the real card's fieldGroups
+function ChplReportsLoadingCard({ fieldGroups, title }) {
   return (
-    <Box sx={loadingStyles.container} role="status" aria-live="polite">
-      <Box component="span" sx={utilStyles.visuallyHidden}>Loading scheduled reports</Box>
-      <ChplSkeletonCard>
-        <Box aria-hidden="true">
-          <Box sx={loadingStyles.header}>
-            <Skeleton variant="text" width="30%" height="32px" />
-          </Box>
-          <Box sx={loadingStyles.content}>
-            <Box sx={loadingStyles.resultsHeader}>
-              <Skeleton variant="text" width="25%" height="24px" />
-              <Skeleton variant="rectangular" width="120px" height="36px" sx={{ borderRadius: '4px' }} />
-            </Box>
-            <Box sx={loadingStyles.results}>
-              {[...Array(3)].map((_result, idx) => (
-                // eslint-disable-next-line react/no-array-index-key
-                <Skeleton key={idx} variant="rectangular" height="140px" sx={loadingStyles.result} />
-              ))}
-            </Box>
-          </Box>
+    <Card>
+      <CardHeader title={title} />
+      <CardContent aria-hidden="true">
+        <Box sx={loadingStyles.resultsHeader}>
+          <Skeleton variant="text" width="25%" height="24px" />
+          <Skeleton variant="rectangular" width="120px" height="36px" sx={{ borderRadius: '4px' }} />
         </Box>
-      </ChplSkeletonCard>
-      <ChplSkeletonCard>
-        <Box aria-hidden="true">
-          <Box sx={loadingStyles.header}>
-            <Skeleton variant="text" width="25%" height="32px" />
-          </Box>
-          <Box sx={loadingStyles.content}>
-            <ChplLoadingTable columns={4} rows={8} showControls={false} framed={false} />
-          </Box>
+        <Box sx={loadingStyles.results}>
+          {[...Array(3)].map((_result, cardIdx) => (
+            // eslint-disable-next-line react/no-array-index-key
+            <Box key={cardIdx} sx={loadingStyles.resultCard}>
+              <Box sx={loadingStyles.resultBody}>
+                <Box sx={loadingStyles.row}>
+                  <Box sx={[loadingStyles.field, loadingStyles.titleField]}>
+                    <Skeleton variant="text" width="25%" height="16px" />
+                    <Skeleton variant="text" width="60%" height="30px" />
+                  </Box>
+                </Box>
+                { fieldGroups.map((count, groupIdx) => (
+                  // eslint-disable-next-line react/no-array-index-key
+                  <Box key={groupIdx} sx={loadingStyles.row}>
+                    {[...Array(count)].map((_field, fieldIdx) => (
+                      // eslint-disable-next-line react/no-array-index-key
+                      <Box key={fieldIdx} sx={loadingStyles.field}>
+                        <Skeleton variant="text" width="45%" height="16px" />
+                        <Skeleton variant="text" width={valueWidths[(cardIdx + groupIdx + fieldIdx) % valueWidths.length]} height="22px" />
+                      </Box>
+                    ))}
+                  </Box>
+                ))}
+              </Box>
+              <Box sx={loadingStyles.actions}>
+                <Skeleton variant="circular" width="48px" height="48px" />
+              </Box>
+            </Box>
+          ))}
         </Box>
-      </ChplSkeletonCard>
+      </CardContent>
+    </Card>
+  );
+}
+
+ChplReportsLoadingCard.propTypes = {
+  fieldGroups: arrayOf(number).isRequired,
+  title: string.isRequired,
+};
+
+// The status holds only the label, so screen readers hear "Loading scheduled
+// reports" rather than the real card headers around it
+function ChplReportsLoading() {
+  const { hasAnyRole } = useContext(UserContext);
+
+  return (
+    <Box sx={loadingStyles.container}>
+      <Box role="status" aria-live="polite" sx={utilStyles.visuallyHidden}>Loading scheduled reports</Box>
+      <ChplReportsLoadingCard title="Currently Scheduled Reports" fieldGroups={[2, 2]} />
+      <ChplReportsLoadingCard title="Types of Reports" fieldGroups={[hasAnyRole(['chpl-admin', 'chpl-onc']) ? 2 : 1]} />
     </Box>
   );
 }
