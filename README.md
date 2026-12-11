@@ -16,7 +16,7 @@ Clone the repository using [git][git]:
 
 ### Install Node.js
 
-See installation instructions here: [nodejs][nodejs]. The project needs Node 22.22.2 or later in the 22 line, or 24.15 or later; the Docker build and CI use Node 24.
+See installation instructions here: [nodejs][nodejs]. The project needs Node 22.22.2 or later in the 22 line, 24.15 or later in the 24 line, or 26 or later, as `engines` in `package.json` says; the Docker build and CI use Node 24.
 
 ### Install yarn
 
