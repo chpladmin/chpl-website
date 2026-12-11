@@ -11,7 +11,8 @@ jest.mock('services/navigation.service', () => ({
 jest.mock('components/login/login', () => function ChplLogin({ dispatch = () => {} }) {
   const mockReact = jest.requireActual('react');
   return mockReact.createElement('div', { 'data-testid': 'login' }, [
-    mockReact.createElement('button', { key: 'in', type: 'button', onClick: () => dispatch('loggedIn') }, 'Log in'),
+    mockReact.createElement('button', { key: 'in', type: 'button', onClick: () => dispatch('loggedIn', { role: 'chpl-admin' }) }, 'Log in'),
+    mockReact.createElement('button', { key: 'onc', type: 'button', onClick: () => dispatch('loggedIn', { role: 'chpl-onc' }) }, 'Log in as ONC'),
     mockReact.createElement('button', { key: 'force', type: 'button', onClick: () => dispatch('forceChangePassword') }, 'Force change'),
   ]);
 });
@@ -46,6 +47,27 @@ describe('administrator login page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
 
     expect(goToState).toHaveBeenCalledWith('search', undefined, { reload: true });
+  });
+
+  it('sends an ONC user to the Compliance Dashboard instead of back where they were', () => {
+    render(<ChplLoginPage returnTo={returnTo} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Log in as ONC' }));
+
+    expect(goToState).toHaveBeenCalledWith('compliance-dashboard', undefined, { reload: true });
+  });
+
+  it('still honors the page an ONC user was bounced from', () => {
+    render(<ChplLoginPage returnTo={returnTo} wasRedirected />);
+    fireEvent.click(screen.getByRole('button', { name: 'Log in as ONC' }));
+
+    expect(goToState).toHaveBeenCalledWith('listing', { id: 1234 }, { location: true, reload: true });
+  });
+
+  it('does not send other roles to the dashboard', () => {
+    render(<ChplLoginPage returnTo={returnTo} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
+
+    expect(goToState).not.toHaveBeenCalledWith('compliance-dashboard', expect.anything(), expect.anything());
   });
 
   it('stays on the page for steps that are not a completed sign in', () => {
