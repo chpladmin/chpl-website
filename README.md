@@ -16,7 +16,7 @@ Clone the repository using [git][git]:
 
 ### Install Node.js
 
-See installation instructions here: [nodejs][nodejs] but be aware that the required version of Node is 14.x
+See installation instructions here: [nodejs][nodejs]. The project needs Node 22.22.2 or later in the 22 line, or 24.15 or later; the Docker build and CI use Node 24.
 
 ### Install yarn
 
@@ -43,7 +43,7 @@ yarn install
 
 Usable on `yarn build` and `yarn start`, these parameters control configuration of some properties
 
-* `--env.NODE_ENV=production` or `--env.NODE_ENV=development` to indicate whether to build for development or production environments. Defaults to `development` if not provided
+* `--env NODE_ENV=production` or `--env NODE_ENV=development` to indicate whether to build for development or production environments. Defaults to `development` if not provided
 
 #### Linting
 
