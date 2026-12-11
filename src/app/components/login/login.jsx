@@ -32,7 +32,7 @@ function ChplLogin({
         break;
       case 'loggedIn':
         reduxDispatch(setLoginState('LOGGEDIN'));
-        dispatch('loggedIn');
+        dispatch('loggedIn', payload?.user);
         break;
       default:
         console.error(`No action found for ${action}`);
