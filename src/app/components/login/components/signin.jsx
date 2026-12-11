@@ -90,7 +90,7 @@ function ChplSignin({ dispatch }) {
         newDispatch(setLoginState('LOGGEDIN'));
         newDispatch(setUser(response.user));
         formik.resetForm();
-        dispatch({ action: 'loggedIn' });
+        dispatch({ action: 'loggedIn', payload: { user: response.user } });
       },
       onError: (error) => {
         setIsProcessing(false);
