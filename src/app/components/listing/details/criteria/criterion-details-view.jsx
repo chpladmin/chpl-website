@@ -27,7 +27,7 @@ import {
   ChplTooltip,
   ChplUpdateIndicator,
 } from 'components/util';
-import { ListingContext } from 'shared/contexts';
+import { FlagContext, ListingContext } from 'shared/contexts';
 import { accessibilityStandard, certificationResult, qmsStandard } from 'shared/prop-types';
 import { palette, utilStyles } from 'themes';
 
@@ -53,6 +53,7 @@ function ChplCriterionDetailsView({
   accessibilityStandards,
 }) {
   const user = useSelector((state) => state.userInfo.user);
+  const { hti5ErdIsOn } = useContext(FlagContext);
   const { listing } = useContext(ListingContext);
 
   if (criterion.criterion.certificationEdition === '2011') {
@@ -702,7 +703,7 @@ function ChplCriterionDetailsView({
                   </TableCell>
                 </TableRow>
               )}
-              { criterion.success && criterion.criterion.attributes?.riskManagementSummaryInformation
+              { criterion.success && criterion.criterion.attributes?.riskManagementSummaryInformation && !hti5ErdIsOn
               && (
                 <TableRow key="riskManagementSummaryInformation">
                   <TableCell component="th" scope="row">

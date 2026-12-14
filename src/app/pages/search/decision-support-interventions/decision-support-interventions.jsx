@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 
 import ChplDecisionSupportInterventionsSearchView from './decision-support-interventions-view';
 
@@ -11,7 +11,7 @@ import {
   certificationDate,
   certificationStatuses,
 } from 'components/filter/filters';
-import { AnalyticsContext, useAnalyticsContext } from 'shared/contexts';
+import { AnalyticsContext, FlagContext, useAnalyticsContext } from 'shared/contexts';
 import { getRadioValueEntry } from 'components/filter/filters/value-entries';
 
 const staticFilters = [
@@ -33,6 +33,13 @@ function ChplDecisionSupportInterventionsSearchPage() {
   const { analytics } = useAnalyticsContext();
   const acbQuery = useFetchAcbs();
   const ccQuery = useFetchCriteria();
+  const { hti5ErdIsOn } = useContext(FlagContext);
+
+  // The flags arrive after the page first renders, so drop the filter once they say to
+  useEffect(() => {
+    if (!hti5ErdIsOn) { return; }
+    setFilters((f) => f.filter((filter) => filter.key !== 'riskManagementSummaryInformationOptions'));
+  }, [hti5ErdIsOn]);
 
   useEffect(() => {
     if (acbQuery.isLoading || !acbQuery.isSuccess) {

@@ -238,7 +238,7 @@ Every test case document opens with this table, before any other content. It has
 Fill in these rows when drafting, and leave the rest blank for people to complete later:
 
 - **User Story in JIRA**: the current branch name (`git branch --show-current`).
-- **Repository**: the repository the test cases are written for, e.g. `chpl-website` for changes to the CHPL website. Use the project's name, not the owner of whichever fork the remotes point at.
+- **Repository**: the repository the test cases are written for, e.g. `chpl-website` for changes to the CHPL website. Use the project's name, not the owner of whichever fork the remotes point at. For a combined document (see "Cross-repo features" below), list every repository with commits on the branch, comma-separated, in the order `chpl-website, chpl-api, chpl-data-model`.
 - **Change type**: one line summing up the branch's commits, phrased like the description half of a PR title (see "Pull requests"). Leave out the ticket; it's already in the first row.
 - **TC Written by**: `Claude (AI draft) /`. Keep the trailing `/`; the human reviewer adds their name after it.
 - **Feature Developer**: the full name of every human who authored commits on the branch, comma-separated. Claude `Co-Authored-By:` trailers don't count. If an author is recorded under a username rather than a full name, ask.
@@ -269,3 +269,15 @@ Fill in the first six with your best guess, and leave the last two (Test Result,
 - **Expected Result**: what the tester should see, as an unnumbered `•` list separated by `<br>`, each item naming the step it applies to: `• Step 2: the widget opens listing all three<br>• Step 3: the compare page opens`.
 
 A section can keep a short introduction above its table for shared, non-role setup, such as "Have listings in both widgets."
+
+### Cross-repo features
+
+When a feature's branch has commits in more than one of `chpl-website`, `chpl-api` and `chpl-data-model`, write one combined test case document for the whole feature, not one per repository. Its Change type and Feature Developer rows cover the branch's commits in every repository.
+
+Test each behaviour once:
+
+- Test through the website whatever the website can do; that also exercises the API behind it.
+- Use Postman rows for API behaviour the website can't reach: validations that the website's form validation or controls stop it from sending, and endpoints, fields or roles the website doesn't use. Give the method and path in Test Steps, the headers and request body in Test Data / Notes, and the status code and error text in Expected Result. Never put an API key, token or password in the document.
+- Test data-model changes through the website or API features that use the data. Add a data-model section only for a visible outcome nothing else covers, such as migrated data.
+
+Organize the sections by behaviour, not by repository, and group the Postman rows in their own section.
