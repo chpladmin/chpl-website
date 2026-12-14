@@ -5,13 +5,18 @@ import {
   CardContent,
   CardHeader,
   IconButton,
-  Typography,
 } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import EventIcon from '@mui/icons-material/Event';
 import { arrayOf, func } from 'prop-types';
 
-import { ChplSearchResultCard, ChplSortControls, ChplTooltip } from 'components/util';
+import {
+  ChplSearchResultCard,
+  ChplSearchResultControls,
+  ChplSortControls,
+  ChplTooltip,
+} from 'components/util';
+import { cardSx, resultCardSx, standaloneResultsHeaderSx } from 'components/util/results-styles';
 import { sortComparator } from 'components/util/sortable-headers';
 import { UserContext } from 'shared/contexts';
 import { job as jobType } from 'shared/prop-types';
@@ -22,22 +27,7 @@ const sortOptions = [
 ];
 
 const styles = {
-  headerContainer: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    gap: '8px',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: '16px',
-  },
-  resultsContainer: {
-    display: 'flex',
-    gap: '8px',
-    alignItems: 'center',
-  },
   results: {
-    maxHeight: '64vh',
-    overflow: 'auto',
     padding: '0 16px',
   },
 };
@@ -108,26 +98,28 @@ function ChplReportJobTypesView(props) {
   ];
 
   return (
-    <Card>
+    <Card sx={cardSx}>
       <CardHeader title="Types of Reports" />
-      <CardContent>
-        <Box sx={styles.headerContainer}>
-          <Box sx={styles.resultsContainer}>
-            <Typography variant="subtitle2">Reports:</Typography>
-            <Typography variant="body2">
-              {`(${jobTypes.length} Result${jobTypes.length !== 1 ? 's' : ''})`}
-            </Typography>
-          </Box>
+      <CardContent sx={cardSx}>
+        <ChplSearchResultControls
+          recordCount={jobTypes.length}
+          pageStart={1}
+          pageEnd={jobTypes.length}
+          wrapActions
+          showEmptyState
+          sx={standaloneResultsHeaderSx}
+        >
           <ChplSortControls
             sortOptions={showOncAcbSpecific ? sortOptions : sortOptions.filter((option) => option.property !== 'oncAcbSpecific')}
             orderBy={orderBy}
             order={order}
             onSort={handleSort}
           />
-        </Box>
+        </ChplSearchResultControls>
         <Box sx={styles.results}>
           { jobTypes.map((item) => (
             <ChplSearchResultCard
+              sx={resultCardSx}
               key={item.name}
               cardTitle="Report Name"
               cardTitleValue={item.name}

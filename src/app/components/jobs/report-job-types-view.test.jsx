@@ -1,14 +1,28 @@
 import React from 'react';
+import { configureStore } from '@reduxjs/toolkit';
 import {
   fireEvent,
   render,
   screen,
   within,
 } from '@testing-library/react';
+import { node } from 'prop-types';
+import { Provider } from 'react-redux';
 
 import ChplReportJobTypesView from './report-job-types-view';
 
+import widgetReducer from 'components/action-widget/widget.slice';
 import { UserContext } from 'shared/contexts';
+
+// The shared results header reads the store; one store per render, kept across rerenders
+const makeWrapper = () => {
+  const store = configureStore({ reducer: { widget: widgetReducer } });
+  function Wrapper({ children }) {
+    return <Provider store={store}>{ children }</Provider>;
+  }
+  Wrapper.propTypes = { children: node.isRequired };
+  return { wrapper: Wrapper };
+};
 
 // Frozen, so any in-place sort of the props throws
 const jobTypes = Object.freeze([
@@ -27,12 +41,12 @@ const sortBy = (current, option) => {
 
 describe('the report types list', () => {
   it('starts sorted by name, ignoring case', () => {
-    render(<ChplReportJobTypesView jobTypes={jobTypes} dispatch={jest.fn()} />);
+    render(<ChplReportJobTypesView jobTypes={jobTypes} dispatch={jest.fn()} />, makeWrapper());
     expect(cardNames()).toEqual(['Alpha report', 'beta report', 'Gamma report']);
   });
 
   it('re-sorts when the direction is toggled, without reordering the props', () => {
-    render(<ChplReportJobTypesView jobTypes={jobTypes} dispatch={jest.fn()} />);
+    render(<ChplReportJobTypesView jobTypes={jobTypes} dispatch={jest.fn()} />, makeWrapper());
     fireEvent.click(screen.getByRole('button', { name: 'Sort descending' }));
     expect(cardNames()).toEqual(['Gamma report', 'beta report', 'Alpha report']);
     fireEvent.click(screen.getByRole('button', { name: 'Sort ascending' }));
@@ -45,7 +59,7 @@ describe('the report types list', () => {
       name: 'Delta report', description, jobDataMap: Object.freeze({ editableJobFields: true, email }),
     });
     const dispatch = jest.fn();
-    const { rerender } = render(<ChplReportJobTypesView jobTypes={[...jobTypes, editable('D', 'old@example.com')]} dispatch={dispatch} />);
+    const { rerender } = render(<ChplReportJobTypesView jobTypes={[...jobTypes, editable('D', 'old@example.com')]} dispatch={dispatch} />, makeWrapper());
     fireEvent.click(screen.getByRole('button', { name: 'Sort descending' }));
     rerender(<ChplReportJobTypesView jobTypes={[...jobTypes, editable('D, edited', 'new@example.com')]} dispatch={dispatch} />);
 
@@ -68,12 +82,13 @@ const renderAs = (role, types = jobTypes, dispatch = jest.fn()) => render(
   <UserContext.Provider value={asRole(role)}>
     <ChplReportJobTypesView jobTypes={types} dispatch={dispatch} />
   </UserContext.Provider>,
+  makeWrapper(),
 );
 
 describe('the report types fields', () => {
   it('shows how many reports there are', () => {
     renderAs('chpl-admin');
-    expect(screen.getByText('(3 Results)')).toBeInTheDocument();
+    expect(screen.getByText('(1-3 of 3 Results)')).toBeInTheDocument();
   });
 
   it('shows the name and description of every report', () => {

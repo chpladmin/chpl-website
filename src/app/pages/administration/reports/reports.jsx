@@ -45,11 +45,25 @@ const loadingStyles = {
     flexDirection: 'column',
     gap: '16px',
   },
+  // The bordered results header both cards share (ChplSearchResultControls
+  // with standaloneResultsHeaderSx)
   resultsHeader: {
     display: 'flex',
+    flexDirection: 'column',
+    flexWrap: 'wrap',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    gap: '12px',
     padding: '16px',
+    marginBottom: '16px',
+    border: `1px solid ${palette.skeletonBorder}`,
+    borderRadius: '8px',
+    [theme.breakpoints.up('md')]: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: '4px',
+      padding: '16px 32px',
+    },
   },
   results: {
     padding: '0 16px',
@@ -107,7 +121,7 @@ function ChplReportsLoadingCard({ fieldGroups, title }) {
       <CardContent aria-hidden="true">
         <Box sx={loadingStyles.resultsHeader}>
           <Skeleton variant="text" width="25%" height="24px" />
-          <Skeleton variant="rectangular" width="120px" height="36px" sx={{ borderRadius: '4px' }} />
+          <Skeleton variant="rectangular" width="120px" height="40px" sx={{ borderRadius: '4px' }} />
         </Box>
         <Box sx={loadingStyles.results}>
           {[...Array(3)].map((_result, cardIdx) => (
