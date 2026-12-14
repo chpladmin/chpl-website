@@ -18,7 +18,7 @@ COPY .yarn ./.yarn
 RUN yarn install --immutable
 
 COPY . .
-RUN yarn build --env.NODE_ENV=production
+RUN yarn build --env NODE_ENV=production
 
 # Stage 2: Serve the built application with Apache2
 FROM httpd:2.4-alpine
