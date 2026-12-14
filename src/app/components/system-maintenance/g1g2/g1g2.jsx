@@ -12,6 +12,7 @@ import {
 import { certificationCriteriaIds } from 'components/filter/filters';
 import { getRadioValueEntry } from 'components/filter/filters/value-entries';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
+import { cardSx } from 'components/util/results-styles';
 
 const staticFilters = [{
   ...defaultFilter,
@@ -81,7 +82,7 @@ function ChplG1g2() { // to delete when hti520270101IsOn is turned on
       isLoading={filtersLoading}
       storageKey="storageKey-g1g2Management"
     >
-      <Card style={{ overflow: 'visible' }}>
+      <Card sx={cardSx}>
         <CardHeader
           style={{ paddingLeft: '16px' }}
           title={(
@@ -91,7 +92,7 @@ function ChplG1g2() { // to delete when hti520270101IsOn is turned on
             </>
 )}
         />
-        <CardContent style={{ overflow: 'visible' }}>
+        <CardContent sx={cardSx}>
           <ChplG1g2View
             g1g2={g1g2}
           />

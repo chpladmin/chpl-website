@@ -8,6 +8,7 @@ import InfoIcon from '@mui/icons-material/Info';
 import { useFetchFunctionalitiesTestedActivity } from 'api/activity';
 import ChplSystemMaintenanceActivity from 'components/activity/system-maintenance-activity';
 import { ChplFilterLayout, ChplFilterSearchBar, useFilterContext } from 'components/filter';
+import { resultCardSx, resultsHeaderSx } from 'components/util/results-styles';
 import {
   ChplSearchResultCard,
   ChplSearchResultControls,
@@ -73,17 +74,22 @@ function ChplFunctionalitiesTestedView({ dispatch, functionalitiesTested: initia
       />
       <ChplFilterLayout>
         <ChplSearchResultControls
+          showEmptyState
+          sx={resultsHeaderSx}
+          wrapActions
           recordCount={functionalitiesTested.length}
           pageStart={functionalitiesTested.length > 0 ? 1 : 0}
           pageEnd={functionalitiesTested.length}
           fadeBackground={palette.white}
         >
-          <ChplSortControls
-            sortOptions={sortOptions}
-            orderBy={orderBy}
-            order={order}
-            onSort={handleSort}
-          />
+          { functionalitiesTested.length > 0 && (
+            <ChplSortControls
+              sortOptions={sortOptions}
+              orderBy={orderBy}
+              order={order}
+              onSort={handleSort}
+            />
+          )}
           <ChplSystemMaintenanceActivity
             fetch={useFetchFunctionalitiesTestedActivity}
             title="Functionalities Tested"
@@ -104,6 +110,8 @@ function ChplFunctionalitiesTestedView({ dispatch, functionalitiesTested: initia
           {functionalitiesTested
             .map((item) => (
               <ChplSearchResultCard
+                actionsBelow
+                sx={resultCardSx}
                 key={`${item.id}-${item.value}`}
                 cardTitle="Value"
                 cardTitleValue={`${item.value}${item.retired ? ' (Retired)' : ''}`}

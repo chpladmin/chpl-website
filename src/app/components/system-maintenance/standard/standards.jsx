@@ -29,6 +29,7 @@ import {
 import { certificationCriteriaIds } from 'components/filter/filters';
 import { getRadioValueEntry } from 'components/filter/filters/value-entries';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
+import { cardSx } from 'components/util/results-styles';
 
 const staticFilters = [{
   ...defaultFilter,
@@ -225,7 +226,7 @@ function ChplStandards() {
 
   if (activeStandard) {
     return (
-      <Card>
+      <Card sx={cardSx}>
         <CardHeader title={(
           <>
             <PlaylistAddCheckOutlinedIcon style={{ verticalAlign: 'middle', marginRight: '8px' }} />
@@ -233,7 +234,7 @@ function ChplStandards() {
           </>
 )}
         />
-        <CardContent>
+        <CardContent sx={cardSx}>
           <ChplStandardEdit
             standard={activeStandard}
             dispatch={handleDispatch}
@@ -269,7 +270,7 @@ function ChplStandards() {
       isLoading={filtersLoading}
       storageKey="storageKey-standardsManagement"
     >
-      <Card style={{ overflow: 'visible' }}>
+      <Card sx={cardSx}>
         <CardHeader
           style={{ paddingLeft: '16px' }}
           title={(
@@ -279,7 +280,7 @@ function ChplStandards() {
             </>
 )}
         />
-        <CardContent style={{ overflow: 'visible' }}>
+        <CardContent sx={cardSx}>
           { (deleteStandard.isLoading || postStandard.isLoading || putStandard.isLoading)
             && (
               <CircularProgress />
