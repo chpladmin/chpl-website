@@ -51,7 +51,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Set up Node
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: '24'
 
@@ -73,7 +73,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Set up Node
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: '24'
 
@@ -83,7 +83,7 @@ jobs:
           yarn install --immutable
 
       - name: Build
-        run: yarn build --env.NODE_ENV=production
+        run: yarn build --env NODE_ENV=production
 
   build-and-push:
     # lint is intentionally omitted here while it's disabled above (skipped
@@ -157,7 +157,7 @@ jobs:
 
       - name: Set up Node
         if: hashFiles('docker/Dockerfile.maint') != ''
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: '24'
 
@@ -169,7 +169,7 @@ jobs:
 
       - name: Build
         if: hashFiles('docker/Dockerfile.maint') != ''
-        run: yarn build --env.NODE_ENV=production
+        run: yarn build --env NODE_ENV=production
 
       # Dockerfile.maint ADDs www/chpl and www/error (relative to its own build
       # context, docker/) directly into the image - it has no build stage of its
