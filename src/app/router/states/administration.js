@@ -117,6 +117,8 @@ const states = [{
   component: lazy(() => import('pages/administration/login/login')),
   resolve: [
     { token: 'returnTo', deps: ['$transition$'], resolveFn: returnTo },
+    // true when the auth guard bounced the user here from a page they asked for
+    { token: 'wasRedirected', deps: ['$transition$'], resolveFn: (transition) => transition.redirectedFrom() != null },
   ],
   data: { title: 'CHPL Login' },
 }];

@@ -4,6 +4,7 @@ import { string } from 'prop-types';
 import ChplLogin from 'components/login/login';
 import ChplResetForgottenPassword from 'components/login/components/reset-forgotten-password';
 import { ChplPageBody, ChplPageHeader } from 'components/util';
+import { getLoginLandingState } from 'services/auth.service';
 import { goToState } from 'services/navigation.service';
 
 function ChplForgotPassword({ uuid }) {
@@ -11,9 +12,9 @@ function ChplForgotPassword({ uuid }) {
   const [isReset, setIsReset] = useState(false);
 
   // the reset form hands off to sign in; once signed in, leave the reset page for the home page
-  const handleLogin = (action) => {
+  const handleLogin = (action, user) => {
     if (action === 'loggedIn') {
-      goToState('search');
+      goToState(getLoginLandingState(user) ?? 'search');
     }
   };
 

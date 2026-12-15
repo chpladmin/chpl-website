@@ -66,6 +66,7 @@ Things worth knowing before changing routes:
 - **A parent state with no `component` renders nothing**, including its children. Parents that only host a child must use `PassthroughView`; there is a test asserting both halves of this.
 - **Url params do not reach components as props.** `UIView` forwards resolves (and `transition`), not params, so a state needing `id` declares a resolve for it.
 - **`data` is inherited from parent states through the prototype chain.** Two surveillance states get their `roles` this way, so never spread or serialise a state's `data` — the inherited keys vanish and the route opens up. `router/configure.test.jsx` pins the effective role gate for every protected state.
+- **Login landing:** `getLoginLandingState(user)` in `services/auth.service` names the state a role is sent to right after signing in (ONC → `compliance-dashboard`; null for everyone else). `ChplLogin`'s `dispatch('loggedIn', user)` carries the user to its three hosts (header toggle, login page, forgot-password page). A user the auth guard bounced to `/login` still returns to the page they asked for. A page reload with an existing session is not a login and does not redirect.
 - **Do not call `router.start()`.** The `<UIRouter>` component starts it, and starting twice throws.
 - `src/app/services/navigation.service.js` is the single seam for imperative navigation; prefer it (or the `@uirouter/react` hooks) over touching the router directly.
 

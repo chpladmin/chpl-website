@@ -9,6 +9,7 @@ import { func } from 'prop-types';
 
 import ChplLogin from './login';
 import ChplAdminMenu from './admin-menu';
+import useLoginLanding from './use-login-landing';
 
 import { theme, palette } from 'themes';
 
@@ -102,11 +103,18 @@ function ChplToggle({ dispatch = () => {} }) {
     setAnchor(null);
   };
 
-  const handleDispatch = (action) => {
+  const goToLoginLanding = useLoginLanding();
+
+  const handleDispatch = (action, loggedInUser) => {
     switch (action) {
       case 'forceChangePassword':
         dispatch(action);
         break;
+      case 'loggedIn': {
+        handleClose();
+        goToLoginLanding(loggedInUser);
+        break;
+      }
       default:
         handleClose();
     }
