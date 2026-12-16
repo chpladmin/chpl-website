@@ -47,6 +47,8 @@ set -o pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 # shellcheck source=lib_autofix.sh
 . "$HERE/lib_autofix.sh"
+# shellcheck source=lib_yarn.sh
+. "$HERE/lib_yarn.sh"
 
 usage() {
   echo "usage: prepare_changes.sh --selection FILE --repo-root DIR --out-dir DIR [--ticket OCD-nnnn] [--no-build]" >&2
@@ -106,25 +108,9 @@ input_filename as $f | . as $p
     | ($p[$s] // {}) | to_entries[] | ["D", .key, $f, $s, (.value | tostring)] | @tsv ),
   ( ($p.resolutions // {}) | keys[] | ["R", ., $f] | @tsv )
 JQ
-read -r -d '' AWK_LOCK <<'AWK'
-{ sub(/\r$/, "") }
-/^[^ #]/ && /:$/ {
-  header = $0; sub(/:$/, "", header); gsub(/"/, "", header)
-  count = split(header, descriptors, ", ")
-  next
-}
-/^  version: / {
-  version = $2; gsub(/"/, "", version)
-  for (i = 1; i <= count; i++) {
-    at = index(descriptors[i], "@npm:")
-    if (at > 1) print "L\t" substr(descriptors[i], 1, at - 1) "\t" substr(descriptors[i], at + 5) "\t" version
-  }
-  count = 0
-}
-AWK
 read_state() {
   (cd "$REPO_ROOT" && jq_text -r "$JQ_MANIFESTS" "${manifests[@]}"
-   awk "$AWK_LOCK" yarn.lock)
+   awk "$YARN_LOCK_AWK" yarn.lock)
 }
 read_state > "$workdir/state.tsv" || exit 2
 
@@ -239,34 +225,15 @@ if [ "$edit_count" -gt 0 ] && [ "$BUILD" = 1 ]; then
   start=$SECONDS
   log="$OUT_DIR/build.log"
   : > "$log"
-  if (cd "$REPO_ROOT" && yarn install --mode=update-lockfile >> "$log" 2>&1); then
-    # Read yarn.lock back: every changed range must now resolve to the target or later, same major.
-    (cd "$REPO_ROOT" && awk "$AWK_LOCK" yarn.lock) > "$workdir/after.tsv"
-    lock_status=$(jq_text -rn --rawfile tsv "$(native_path "$workdir/after.tsv")" --argjson plan "$plan" '
-      def parts: ([scan("[0-9]+") | tonumber] + [0, 0, 0])[0:3];
-      [$tsv | gsub("\r"; "") | split("\n")[] | select(length > 0) | split("\t") | {package: .[1], range: .[2], version: .[3]}] as $locks
-      | [$plan.applied[] | . as $b | .edits[]
-         | . as $e
-         | ([$locks[] | select(.package == $b.package and .range == $e.new) | .version] | first) as $got
-         | ($got != null and (($got | parts) >= ($b.target | parts)) and (($got | parts)[0] == ($b.target | parts)[0]))]
-      | if all then "ok" else "unexpected" end')
-  else
-    lock_status=failed
-  fi
+  printf '%s\n' "$plan" > "$workdir/plan.json"
+  lock_status=$(update_lock "$REPO_ROOT" "$workdir/plan.json" "$log")
   if [ "$lock_status" != ok ]; then
     build_status=failed
     build_step="lockfile"
-  elif ! (cd "$REPO_ROOT" && yarn install --immutable >> "$log" 2>&1); then
-    build_status=failed
-    build_step="install"
-  elif ! (cd "$REPO_ROOT" && yarn build --env NODE_ENV=production >> "$log" 2>&1); then
-    build_status=failed
-    build_step="build"
-  elif ! (cd "$REPO_ROOT" && yarn test >> "$log" 2>&1); then
-    build_status=failed
-    build_step="test"
-  else
+  elif build_step=$(build_and_test "$REPO_ROOT" "$log"); then
     build_status=passed
+  else
+    build_status=failed
   fi
   build_seconds=$((SECONDS - start))
 fi
