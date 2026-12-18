@@ -67,7 +67,8 @@ describe('administrator login page', () => {
     render(<ChplLoginPage returnTo={returnTo} />);
     fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
 
-    expect(goToState).not.toHaveBeenCalledWith('compliance-dashboard', expect.anything(), expect.anything());
+    expect(goToState).toHaveBeenCalledWith('listing', { id: 1234 }, { location: true, reload: true });
+    expect(goToState.mock.calls.map(([state]) => state)).not.toContain('compliance-dashboard');
   });
 
   it('stays on the page for steps that are not a completed sign in', () => {
