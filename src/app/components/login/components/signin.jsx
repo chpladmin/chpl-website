@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import {
   Button, Card, CardHeader, CardContent, CircularProgress, Typography,
 } from '@mui/material';
-import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
+import HelpOutlineIcon from '@mui/icons-material/HelpOutlined';
 import VpnKeyIcon from '@mui/icons-material/VpnKey';
 import { useDispatch } from 'react-redux';
 import { func } from 'prop-types';

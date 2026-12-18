@@ -13,7 +13,7 @@ import {
 import {
   arrayOf, bool, func, string,
 } from 'prop-types';
-import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
+import HelpOutlineIcon from '@mui/icons-material/HelpOutlined';
 
 import ChplUploadListing from './upload-listing';
 

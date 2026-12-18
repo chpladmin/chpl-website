@@ -6,7 +6,7 @@ import CloudDownloadOutlinedIcon from '@mui/icons-material/CloudDownloadOutlined
 import {
   Edit,
   Star,
-  StarOutline,
+  StarOutlined,
 } from '@mui/icons-material';
 import { useDispatch, useSelector } from 'react-redux';
 import { number, oneOfType, string } from 'prop-types';
@@ -202,7 +202,7 @@ function ChplListingPage({ id }) {
                 aria-label={isFavorited ? 'Unfavorite' : 'Favorite'}
                 size="large"
               >
-                {isFavorited ? <Star /> : <StarOutline />}
+                {isFavorited ? <Star /> : <StarOutlined />}
               </IconButton>
             </ChplTooltip>
             <Fade in={isFavorited} timeout={{ enter: 500, exit: 500 }}>
