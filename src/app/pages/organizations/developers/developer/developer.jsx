@@ -21,7 +21,7 @@ import ChplAttestationEdit from 'components/attestation/attestation-edit';
 import ChplDemographicsCreate from 'components/demographics/demographics-create';
 import ChplRwtResultsCreate from 'components/real-world-testing/rwt-results-create';
 import ChplSbulCreate from 'components/sbul/sbul-create';
-import { ChplPageBody, ChplPageHeader } from 'components/util';
+import { ChplPageBody, ChplPageHeader, ChplSkeletonGate } from 'components/util';
 import { AnalyticsContext, DeveloperContext, useAnalyticsContext } from 'shared/contexts';
 
 function ChplDeveloperPage({ id }) {
@@ -122,131 +122,143 @@ function ChplDeveloperPage({ id }) {
     }
   };
 
-  if (isLoading || !isSuccess || !developer) {
-    return <ChplDeveloperLoading />;
-  }
+  const renderDeveloper = () => {
+    const developerState = {
+      developer,
+    };
 
-  const developerState = {
-    developer,
-  };
+    const analyticsData = {
+      analytics: {
+        ...analytics,
+        category: 'Developer',
+        label: developer.name,
+      },
+    };
 
-  const analyticsData = {
-    analytics: {
-      ...analytics,
-      category: 'Developer',
-      label: developer.name,
-    },
+    return (
+      <AnalyticsContext.Provider value={analyticsData}>
+        <DeveloperContext.Provider value={developerState}>
+          <ChplPageHeader text={developer.name} />
+          <ChplPageBody>
+            { state === 'view'
+              && (
+                <ChplDeveloperView
+                  dispatch={handleDispatch}
+                />
+              )}
+            { state === 'edit'
+              && (
+                <ChplDeveloperEdit
+                  dispatch={handleDispatch}
+                />
+              )}
+            { state === 'editProduct'
+              && (
+                <ChplProductEdit
+                  dispatch={handleDispatch}
+                  productId={product.productId}
+                  product={product}
+                />
+              )}
+            { state === 'editVersion'
+              && (
+                <ChplVersionEdit
+                  dispatch={handleDispatch}
+                  productId={version.productId}
+                  version={version.version}
+                />
+              )}
+            { state === 'join'
+              && (
+                <ChplDeveloperJoin
+                  dispatch={handleDispatch}
+                />
+              )}
+            { state === 'mergeProduct'
+              && (
+                <ChplProductMerge
+                  dispatch={handleDispatch}
+                  developer={developer}
+                  product={product}
+                />
+              )}
+            { state === 'mergeVersion'
+              && (
+                <ChplVersionMerge
+                  dispatch={handleDispatch}
+                  product={product}
+                  version={version}
+                />
+              )}
+            { state === 'split'
+              && (
+                <ChplDeveloperSplit
+                  dispatch={handleDispatch}
+                />
+              )}
+            { state === 'splitProduct'
+              && (
+                <ChplProductSplit
+                  dispatch={handleDispatch}
+                  product={product}
+                />
+              )}
+            { state === 'splitVersion'
+              && (
+                <ChplVersionSplit
+                  dispatch={handleDispatch}
+                  version={version}
+                />
+              )}
+            { state === 'createAttestation'
+              && (
+                <ChplAttestationCreate
+                  dispatch={handleDispatch}
+                />
+              )}
+            { state === 'createDemographics'
+              && (
+                <ChplDemographicsCreate
+                  dispatch={handleDispatch}
+                />
+              )}
+            { state === 'createRwtResults'
+              && (
+                <ChplRwtResultsCreate
+                  dispatch={handleDispatch}
+                />
+              )}
+            { state === 'createSbul'
+              && (
+                <ChplSbulCreate
+                  dispatch={handleDispatch}
+                />
+              )}
+            { state === 'editAttestation'
+              && (
+                <ChplAttestationEdit
+                  dispatch={handleDispatch}
+                  changeRequest={changeRequest}
+                />
+              )}
+          </ChplPageBody>
+        </DeveloperContext.Provider>
+      </AnalyticsContext.Provider>
+    );
   };
 
   return (
-    <AnalyticsContext.Provider value={analyticsData}>
-      <DeveloperContext.Provider value={developerState}>
-        <ChplPageHeader text={developer.name} />
-        <ChplPageBody>
-          { state === 'view'
-            && (
-              <ChplDeveloperView
-                dispatch={handleDispatch}
-              />
-            )}
-          { state === 'edit'
-            && (
-              <ChplDeveloperEdit
-                dispatch={handleDispatch}
-              />
-            )}
-          { state === 'editProduct'
-            && (
-              <ChplProductEdit
-                dispatch={handleDispatch}
-                productId={product.productId}
-                product={product}
-              />
-            )}
-          { state === 'editVersion'
-            && (
-              <ChplVersionEdit
-                dispatch={handleDispatch}
-                productId={version.productId}
-                version={version.version}
-              />
-            )}
-          { state === 'join'
-            && (
-              <ChplDeveloperJoin
-                dispatch={handleDispatch}
-              />
-            )}
-          { state === 'mergeProduct'
-            && (
-              <ChplProductMerge
-                dispatch={handleDispatch}
-                developer={developer}
-                product={product}
-              />
-            )}
-          { state === 'mergeVersion'
-            && (
-              <ChplVersionMerge
-                dispatch={handleDispatch}
-                product={product}
-                version={version}
-              />
-            )}
-          { state === 'split'
-            && (
-              <ChplDeveloperSplit
-                dispatch={handleDispatch}
-              />
-            )}
-          { state === 'splitProduct'
-            && (
-              <ChplProductSplit
-                dispatch={handleDispatch}
-                product={product}
-              />
-            )}
-          { state === 'splitVersion'
-            && (
-              <ChplVersionSplit
-                dispatch={handleDispatch}
-                version={version}
-              />
-            )}
-          { state === 'createAttestation'
-            && (
-              <ChplAttestationCreate
-                dispatch={handleDispatch}
-              />
-            )}
-          { state === 'createDemographics'
-            && (
-              <ChplDemographicsCreate
-                dispatch={handleDispatch}
-              />
-            )}
-          { state === 'createRwtResults'
-            && (
-              <ChplRwtResultsCreate
-                dispatch={handleDispatch}
-              />
-            )}
-          { state === 'createSbul'
-            && (
-              <ChplSbulCreate
-                dispatch={handleDispatch}
-              />
-            )}
-          { state === 'editAttestation'
-            && (
-              <ChplAttestationEdit
-                dispatch={handleDispatch}
-                changeRequest={changeRequest}
-              />
-            )}
-        </ChplPageBody>
-      </DeveloperContext.Provider>
-    </AnalyticsContext.Provider>
+    // TEMPORARY (OCD-5614): a real load always opens in the view state, so the
+    // other states, such as join, preview their own skeletons
+    <ChplSkeletonGate
+      ignorePreview={state !== 'view'}
+      isLoading={isLoading || !isSuccess || !developer}
+      skeleton={(
+        <ChplDeveloperLoading id={id} />
+      )}
+    >
+      { renderDeveloper }
+    </ChplSkeletonGate>
   );
 }
 

@@ -27,12 +27,13 @@ import {
 } from 'api/acbs';
 import { useFetchAtls } from 'api/atls';
 import ChplOncOrganization from 'components/onc-organization/onc-organization';
+import { ChplOncOrganizationViewLoading } from 'components/onc-organization/onc-organization-view';
 import ChplUsers from 'components/user/users';
+import { ChplUsersViewLoading } from 'components/user/users-view';
 import {
-  ChplLoadingSection,
   ChplPageBody,
   ChplPageHeader,
-  ChplSkeletonCard,
+  ChplSkeletonGate,
 } from 'components/util';
 import { eventTrack } from 'services/analytics.service';
 import { compareOrganizations } from 'services/sort.service';
@@ -69,55 +70,81 @@ const styles = {
 };
 
 const loadingStyles = {
-  // A menu Button: its 8px padding around a line of text
+  // A menu button's padding and layout, without the highlight the real menu
+  // gives its disabled (selected) item
   menuItem: {
     padding: '8px',
-  },
-  maintenance: {
-    padding: '16px',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '16px',
+    justifyContent: 'space-between',
+    pointerEvents: 'none',
   },
 };
 
-// ONC staff see the menu of organizations beside the maintenance card. Anyone
-// else usually has a single organization, which opens straight away: its card,
-// and for an ONC-ACB the card of its users
+// ONC staff see the menu of organizations, with shapes for the names, beside
+// the real maintenance card. Anyone else usually has a single organization,
+// which opens straight away: its card, and for an ONC-ACB the card of its users
 function ChplOncOrganizationsLoading({ orgType, showMenu }) {
   const label = orgType === 'acb' ? 'Loading ONC-ACBs' : 'Loading ONC-ATLs';
+  const status = (
+    <Box component="span" sx={utilStyles.visuallyHidden} role="status" aria-live="polite">{ label }</Box>
+  );
   if (!showMenu) {
     return (
-      <Box role="status" aria-live="polite">
-        <Box component="span" sx={utilStyles.visuallyHidden}>{ label }</Box>
-        <Box display="flex" flexDirection="column" gap="16px" aria-hidden="true">
-          <ChplLoadingSection announce={false} rows={5} />
+      <>
+        { status }
+        <Box display="flex" flexDirection="column" gap="16px">
+          <ChplOncOrganizationViewLoading />
           { orgType === 'acb'
-            && <ChplLoadingSection announce={false} rows={3} />}
+            && <ChplUsersViewLoading announce={false} />}
         </Box>
-      </Box>
+      </>
     );
   }
   return (
-    <Box role="status" aria-live="polite">
-      <Box component="span" sx={utilStyles.visuallyHidden}>{ label }</Box>
-      <Box sx={styles.container} aria-hidden="true">
+    <>
+      { status }
+      <Box sx={styles.container}>
         <Box sx={styles.navigation}>
-          <ChplSkeletonCard>
+          <Card aria-hidden="true">
             {[...Array(6)].map((_org, idx) => (
-              // eslint-disable-next-line react/no-array-index-key
-              <Box key={idx} sx={loadingStyles.menuItem}>
+              <Button
+                // eslint-disable-next-line react/no-array-index-key
+                key={idx}
+                component="div"
+                role="presentation"
+                tabIndex={-1}
+                disabled
+                disableRipple
+                fullWidth
+                variant="text"
+                endIcon={<ArrowForwardIcon />}
+                sx={loadingStyles.menuItem}
+              >
                 <Skeleton variant="text" width="70%" height="24px" />
-              </Box>
+              </Button>
             ))}
-          </ChplSkeletonCard>
+          </Card>
         </Box>
-        <ChplSkeletonCard sx={loadingStyles.maintenance}>
-          <Skeleton variant="text" width="40%" height="24px" />
-          <Skeleton variant="rectangular" width="100px" height="36px" sx={{ borderRadius: '4px' }} />
-        </ChplSkeletonCard>
+        <Box display="flex" flexDirection="column" gap="16px">
+          <Card>
+            <CardContent>
+              <Typography>
+                ONC Organization maintenance
+              </Typography>
+            </CardContent>
+            <CardActions>
+              <Button
+                variant="contained"
+                color="primary"
+                disabled
+                endIcon={<AddIcon />}
+              >
+                Create
+              </Button>
+            </CardActions>
+          </Card>
+        </Box>
       </Box>
-    </Box>
+    </>
   );
 }
 
@@ -227,111 +254,109 @@ function ChplOncOrganizations({ orgType = 'acb' }) {
   };
 
   // A single organization opens straight away, so wait for it to be selected too
-  if (orgQuery.isLoading || (orgs.length === 1 && !activeId)) {
-    return (
-      <>
-        <ChplPageHeader text={orgType === 'acb' ? 'ONC-ACBs' : 'ONC-ATLs'} />
-        <ChplPageBody>
-          <ChplOncOrganizationsLoading
-            orgType={orgType}
-            showMenu={hasAnyRole(['chpl-admin', 'chpl-onc'])}
-          />
-        </ChplPageBody>
-      </>
-    );
-  }
-
   return (
     <>
       <ChplPageHeader text={orgType === 'acb' ? 'ONC-ACBs' : 'ONC-ATLs'} />
       <ChplPageBody>
-        <AnalyticsContext.Provider value={analyticsData}>
-          <Box sx={orgs.length > 1 ? styles.container : undefined}>
-            { orgs.length > 1
-              && (
-                <Box sx={styles.navigation}>
-                  <Card>
-                    { orgs.map((org) => (
-                      <Button
-                        key={org.name}
-                        onClick={() => navigate(org)}
-                        disabled={orgs.find((o) => o.id === activeId)?.name === org.name}
-                        id={`onc-organizations-navigation-${org.name}`}
-                        fullWidth
-                        variant="text"
-                        color="primary"
-                        endIcon={<ArrowForwardIcon />}
-                        sx={styles.menuItems}
-                      >
-                        <Box display="flex" flexDirection="row" gap="4px">
-                          { org.retired ? <Chip size="small" color="default" variant="outlined" label="Retired" /> : '' }
-                          { org.name }
-                        </Box>
-                      </Button>
-                    ))}
-                  </Card>
-                </Box>
-              )}
-            <Box display="flex" flexDirection="column" gap="16px">
-              { activeId
-                && (
-                  <>
-                    { isEditing !== 'user'
-                      && (
-                        <ChplOncOrganization
-                          dispatch={handleDispatch}
-                          organization={orgs.find((org) => org.id === activeId)}
-                          orgType={orgType}
-                        />
-                      )}
-                    { isEditing !== 'org' && orgType === 'acb'
-                      && (
-                        <ChplUsers
-                          users={users}
-                          groupNames={roles}
-                          dispatch={handleDispatch}
-                          organizationId={activeId}
-                          isLoading={userQuery.isInitialLoading}
-                        />
-                      )}
-                  </>
-                )}
-              { !activeId && !isCreating
-                && (
-                  <Card>
-                    <CardContent>
-                      <Typography>
-                        ONC Organization maintenance
-                      </Typography>
-                    </CardContent>
-                    { hasAnyRole(['chpl-admin', 'chpl-onc'])
-                      && (
-                        <CardActions>
+        <ChplSkeletonGate
+          isLoading={orgQuery.isLoading || (orgs.length === 1 && !activeId)}
+          skeleton={(
+            <ChplOncOrganizationsLoading
+              orgType={orgType}
+              showMenu={hasAnyRole(['chpl-admin', 'chpl-onc'])}
+            />
+          )}
+        >
+          { () => (
+            <AnalyticsContext.Provider value={analyticsData}>
+              <Box sx={orgs.length > 1 ? styles.container : undefined}>
+                { orgs.length > 1
+                  && (
+                    <Box sx={styles.navigation}>
+                      <Card>
+                        { orgs.map((org) => (
                           <Button
-                            variant="contained"
+                            key={org.name}
+                            onClick={() => navigate(org)}
+                            disabled={orgs.find((o) => o.id === activeId)?.name === org.name}
+                            id={`onc-organizations-navigation-${org.name}`}
+                            fullWidth
+                            variant="text"
                             color="primary"
-                            onClick={() => setIsCreating(true)}
-                            endIcon={<AddIcon />}
-                            id="create-new-organization"
+                            endIcon={<ArrowForwardIcon />}
+                            sx={styles.menuItems}
                           >
-                            Create
+                            <Box display="flex" flexDirection="row" gap="4px">
+                              { org.retired ? <Chip size="small" color="default" variant="outlined" label="Retired" /> : '' }
+                              { org.name }
+                            </Box>
                           </Button>
-                        </CardActions>
-                      )}
-                  </Card>
-                )}
-              { isCreating && hasAnyRole(['chpl-admin', 'chpl-onc'])
-                && (
-                  <ChplOncOrganization
-                    dispatch={handleDispatch}
-                    organization={{}}
-                    orgType={orgType}
-                    isCreating
-                  />
-                )}
-            </Box>
-          </Box>
-        </AnalyticsContext.Provider>
+                        ))}
+                      </Card>
+                    </Box>
+                  )}
+                <Box display="flex" flexDirection="column" gap="16px">
+                  { activeId
+                    && (
+                      <>
+                        { isEditing !== 'user'
+                          && (
+                            <ChplOncOrganization
+                              dispatch={handleDispatch}
+                              organization={orgs.find((org) => org.id === activeId)}
+                              orgType={orgType}
+                            />
+                          )}
+                        { isEditing !== 'org' && orgType === 'acb'
+                          && (
+                            <ChplUsers
+                              users={users}
+                              groupNames={roles}
+                              dispatch={handleDispatch}
+                              organizationId={activeId}
+                              isLoading={userQuery.isInitialLoading}
+                            />
+                          )}
+                      </>
+                    )}
+                  { !activeId && !isCreating
+                    && (
+                      <Card>
+                        <CardContent>
+                          <Typography>
+                            ONC Organization maintenance
+                          </Typography>
+                        </CardContent>
+                        { hasAnyRole(['chpl-admin', 'chpl-onc'])
+                          && (
+                            <CardActions>
+                              <Button
+                                variant="contained"
+                                color="primary"
+                                onClick={() => setIsCreating(true)}
+                                endIcon={<AddIcon />}
+                                id="create-new-organization"
+                              >
+                                Create
+                              </Button>
+                            </CardActions>
+                          )}
+                      </Card>
+                    )}
+                  { isCreating && hasAnyRole(['chpl-admin', 'chpl-onc'])
+                    && (
+                      <ChplOncOrganization
+                        dispatch={handleDispatch}
+                        organization={{}}
+                        orgType={orgType}
+                        isCreating
+                      />
+                    )}
+                </Box>
+              </Box>
+            </AnalyticsContext.Provider>
+          )}
+        </ChplSkeletonGate>
       </ChplPageBody>
     </>
   );

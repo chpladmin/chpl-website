@@ -18,6 +18,7 @@ import {
   ChplResultsUpdating,
   ChplSearchResultCard,
   ChplSearchResultControls,
+  ChplSkeletonGate,
   ChplSortControls,
   useResultsUpdating,
 } from 'components/util';
@@ -146,130 +147,133 @@ function ChplListingsView() {
       <ChplPageBody>
         <ChplFilterSearchBar sticky />
         <ChplFilterLayout>
-          { isLoading && (<ChplLoadingCards fieldGroups={[3, 3]} />)}
-          { !isLoading
-          && (
-            <>
-              <ChplSearchResultControls
-                recordCount={recordCount}
-                pageStart={pageStart}
-                pageEnd={pageEnd}
-              >
-                <ChplSortControls
-                  sortOptions={sortOptions}
-                  orderBy={orderBy}
-                  order={sortDescending ? 'desc' : 'asc'}
-                  onSort={handleSort}
-                  isUpdating={isUpdating}
-                />
-                <ChplDownloadListings
-                  listings={listings}
-                />
-              </ChplSearchResultControls>
-              <ChplResultsUpdating isUpdating={isUpdating}>
-                { listings.length === 0 && searchTermRecordCount > 0
-                  && (
-                    <Box sx={styles.cantFindContainer}>
-                      <FindReplaceIcon htmlColor={palette.primaryLight} style={{ fontSize: '64px' }} />
-                      <Box sx={styles.cantFindContent}>
-                        <Typography>Can&apos;t find what you&apos;re looking for?</Typography>
-                        <Button
-                          onClick={seeAllResults}
-                          variant="text"
-                          color="primary"
-                          style={{ paddingLeft: '4px',
-                            paddingRight: '4px',
-                            textTransform: 'none' }}
-                        >
-                          { `Clear filters to see ${searchTermRecordCount} more` }
-                        </Button>
+          <ChplSkeletonGate
+            isLoading={isLoading}
+            skeleton={<ChplLoadingCards fieldGroups={[3, 3]} />}
+          >
+            { () => (
+              <>
+                <ChplSearchResultControls
+                  recordCount={recordCount}
+                  pageStart={pageStart}
+                  pageEnd={pageEnd}
+                >
+                  <ChplSortControls
+                    sortOptions={sortOptions}
+                    orderBy={orderBy}
+                    order={sortDescending ? 'desc' : 'asc'}
+                    onSort={handleSort}
+                    isUpdating={isUpdating}
+                  />
+                  <ChplDownloadListings
+                    listings={listings}
+                  />
+                </ChplSearchResultControls>
+                <ChplResultsUpdating isUpdating={isUpdating}>
+                  { listings.length === 0 && searchTermRecordCount > 0
+                    && (
+                      <Box sx={styles.cantFindContainer}>
+                        <FindReplaceIcon htmlColor={palette.primaryLight} style={{ fontSize: '64px' }} />
+                        <Box sx={styles.cantFindContent}>
+                          <Typography>Can&apos;t find what you&apos;re looking for?</Typography>
+                          <Button
+                            onClick={seeAllResults}
+                            variant="text"
+                            color="primary"
+                            style={{ paddingLeft: '4px',
+                              paddingRight: '4px',
+                              textTransform: 'none' }}
+                          >
+                            { `Clear filters to see ${searchTermRecordCount} more` }
+                          </Button>
+                        </Box>
                       </Box>
-                    </Box>
-                  )}
-                { listings.length > 0
-                  && (
-                    <>
-                      <Box>
-                        { listings.map((item) => (
-                          <ChplSearchResultCard
-                            key={item.id}
-                            fieldGroups={[
-                              [
-                                {
-                                  label: 'Developer',
-                                  style: { flex: '2 1 320px' },
-                                  value: (
-                                    <ChplLink
-                                      href={`#/organizations/developers/${item.developer.id}`}
-                                      text={item.developer.name}
-                                      analytics={{
-                                        ...analytics,
-                                        event: 'Navigate to Developer Page',
-                                        label: item.developer.name,
-                                      }}
-                                      external={false}
-                                      inline
-                                      router={{ sref: 'organizations.developers.developer', params: { id: item.developer.id } }}
-                                    />
-                                  ),
-                                },
-                                {
-                                  label: 'Product',
-                                  value: item.product.name,
-                                },
-                                {
-                                  label: 'Version',
-                                  value: item.version.name,
-                                },
-                              ],
-                              [
-                                {
-                                  label: 'CHPL ID',
-                                  style: { flex: '2 1 320px' },
-                                  value: (
-                                    <ChplLink
-                                      href={`#/listing/${item.id}`}
-                                      text={item.chplProductNumber}
-                                      analytics={{
-                                        ...analytics,
-                                        event: 'Navigate to Listing Details Page',
-                                        label: item.chplProductNumber,
-                                        aggregationName: item.product.name,
-                                      }}
-                                      external={false}
-                                      inline
-                                      router={{ sref: 'listing', params: { id: item.id } }}
-                                    />
-                                  ),
-                                },
-                                {
-                                  label: 'Certification Date',
-                                  value: getDisplayDateFormat(item.certificationDate),
-                                },
-                                {
-                                  label: 'Status',
-                                  value: getStatusIcon(item.certificationStatus),
-                                  iconButton: <ChplCertificationStatusLegend />,
-                                },
-                              ],
-                            ]}
-                            actions={<ChplActionButton listing={item} />}
-                          />
-                        ))}
-                      </Box>
-                      <ChplPagination
-                        count={recordCount}
-                        page={pageNumber}
-                        rowsPerPage={pageSize}
-                        rowsPerPageOptions={[25, 50, 100]}
-                        setPage={setPageNumber}
-                        setRowsPerPage={setPageSize}
-                      />
-                    </>
-                  )}
-              </ChplResultsUpdating>
-            </>
-          )}
+                    )}
+                  { listings.length > 0
+                    && (
+                      <>
+                        <Box>
+                          { listings.map((item) => (
+                            <ChplSearchResultCard
+                              key={item.id}
+                              fieldGroups={[
+                                [
+                                  {
+                                    label: 'Developer',
+                                    style: { flex: '2 1 320px' },
+                                    value: (
+                                      <ChplLink
+                                        href={`#/organizations/developers/${item.developer.id}`}
+                                        text={item.developer.name}
+                                        analytics={{
+                                          ...analytics,
+                                          event: 'Navigate to Developer Page',
+                                          label: item.developer.name,
+                                        }}
+                                        external={false}
+                                        inline
+                                        router={{ sref: 'organizations.developers.developer', params: { id: item.developer.id } }}
+                                      />
+                                    ),
+                                  },
+                                  {
+                                    label: 'Product',
+                                    value: item.product.name,
+                                  },
+                                  {
+                                    label: 'Version',
+                                    value: item.version.name,
+                                  },
+                                ],
+                                [
+                                  {
+                                    label: 'CHPL ID',
+                                    style: { flex: '2 1 320px' },
+                                    value: (
+                                      <ChplLink
+                                        href={`#/listing/${item.id}`}
+                                        text={item.chplProductNumber}
+                                        analytics={{
+                                          ...analytics,
+                                          event: 'Navigate to Listing Details Page',
+                                          label: item.chplProductNumber,
+                                          aggregationName: item.product.name,
+                                        }}
+                                        external={false}
+                                        inline
+                                        router={{ sref: 'listing', params: { id: item.id } }}
+                                      />
+                                    ),
+                                  },
+                                  {
+                                    label: 'Certification Date',
+                                    value: getDisplayDateFormat(item.certificationDate),
+                                  },
+                                  {
+                                    label: 'Status',
+                                    value: getStatusIcon(item.certificationStatus),
+                                    iconButton: <ChplCertificationStatusLegend />,
+                                  },
+                                ],
+                              ]}
+                              actions={<ChplActionButton listing={item} />}
+                            />
+                          ))}
+                        </Box>
+                        <ChplPagination
+                          count={recordCount}
+                          page={pageNumber}
+                          rowsPerPage={pageSize}
+                          rowsPerPageOptions={[25, 50, 100]}
+                          setPage={setPageNumber}
+                          setRowsPerPage={setPageSize}
+                        />
+                      </>
+                    )}
+                </ChplResultsUpdating>
+              </>
+            )}
+          </ChplSkeletonGate>
         </ChplFilterLayout>
       </ChplPageBody>
     </>

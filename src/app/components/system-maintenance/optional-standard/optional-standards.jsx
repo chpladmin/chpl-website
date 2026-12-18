@@ -1,10 +1,5 @@
-import React, { useContext, useEffect, useState } from 'react';
-import {
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-} from '@mui/material';
+import React, { useEffect, useState } from 'react';
+import { Card, CardContent, CardHeader } from '@mui/material';
 import MoreOutlinedIcon from '@mui/icons-material/MoreOutlined';
 
 import ChplOptionalStandardsView from './optional-standards-view';
@@ -13,6 +8,7 @@ import { useFetchCriteria, useFetchOptionalStandards } from 'api/standards';
 import { FilterProvider } from 'components/filter';
 import { certificationCriteriaIds } from 'components/filter/filters';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
+import { ChplSkeletonGate } from 'components/util';
 import { cardSx } from 'components/util/results-styles';
 
 function ChplOptionalStandards() {
@@ -47,39 +43,44 @@ function ChplOptionalStandards() {
   // skeleton waits for them as well as for the list
   const filtersLoading = criteriaQuery.isLoading;
 
-  if (isLoading || filtersLoading) {
-    return (
-      <ChplSystemMaintenanceLoading
-        fieldGroups={[3]}
-        filter
-        label="Loading optional standards"
-      />
-    );
-  }
-
   return (
-    <FilterProvider
-      filters={filters}
-      isLoading={filtersLoading}
-      storageKey="storageKey-optionalStandardsManagement"
-    >
-      <Card sx={cardSx}>
-        <CardHeader
-          style={{ paddingLeft: '16px' }}
-          title={(
-            <>
-              Optional Standards
-              <MoreOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
-            </>
-)}
+    <ChplSkeletonGate
+      isLoading={isLoading || filtersLoading}
+      skeleton={(
+        <ChplSystemMaintenanceLoading
+          fieldGroups={[3]}
+          filter
+          icon={MoreOutlinedIcon}
+          label="Loading optional standards"
+          title="Optional Standards"
         />
-        <CardContent sx={cardSx}>
-          <ChplOptionalStandardsView
-            optionalStandards={optionalStandards}
-          />
-        </CardContent>
-      </Card>
-    </FilterProvider>
+      )}
+    >
+      { () => (
+        <FilterProvider
+          filters={filters}
+          isLoading={filtersLoading}
+          storageKey="storageKey-optionalStandardsManagement"
+        >
+          <Card sx={cardSx}>
+            <CardHeader
+              style={{ paddingLeft: '16px' }}
+              title={(
+                <>
+                  Optional Standards
+                  <MoreOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
+                </>
+    )}
+            />
+            <CardContent sx={cardSx}>
+              <ChplOptionalStandardsView
+                optionalStandards={optionalStandards}
+              />
+            </CardContent>
+          </Card>
+        </FilterProvider>
+      )}
+    </ChplSkeletonGate>
   );
 }
 

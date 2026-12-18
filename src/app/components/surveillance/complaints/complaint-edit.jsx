@@ -26,8 +26,8 @@ import { useFetchComplaintTypes, useFetchComplainantTypes } from 'api/data';
 import { useFetchListings as useFetchListingsBasic } from 'api/listing';
 import { useFetchListings } from 'api/search';
 import { useFetchCriteria } from 'api/standards';
-import { ChplActionBar, useActionBar } from 'components/action-bar';
-import { ChplSkeletonCard, ChplTextField } from 'components/util';
+import { ChplActionBar, ChplActionBarLoading, useActionBar } from 'components/action-bar';
+import { ChplSkeletonGate, ChplTextField } from 'components/util';
 import { sortCriteria } from 'services/criteria.service';
 import { compareStrings } from 'services/sort.service';
 import { complaint as complaintPropType } from 'shared/prop-types';
@@ -64,68 +64,79 @@ const styles = {
 };
 
 const loadingStyles = {
-  // The padding of the real card's CardHeader and CardContent
-  header: {
-    padding: '16px',
-  },
-  body: {
-    padding: '16px',
-  },
   field: {
     borderRadius: '4px',
   },
-  toggle: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-  },
 };
 
-// One entry per column of the form: the fields under its heading, and how tall
-// each one is. Parties Contacted is a column of switches.
-const loadingColumns = [
-  { key: 'general', fields: ['56px', '56px', '56px', '56px', '56px', '56px', '56px', '56px'] },
-  { key: 'summary', fields: ['128px', '128px'] },
-  { key: 'review', fields: ['56px', '56px', '56px', '56px'] },
-  { key: 'parties', toggles: 4 },
+const parties = [
+  { id: 'complainant-contacted', name: 'complainantContacted', label: 'Complainant Contacted' },
+  { id: 'developer-contacted', name: 'developerContacted', label: 'Developer Contacted' },
+  { id: 'onc-atl-contacted', name: 'oncAtlContacted', label: 'ONC-ATL Contacted' },
+  { id: 'flag-for-onc-review', name: 'flagForOncReview', label: 'Informed ONC per \u00a7170.523(s)' },
 ];
 
-// The complaint form while the lists it chooses from load
-function ChplComplaintEditLoading() {
+// The form's columns, each with its heading and the height of each of its fields
+const loadingColumns = [
+  { heading: 'General Info', fields: ['56px', '56px', '56px', '56px', '56px', '56px', '56px', '56px'] },
+  { heading: 'Summary and Actions', fields: ['128px', '128px'] },
+  { heading: 'Review Info', fields: ['56px', '56px', '56px', '56px'] },
+];
+
+// The complaint form while the lists it chooses from load. The complaint is
+// already known, so its title, ONC-ACB and switch settings are real; the
+// fields that need the lists are shapes
+function ChplComplaintEditLoading({ complaint }) {
+  const field = (height, key) => (
+    <Skeleton key={key} variant="rectangular" height={height} sx={loadingStyles.field} aria-hidden="true" />
+  );
+
   return (
-    <Box role="status" aria-live="polite">
-      <Box component="span" sx={utilStyles.visuallyHidden}>Loading complaint form</Box>
-      <ChplSkeletonCard>
-        <Box aria-hidden="true">
-          <Box sx={loadingStyles.header}>
-            <Skeleton variant="text" width="25%" height="32px" />
-          </Box>
-          <Box sx={loadingStyles.body}>
-            <Skeleton variant="rectangular" height="56px" sx={loadingStyles.field} />
-            <Box sx={styles.content}>
-              { loadingColumns.map((column) => (
-                <Box key={column.key} sx={styles.dataEntry}>
-                  <Skeleton variant="text" width="50%" height="28px" />
-                  { column.fields?.map((height, idx) => (
-                    // eslint-disable-next-line react/no-array-index-key
-                    <Skeleton key={idx} variant="rectangular" height={height} sx={loadingStyles.field} />
-                  ))}
-                  { [...Array(column.toggles ?? 0)].map((_toggle, idx) => (
-                    // eslint-disable-next-line react/no-array-index-key
-                    <Box key={idx} sx={loadingStyles.toggle}>
-                      <Skeleton variant="rounded" width="34px" height="14px" />
-                      <Skeleton variant="text" width="60%" height="24px" />
-                    </Box>
-                  ))}
-                </Box>
+    <>
+      <Box component="span" sx={utilStyles.visuallyHidden} role="status" aria-live="polite">Loading complaint form</Box>
+      <Card>
+        <CardHeader
+          title={complaint.id ? 'Edit Complaint' : 'Create Complaint'}
+          subheader={complaint.acbComplaintId}
+        />
+        <CardContent>
+          { complaint.id
+            ? (
+              <Typography style={{ fontWeight: '600' }} variant="h5">
+                ONC-ACB:
+                {' '}
+                {complaint.certificationBody?.name}
+              </Typography>
+            )
+            : field('56px')}
+          <Box sx={styles.content}>
+            { loadingColumns.map((column) => (
+              <Box key={column.heading} sx={styles.dataEntry}>
+                <Typography variant="subtitle1">{ column.heading }</Typography>
+                { column.fields.map((height, idx) => field(height, idx)) }
+              </Box>
+            ))}
+            <Box sx={styles.dataEntry}>
+              <Typography variant="subtitle1">Parties Contacted</Typography>
+              { parties.map((party) => (
+                <FormControlLabel
+                  key={party.id}
+                  control={<Switch color="primary" checked={!!complaint[party.name]} disabled />}
+                  label={party.label}
+                />
               ))}
             </Box>
           </Box>
-        </Box>
-      </ChplSkeletonCard>
-    </Box>
+        </CardContent>
+      </Card>
+      <ChplActionBarLoading buttons={complaint.id ? 3 : 2} />
+    </>
   );
 }
+
+ChplComplaintEditLoading.propTypes = {
+  complaint: complaintPropType.isRequired,
+};
 
 const validationSchema = yup.object({
   certificationBody: yup.object()
@@ -444,379 +455,347 @@ function ChplComplaintEdit({ complaint: initialComplaint, dispatch }) {
     canDelete: !!complaint.id,
   }, !isLoading);
 
-  if (isLoading) {
-    return (
-      <ChplComplaintEditLoading />
-    );
-  }
-
   return (
-    <>
-      <Card>
-        <CardHeader
-          title={complaint.id ? 'Edit Complaint' : 'Create Complaint'}
-          subheader={complaint.acbComplaintId}
-        />
-        <CardContent>
-          { complaint.id
-            ? (
-              <Typography style={{ fontWeight: '600' }} variant="h5">
-                ONC-ACB:
-                {' '}
-                {complaint.certificationBody.name}
-              </Typography>
-            )
-            : (
-              <ChplTextField
-                select
-                id="certification-body"
-                name="certificationBody"
-                label="ONC-ACB"
-                required
-                value={formik.values.certificationBody}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={formik.touched.certificationBody && !!formik.errors.certificationBody}
-                helperText={formik.touched.certificationBody && formik.errors.certificationBody}
-              >
-                { certificationBodies.map((item) => (
-                  <MenuItem value={item} key={item.id}>{`${item.name}${item.retired ? ' (Retired)' : ''}`}</MenuItem>
-                ))}
-              </ChplTextField>
-            )}
-          <Box sx={styles.content}>
-            <Box sx={styles.dataEntry}>
-              <Typography variant="subtitle1">General Info</Typography>
-              <ChplTextField
-                type="date"
-                id="received-date"
-                name="receivedDate"
-                label="Received Date"
-                required
-                value={formik.values.receivedDate}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={formik.touched.receivedDate && !!formik.errors.receivedDate}
-                helperText={formik.touched.receivedDate && formik.errors.receivedDate}
-              />
-              <ChplTextField
-                type="date"
-                id="closed-date"
-                name="closedDate"
-                label="Closed Date"
-                value={formik.values.closedDate}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={formik.touched.closedDate && !!formik.errors.closedDate}
-                helperText={formik.touched.closedDate && formik.errors.closedDate}
-              />
-              <ChplTextField
-                id="acb-complaint-id"
-                name="acbComplaintId"
-                label="ONC-ACB Complaint ID"
-                required
-                value={formik.values.acbComplaintId}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={formik.touched.acbComplaintId && !!formik.errors.acbComplaintId}
-                helperText={formik.touched.acbComplaintId && formik.errors.acbComplaintId}
-              />
-              <ChplTextField
-                id="onc-complaint-id"
-                name="oncComplaintId"
-                label="ONC Complaint ID"
-                value={formik.values.oncComplaintId}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={formik.touched.oncComplaintId && !!formik.errors.oncComplaintId}
-                helperText={formik.touched.oncComplaintId && formik.errors.oncComplaintId}
-              />
-              <ChplTextField
-                select
-                id="complaint-types"
-                name="complaintTypes"
-                label="Complaint Type(s)"
-                required
-                value={formik.values.complaintTypes}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={formik.touched.complaintTypes && !!formik.errors.complaintTypes}
-                helperText={formik.touched.complaintTypes && formik.errors.complaintTypes}
-                SelectProps={{
-                  multiple: true,
-                  renderValue: (selected) => selected.map((value) => complaintTypes.find((item) => item.id === value.id)?.name).join(', '),
-                }}
-              >
-                { complaintTypes.map((item) => (
-                  <MenuItem key={item.id} value={item}>
-                    <Checkbox
-                      size="small"
-                      variant="outlined"
-                      color="primary"
-                      checked={formik.values.complaintTypes.some((type) => type.id === item.id)}
-                    />
-                    <ListItemText primary={item.name} />
-                  </MenuItem>
-                ))}
-              </ChplTextField>
-              { isComplaintTypesOtherRequired()
-                && (
+    <ChplSkeletonGate
+      isLoading={isLoading}
+      skeleton={<ChplComplaintEditLoading complaint={initialComplaint} />}
+    >
+      { () => (
+        <>
+          <Card>
+            <CardHeader
+              title={complaint.id ? 'Edit Complaint' : 'Create Complaint'}
+              subheader={complaint.acbComplaintId}
+            />
+            <CardContent>
+              { complaint.id
+                ? (
+                  <Typography style={{ fontWeight: '600' }} variant="h5">
+                    ONC-ACB:
+                    {' '}
+                    {complaint.certificationBody.name}
+                  </Typography>
+                )
+                : (
                   <ChplTextField
-                    id="complaint-types-other"
-                    name="complaintTypesOther"
-                    label="Complaint Type(s) - Other Description"
+                    select
+                    id="certification-body"
+                    name="certificationBody"
+                    label="ONC-ACB"
                     required
-                    multiline
-                    value={formik.values.complaintTypesOther}
+                    value={formik.values.certificationBody}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
-                    error={formik.touched.complaintTypesOther && !!formik.errors.complaintTypesOther}
-                    helperText={formik.touched.complaintTypesOther && formik.errors.complaintTypesOther}
-                  />
+                    error={formik.touched.certificationBody && !!formik.errors.certificationBody}
+                    helperText={formik.touched.certificationBody && formik.errors.certificationBody}
+                  >
+                    { certificationBodies.map((item) => (
+                      <MenuItem value={item} key={item.id}>{`${item.name}${item.retired ? ' (Retired)' : ''}`}</MenuItem>
+                    ))}
+                  </ChplTextField>
                 )}
-              <ChplTextField
-                select
-                id="complainant-type"
-                name="complainantType"
-                label="Complainant Type"
-                required
-                value={formik.values.complainantType}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={formik.touched.complainantType && !!formik.errors.complainantType}
-                helperText={formik.touched.complainantType && formik.errors.complainantType}
-              >
-                { complainantTypes.map((item) => (
-                  <MenuItem value={item} key={item.id}>{item.name}</MenuItem>
-                ))}
-              </ChplTextField>
-              { formik.values.complainantType?.name === 'Other'
-                && (
+              <Box sx={styles.content}>
+                <Box sx={styles.dataEntry}>
+                  <Typography variant="subtitle1">General Info</Typography>
                   <ChplTextField
-                    id="complainant-type-other"
-                    name="complainantTypeOther"
-                    label="Complainant Type - Other Description"
+                    type="date"
+                    id="received-date"
+                    name="receivedDate"
+                    label="Received Date"
                     required
-                    multiline
-                    value={formik.values.complainantTypeOther}
+                    value={formik.values.receivedDate}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
-                    error={formik.touched.complainantTypeOther && !!formik.errors.complainantTypeOther}
-                    helperText={formik.touched.complainantTypeOther && formik.errors.complainantTypeOther}
+                    error={formik.touched.receivedDate && !!formik.errors.receivedDate}
+                    helperText={formik.touched.receivedDate && formik.errors.receivedDate}
                   />
-                )}
-            </Box>
-            <Box sx={styles.dataEntry}>
-              <Typography variant="subtitle1">Summary and Actions</Typography>
-              <ChplTextField
-                id="summary"
-                name="summary"
-                label="Complaint Summary"
-                required
-                multiline
-                value={formik.values.summary}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={formik.touched.summary && !!formik.errors.summary}
-                helperText={formik.touched.summary && formik.errors.summary}
-              />
-              <ChplTextField
-                id="actions"
-                name="actions"
-                label="Actions/Response"
-                required={!!formik.values.closedDate}
-                multiline
-                value={formik.values.actions}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={formik.touched.actions && !!formik.errors.actions}
-                helperText={formik.touched.actions && formik.errors.actions}
-              />
-            </Box>
-            <Box sx={styles.dataEntry}>
-              <Typography variant="subtitle1">Review Info</Typography>
-              {complaint.criteria?.length > 0
-               && (
-                 <>
-                   <Typography>Associated Criteria</Typography>
-                   <Box component="ul" sx={styles.chips}>
-                     {complaint.criteria
-                       .map((criterion) => (
-                         <li key={criterion.certificationCriterion.id}>
-                           <Chip
-                             label={`${(criterion.certificationCriterion.removed ? 'Removed | ' : '') + criterion.certificationCriterion.number}: ${criterion.certificationCriterion.title}`}
-                             onDelete={() => removeAssociatedCriterion(criterion)}
-                             sx={styles.chip}
-                             color="primary"
-                             variant="outlined"
-                           />
-                         </li>
-                       ))}
-                   </Box>
-                 </>
-               )}
-              <ChplTextField
-                select
-                id="criteria"
-                name="criteria"
-                label="Add Associated Criterion"
-                value={criterionToAdd}
-                onChange={addAssociatedCriterion}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <Select
-                        aria-label="Select Edition of Certification Criteria"
-                        variant="standard"
-                        disableUnderline
-                        value={criterionParagraph}
-                        onChange={handleEditionFilterChange}
-                      >
-                        <MenuItem value="170.315">170.315</MenuItem>
-                        <MenuItem value="170.314">170.314</MenuItem>
-                        <MenuItem value="170.306">170.306</MenuItem>
-                        <MenuItem value="170.304">170.304</MenuItem>
-                        <MenuItem value="170.302">170.302</MenuItem>
-                      </Select>
-                    </InputAdornment>
-                  ),
-                }}
-              >
-                {criteria
-                  .filter((criterion) => (criterion.number.startsWith(criterionParagraph)))
-                  .map((item) => (
-                    <MenuItem value={item} key={item.id}>{`${(item.removed ? 'Removed | ' : '') + item.number}: ${item.title}`}</MenuItem>
-                  ))}
-              </ChplTextField>
+                  <ChplTextField
+                    type="date"
+                    id="closed-date"
+                    name="closedDate"
+                    label="Closed Date"
+                    value={formik.values.closedDate}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    error={formik.touched.closedDate && !!formik.errors.closedDate}
+                    helperText={formik.touched.closedDate && formik.errors.closedDate}
+                  />
+                  <ChplTextField
+                    id="acb-complaint-id"
+                    name="acbComplaintId"
+                    label="ONC-ACB Complaint ID"
+                    required
+                    value={formik.values.acbComplaintId}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    error={formik.touched.acbComplaintId && !!formik.errors.acbComplaintId}
+                    helperText={formik.touched.acbComplaintId && formik.errors.acbComplaintId}
+                  />
+                  <ChplTextField
+                    id="onc-complaint-id"
+                    name="oncComplaintId"
+                    label="ONC Complaint ID"
+                    value={formik.values.oncComplaintId}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    error={formik.touched.oncComplaintId && !!formik.errors.oncComplaintId}
+                    helperText={formik.touched.oncComplaintId && formik.errors.oncComplaintId}
+                  />
+                  <ChplTextField
+                    select
+                    id="complaint-types"
+                    name="complaintTypes"
+                    label="Complaint Type(s)"
+                    required
+                    value={formik.values.complaintTypes}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    error={formik.touched.complaintTypes && !!formik.errors.complaintTypes}
+                    helperText={formik.touched.complaintTypes && formik.errors.complaintTypes}
+                    SelectProps={{
+                      multiple: true,
+                      renderValue: (selected) => selected.map((value) => complaintTypes.find((item) => item.id === value.id)?.name).join(', '),
+                    }}
+                  >
+                    { complaintTypes.map((item) => (
+                      <MenuItem key={item.id} value={item}>
+                        <Checkbox
+                          size="small"
+                          variant="outlined"
+                          color="primary"
+                          checked={formik.values.complaintTypes.some((type) => type.id === item.id)}
+                        />
+                        <ListItemText primary={item.name} />
+                      </MenuItem>
+                    ))}
+                  </ChplTextField>
+                  { isComplaintTypesOtherRequired()
+                    && (
+                      <ChplTextField
+                        id="complaint-types-other"
+                        name="complaintTypesOther"
+                        label="Complaint Type(s) - Other Description"
+                        required
+                        multiline
+                        value={formik.values.complaintTypesOther}
+                        onChange={formik.handleChange}
+                        onBlur={formik.handleBlur}
+                        error={formik.touched.complaintTypesOther && !!formik.errors.complaintTypesOther}
+                        helperText={formik.touched.complaintTypesOther && formik.errors.complaintTypesOther}
+                      />
+                    )}
+                  <ChplTextField
+                    select
+                    id="complainant-type"
+                    name="complainantType"
+                    label="Complainant Type"
+                    required
+                    value={formik.values.complainantType}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    error={formik.touched.complainantType && !!formik.errors.complainantType}
+                    helperText={formik.touched.complainantType && formik.errors.complainantType}
+                  >
+                    { complainantTypes.map((item) => (
+                      <MenuItem value={item} key={item.id}>{item.name}</MenuItem>
+                    ))}
+                  </ChplTextField>
+                  { formik.values.complainantType?.name === 'Other'
+                    && (
+                      <ChplTextField
+                        id="complainant-type-other"
+                        name="complainantTypeOther"
+                        label="Complainant Type - Other Description"
+                        required
+                        multiline
+                        value={formik.values.complainantTypeOther}
+                        onChange={formik.handleChange}
+                        onBlur={formik.handleBlur}
+                        error={formik.touched.complainantTypeOther && !!formik.errors.complainantTypeOther}
+                        helperText={formik.touched.complainantTypeOther && formik.errors.complainantTypeOther}
+                      />
+                    )}
+                </Box>
+                <Box sx={styles.dataEntry}>
+                  <Typography variant="subtitle1">Summary and Actions</Typography>
+                  <ChplTextField
+                    id="summary"
+                    name="summary"
+                    label="Complaint Summary"
+                    required
+                    multiline
+                    value={formik.values.summary}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    error={formik.touched.summary && !!formik.errors.summary}
+                    helperText={formik.touched.summary && formik.errors.summary}
+                  />
+                  <ChplTextField
+                    id="actions"
+                    name="actions"
+                    label="Actions/Response"
+                    required={!!formik.values.closedDate}
+                    multiline
+                    value={formik.values.actions}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    error={formik.touched.actions && !!formik.errors.actions}
+                    helperText={formik.touched.actions && formik.errors.actions}
+                  />
+                </Box>
+                <Box sx={styles.dataEntry}>
+                  <Typography variant="subtitle1">Review Info</Typography>
+                  {complaint.criteria?.length > 0
+                   && (
+                     <>
+                       <Typography>Associated Criteria</Typography>
+                       <Box component="ul" sx={styles.chips}>
+                         {complaint.criteria
+                           .map((criterion) => (
+                             <li key={criterion.certificationCriterion.id}>
+                               <Chip
+                                 label={`${(criterion.certificationCriterion.removed ? 'Removed | ' : '') + criterion.certificationCriterion.number}: ${criterion.certificationCriterion.title}`}
+                                 onDelete={() => removeAssociatedCriterion(criterion)}
+                                 sx={styles.chip}
+                                 color="primary"
+                                 variant="outlined"
+                               />
+                             </li>
+                           ))}
+                       </Box>
+                     </>
+                   )}
+                  <ChplTextField
+                    select
+                    id="criteria"
+                    name="criteria"
+                    label="Add Associated Criterion"
+                    value={criterionToAdd}
+                    onChange={addAssociatedCriterion}
+                    InputProps={{
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <Select
+                            aria-label="Select Edition of Certification Criteria"
+                            variant="standard"
+                            disableUnderline
+                            value={criterionParagraph}
+                            onChange={handleEditionFilterChange}
+                          >
+                            <MenuItem value="170.315">170.315</MenuItem>
+                            <MenuItem value="170.314">170.314</MenuItem>
+                            <MenuItem value="170.306">170.306</MenuItem>
+                            <MenuItem value="170.304">170.304</MenuItem>
+                            <MenuItem value="170.302">170.302</MenuItem>
+                          </Select>
+                        </InputAdornment>
+                      ),
+                    }}
+                  >
+                    {criteria
+                      .filter((criterion) => (criterion.number.startsWith(criterionParagraph)))
+                      .map((item) => (
+                        <MenuItem value={item} key={item.id}>{`${(item.removed ? 'Removed | ' : '') + item.number}: ${item.title}`}</MenuItem>
+                      ))}
+                  </ChplTextField>
 
-              {complaint.listings?.length > 0
-               && (
-                 <>
-                   <Typography>Associated Listings</Typography>
-                   <Box component="ul" sx={styles.chips}>
-                     {complaint.listings
-                       .map((listing) => (
-                         <li key={listing.id}>
-                           <Chip
-                             label={listing.chplProductNumber}
-                             onDelete={() => removeAssociatedListing(listing)}
-                             sx={styles.chip}
-                             color="primary"
-                             variant="outlined"
-                           />
-                         </li>
-                       ))}
-                   </Box>
-                 </>
-               )}
-              { /* eslint-disable react/jsx-props-no-spreading */ }
-              <Autocomplete
-                id="listings"
-                name="listings"
-                options={listings}
-                value={listingToAdd}
-                onChange={addAssociatedListing}
-                inputValue={listingValueToAdd}
-                onInputChange={(event, newValue) => {
-                  setListingValueToAdd(newValue);
-                }}
-                getOptionLabel={(item) => (`${item.chplProductNumber} (${item.developer.name} - ${item.product.name})`)}
-                renderInput={(params) => <ChplTextField {...params} label="Add Associated Listing" />}
-              />
-              { /* eslint-enable react/jsx-props-no-spreading */ }
-              {complaint.surveillances?.length > 0
-               && (
-                 <>
-                   <Typography>Associated Surveillance Activities</Typography>
-                   <Box component="ul" sx={styles.chips}>
-                     {complaint.surveillances
-                       .map((surveillance) => (
-                         <li key={`${surveillance.surveillance.chplProductNumber}-${surveillance.surveillance.friendlyId}`}>
-                           <Chip
-                             label={`${surveillance.surveillance.chplProductNumber}: ${surveillance.surveillance.friendlyId}`}
-                             onDelete={() => removeAssociatedSurveillance(surveillance)}
-                             sx={styles.chip}
-                             color="primary"
-                             variant="outlined"
-                           />
-                         </li>
-                       ))}
-                   </Box>
-                 </>
-               )}
-              { surveillances.length > 0
-               && (
-                 <ChplTextField
-                   select
-                   id="surveillances"
-                   name="surveillances"
-                   label="Add Associated Surveillance Activity"
-                   value={surveillanceToAdd}
-                   onChange={addAssociatedSurveillance}
-                 >
-                   {surveillances
-                     .map((item) => (
-                       <MenuItem value={item} key={item.id}>{`${item.chplProductNumber}: ${item.friendlyId}`}</MenuItem>
-                     ))}
-                 </ChplTextField>
-               )}
-            </Box>
-            <Box sx={styles.dataEntry}>
-              <Typography variant="subtitle1">Parties Contacted</Typography>
-              <FormControlLabel
-                control={(
-                  <Switch
-                    id="complainant-contacted"
-                    name="complainantContacted"
-                    color="primary"
-                    checked={formik.values.complainantContacted}
-                    onChange={formik.handleChange}
+                  {complaint.listings?.length > 0
+                   && (
+                     <>
+                       <Typography>Associated Listings</Typography>
+                       <Box component="ul" sx={styles.chips}>
+                         {complaint.listings
+                           .map((listing) => (
+                             <li key={listing.id}>
+                               <Chip
+                                 label={listing.chplProductNumber}
+                                 onDelete={() => removeAssociatedListing(listing)}
+                                 sx={styles.chip}
+                                 color="primary"
+                                 variant="outlined"
+                               />
+                             </li>
+                           ))}
+                       </Box>
+                     </>
+                   )}
+                  { /* eslint-disable react/jsx-props-no-spreading */ }
+                  <Autocomplete
+                    id="listings"
+                    name="listings"
+                    options={listings}
+                    value={listingToAdd}
+                    onChange={addAssociatedListing}
+                    inputValue={listingValueToAdd}
+                    onInputChange={(event, newValue) => {
+                      setListingValueToAdd(newValue);
+                    }}
+                    getOptionLabel={(item) => (`${item.chplProductNumber} (${item.developer.name} - ${item.product.name})`)}
+                    renderInput={(params) => <ChplTextField {...params} label="Add Associated Listing" />}
                   />
-                )}
-                label="Complainant Contacted"
-              />
-              <FormControlLabel
-                control={(
-                  <Switch
-                    id="developer-contacted"
-                    name="developerContacted"
-                    color="primary"
-                    checked={formik.values.developerContacted}
-                    onChange={formik.handleChange}
-                  />
-                )}
-                label="Developer Contacted"
-              />
-              <FormControlLabel
-                control={(
-                  <Switch
-                    id="onc-atl-contacted"
-                    name="oncAtlContacted"
-                    color="primary"
-                    checked={formik.values.oncAtlContacted}
-                    onChange={formik.handleChange}
-                  />
-                )}
-                label="ONC-Atl Contacted"
-              />
-              <FormControlLabel
-                control={(
-                  <Switch
-                    id="flag-for-onc-review"
-                    name="flagForOncReview"
-                    color="primary"
-                    checked={formik.values.flagForOncReview}
-                    onChange={formik.handleChange}
-                  />
-                )}
-                label="Informed ONC per &sect;170.523(s)"
-              />
-            </Box>
-          </Box>
-        </CardContent>
-      </Card>
-      <ChplActionBar dispatch={handleDispatch} />
-    </>
+                  { /* eslint-enable react/jsx-props-no-spreading */ }
+                  {complaint.surveillances?.length > 0
+                   && (
+                     <>
+                       <Typography>Associated Surveillance Activities</Typography>
+                       <Box component="ul" sx={styles.chips}>
+                         {complaint.surveillances
+                           .map((surveillance) => (
+                             <li key={`${surveillance.surveillance.chplProductNumber}-${surveillance.surveillance.friendlyId}`}>
+                               <Chip
+                                 label={`${surveillance.surveillance.chplProductNumber}: ${surveillance.surveillance.friendlyId}`}
+                                 onDelete={() => removeAssociatedSurveillance(surveillance)}
+                                 sx={styles.chip}
+                                 color="primary"
+                                 variant="outlined"
+                               />
+                             </li>
+                           ))}
+                       </Box>
+                     </>
+                   )}
+                  { surveillances.length > 0
+                   && (
+                     <ChplTextField
+                       select
+                       id="surveillances"
+                       name="surveillances"
+                       label="Add Associated Surveillance Activity"
+                       value={surveillanceToAdd}
+                       onChange={addAssociatedSurveillance}
+                     >
+                       {surveillances
+                         .map((item) => (
+                           <MenuItem value={item} key={item.id}>{`${item.chplProductNumber}: ${item.friendlyId}`}</MenuItem>
+                         ))}
+                     </ChplTextField>
+                   )}
+                </Box>
+                <Box sx={styles.dataEntry}>
+                  <Typography variant="subtitle1">Parties Contacted</Typography>
+                  { parties.map((party) => (
+                    <FormControlLabel
+                      key={party.id}
+                      control={(
+                        <Switch
+                          id={party.id}
+                          name={party.name}
+                          color="primary"
+                          checked={formik.values[party.name]}
+                          onChange={formik.handleChange}
+                        />
+                      )}
+                      label={party.label}
+                    />
+                  ))}
+                </Box>
+              </Box>
+            </CardContent>
+          </Card>
+          <ChplActionBar dispatch={handleDispatch} />
+        </>
+      )}
+    </ChplSkeletonGate>
   );
 }
 

@@ -1,32 +1,34 @@
 import React, { useContext } from 'react';
-import { Box } from '@mui/material';
+import {
+  Box,
+  Card,
+  CardContent,
+  CardHeader,
+} from '@mui/material';
 import Skeleton from '@mui/material/Skeleton';
 import {
   arrayOf,
   bool,
+  elementType,
   node,
   number,
+  oneOf,
   oneOfType,
   shape,
   string,
 } from 'prop-types';
 
-import { ChplSkeletonCard } from 'components/util';
+import { ChplFilterSidebarLoading } from 'components/filter/filter-layout';
+import { cardSx } from 'components/util/results-styles';
 import { UserContext } from 'shared/contexts';
 import { palette, theme, utilStyles } from 'themes';
 
-// Mirrors the System Maintenance Card: its CardHeader and CardContent padding,
-// the results header (utilStyles.headerContainer), the filter search bar and
-// sidebar layout (ChplFilterSearchBar, ChplFilterLayout) and each
-// ChplSearchResultCard, so the skeleton has the shape of the loaded card
+// Mirrors the System Maintenance Card: its real CardHeader, the filter search
+// bar and sidebar layout (ChplFilterSearchBar, ChplFilterLayout), the bordered
+// results header (resultsHeaderSx) and each bordered ChplSearchResultCard with
+// its actions below the details (actionsBelow), so the skeleton has the shape
+// of the loaded card
 const loadingStyles = {
-  cardHeader: {
-    padding: '16px',
-  },
-  cardContent: {
-    padding: '16px',
-    paddingBottom: '24px',
-  },
   searchBar: {
     borderRadius: '8px',
     height: '80px',
@@ -43,32 +45,36 @@ const loadingStyles = {
     },
   },
   sidebar: {
-    borderRadius: '4px',
-    height: '36px',
-    [theme.breakpoints.up('md')]: {
-      borderRadius: '8px',
-      height: '120px',
-    },
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '8px',
   },
   resultsHeader: {
     display: 'flex',
+    flexDirection: 'column',
     flexWrap: 'wrap',
-    gap: '8px',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: '8px',
-    padding: '16px 32px',
+    gap: '12px',
+    padding: '16px',
+    marginBottom: '16px',
+    border: `1px solid ${palette.skeletonBorder}`,
+    borderRadius: '8px',
+    [theme.breakpoints.up('md')]: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: '4px',
+      padding: '16px 32px',
+    },
   },
   controls: {
     display: 'flex',
     alignItems: 'center',
-    gap: '4px',
+    flexWrap: 'wrap',
+    gap: '12px',
   },
-  results: {
-    padding: '16px',
-  },
-  // A ChplSearchResultCard, outlined rather than filled, since it sits inside
-  // the skeleton card that stands in for the System Maintenance Card
+  // A ChplSearchResultCard with resultCardSx and actionsBelow: outlined, with
+  // its actions in a bordered row below the details at every width
   resultCard: {
     border: `1px solid ${palette.skeletonBorder}`,
     borderRadius: '8px',
@@ -79,6 +85,10 @@ const loadingStyles = {
     gap: theme.spacing(2),
     alignItems: 'stretch',
     flexDirection: 'column',
+  },
+  // A ChplSearchResultCard without actionsBelow: its actions sit beside the
+  // details from lg
+  resultCardBeside: {
     [theme.breakpoints.up('lg')]: {
       flexDirection: 'row',
       alignItems: 'flex-start',
@@ -112,12 +122,26 @@ const loadingStyles = {
   },
   actions: {
     display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: theme.spacing(1),
+    borderTop: `1px solid ${palette.skeletonBorder}`,
+    paddingTop: theme.spacing(1.5),
+  },
+  // The real card stretches its actions across the card below lg, which
+  // centres an icon button, and borders them only from 800px
+  actionsBeside: {
+    display: 'flex',
     flexDirection: 'column',
-    alignItems: 'flex-end',
-    gap: '4px',
-    [theme.breakpoints.down('lg')]: {
-      alignItems: 'stretch',
-      width: '100%',
+    alignItems: 'center',
+    gap: theme.spacing(1.5),
+    '@media (min-width: 800px) and (max-width: 1199.95px)': {
+      borderTop: `1px solid ${palette.skeletonBorder}`,
+      paddingTop: theme.spacing(1.5),
+    },
+    [theme.breakpoints.up('lg')]: {
+      alignItems: 'flex-end',
     },
   },
 };
@@ -142,9 +166,14 @@ const renderField = (field, key) => (
 
 // The results half of a System Maintenance card: the header with its result
 // count and controls (sort, history, Add), then a list of result cards.
-// Exported for cards that hold more than one list, such as System Jobs.
+// `actionVariant` is the shape of each card's buttons: a small labelled button,
+// or a round icon button. `actionsBeside` is for cards that don't pass
+// `actionsBelow`, such as Scheduled Reports. Exported for cards that hold more
+// than one list, such as System Jobs.
 function ChplSystemMaintenanceResults({
+  actionVariant = 'button',
   actions = 0,
+  actionsBeside = false,
   cards = 5,
   controls = 1,
   fieldGroups = [],
@@ -158,15 +187,15 @@ function ChplSystemMaintenanceResults({
             <Box sx={loadingStyles.controls}>
               {[...Array(controls)].map((_control, idx) => (
                 // eslint-disable-next-line react/no-array-index-key
-                <Skeleton key={idx} variant="rectangular" width={idx === 0 ? '120px' : '80px'} height="36px" sx={{ borderRadius: '4px' }} />
+                <Skeleton key={idx} variant="rectangular" width={idx === 0 ? '120px' : '80px'} height="40px" sx={{ borderRadius: '4px' }} />
               ))}
             </Box>
           )}
       </Box>
-      <Box sx={loadingStyles.results}>
+      <Box>
         {[...Array(cards)].map((_card, cardIdx) => (
           // eslint-disable-next-line react/no-array-index-key
-          <Box key={cardIdx} sx={loadingStyles.resultCard}>
+          <Box key={cardIdx} sx={[loadingStyles.resultCard, actionsBeside && loadingStyles.resultCardBeside]}>
             <Box sx={loadingStyles.resultBody}>
               <Box sx={loadingStyles.primaryRow}>
                 <Box sx={[loadingStyles.field, { flex: '1.75 1 320px' }]}>
@@ -183,11 +212,12 @@ function ChplSystemMaintenanceResults({
             </Box>
             { actions > 0
               && (
-                <Box sx={loadingStyles.actions}>
-                  {[...Array(actions)].map((_action, idx) => (
+                <Box sx={actionsBeside ? loadingStyles.actionsBeside : loadingStyles.actions}>
+                  {[...Array(actions)].map((_action, idx) => (actionVariant === 'icon'
                     // eslint-disable-next-line react/no-array-index-key
-                    <Skeleton key={idx} variant="rectangular" width="90px" height="30px" sx={{ borderRadius: '4px', maxWidth: '100%' }} />
-                  ))}
+                    ? <Skeleton key={idx} variant="circular" width="48px" height="48px" />
+                    // eslint-disable-next-line react/no-array-index-key
+                    : <Skeleton key={idx} variant="rectangular" width="80px" height="30px" sx={{ borderRadius: '4px' }} />))}
                 </Box>
               )}
           </Box>
@@ -197,15 +227,45 @@ function ChplSystemMaintenanceResults({
   );
 }
 
+// A System Maintenance card with its real header, the page's fixed title and
+// icon, and shapes for its contents. Exported for the cards inside System Jobs
+// and Scheduled Reports, whose cards have no icon.
+function ChplSystemMaintenanceCardLoading({ children, icon: Icon, title }) {
+  return (
+    <Card sx={cardSx}>
+      <CardHeader
+        style={{ paddingLeft: '16px' }}
+        title={(
+          <>
+            { title }
+            { Icon && <Icon style={{ verticalAlign: 'middle', marginLeft: '8px' }} /> }
+          </>
+        )}
+      />
+      <CardContent sx={cardSx} aria-hidden="true">
+        { children }
+      </CardContent>
+    </Card>
+  );
+}
+
+ChplSystemMaintenanceCardLoading.propTypes = {
+  children: node.isRequired,
+  icon: elementType,
+  title: string.isRequired,
+};
+
 // Skeleton for a System Maintenance card while its list loads. Describe the
 // loaded card so the skeleton takes its shape:
+//   title, icon the card header's fixed title and its icon
 //   filter      the card has a ChplFilterSearchBar and ChplFilterLayout sidebar
 //   controls    the controls in the results header: sort, history, Add
 //   fieldGroups one entry per fieldGroups row of its result cards, as for ChplLoadingCards
-//   actions     the buttons in each result card's actions column; 0 for none
+//   actions     the buttons in each result card's actions row; 0 for none
 //   editable    the card has the Add and Edit buttons shown to ONC and admins,
 //               so for those users add one control and one action
-// Pass `children` to replace the results with a card's own layout.
+// Pass `children` to replace the results with a card's own layout. The status
+// holds only the label, so screen readers don't read the real title as part of it.
 function ChplSystemMaintenanceLoading({
   actions = 0,
   cards = 5,
@@ -214,7 +274,9 @@ function ChplSystemMaintenanceLoading({
   editable = false,
   fieldGroups = [],
   filter = false,
+  icon,
   label = 'Loading',
+  title,
 }) {
   const { hasAnyRole } = useContext(UserContext);
   const canEdit = editable && hasAnyRole(['chpl-admin', 'chpl-onc']);
@@ -228,29 +290,24 @@ function ChplSystemMaintenanceLoading({
   );
 
   return (
-    <Box role="status" aria-live="polite">
-      <Box component="span" sx={utilStyles.visuallyHidden}>{ label }</Box>
-      <ChplSkeletonCard>
-        <Box aria-hidden="true">
-          <Box sx={loadingStyles.cardHeader}>
-            <Skeleton variant="text" width="25%" height="32px" />
-          </Box>
-          <Box sx={loadingStyles.cardContent}>
-            { filter
-              ? (
-                <>
-                  <Skeleton variant="rectangular" sx={loadingStyles.searchBar} />
-                  <Box sx={loadingStyles.filterLayout}>
-                    <Skeleton variant="rectangular" sx={loadingStyles.sidebar} />
-                    <Box>
-                      { results }
-                    </Box>
-                  </Box>
-                </>
-              ) : results }
-          </Box>
-        </Box>
-      </ChplSkeletonCard>
+    <Box>
+      <Box component="span" sx={utilStyles.visuallyHidden} role="status" aria-live="polite">{ label }</Box>
+      <ChplSystemMaintenanceCardLoading icon={icon} title={title}>
+        { filter
+          ? (
+            <>
+              <Skeleton variant="rectangular" sx={loadingStyles.searchBar} />
+              <Box sx={loadingStyles.filterLayout}>
+                <Box sx={loadingStyles.sidebar}>
+                  <ChplFilterSidebarLoading announce={false} />
+                </Box>
+                <Box>
+                  { results }
+                </Box>
+              </Box>
+            </>
+          ) : results }
+      </ChplSystemMaintenanceCardLoading>
     </Box>
   );
 }
@@ -264,7 +321,7 @@ const fieldGroupsType = arrayOf(oneOfType([
 ]));
 
 export default ChplSystemMaintenanceLoading;
-export { ChplSystemMaintenanceResults };
+export { ChplSystemMaintenanceCardLoading, ChplSystemMaintenanceResults };
 
 ChplSystemMaintenanceLoading.propTypes = {
   actions: number,
@@ -274,11 +331,15 @@ ChplSystemMaintenanceLoading.propTypes = {
   editable: bool,
   fieldGroups: fieldGroupsType,
   filter: bool,
+  icon: elementType.isRequired,
   label: string,
+  title: string.isRequired,
 };
 
 ChplSystemMaintenanceResults.propTypes = {
+  actionVariant: oneOf(['button', 'icon']),
   actions: number,
+  actionsBeside: bool,
   cards: number,
   controls: number,
   fieldGroups: fieldGroupsType,

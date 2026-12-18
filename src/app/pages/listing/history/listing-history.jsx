@@ -32,7 +32,7 @@ import {
   useFetchProductsActivitiesMetadata,
   useFetchVersionActivitiesMetadata,
 } from 'api/activity';
-import { ChplDialogTitle, ChplLoadingSection } from 'components/util';
+import { ChplDialogTitle, ChplLoadingSection, useSkeletonPreview } from 'components/util';
 import { eventTrack } from 'services/analytics.service';
 import { getDisplayDateFormat, timestampToString, toTimestamp } from 'services/date-util';
 import { UserContext, useAnalyticsContext } from 'shared/contexts';
@@ -51,6 +51,8 @@ function ChplListingHistory(props) {
   const [evaluated, setEvaluated] = useState([]);
   const [listing] = useState(props.listing); // eslint-disable-line  react/destructuring-assignment -- can't read directly from props otherwise the activity is refreshed repeatedly
   const [open, setOpen] = useState(false);
+  // TEMPORARY (OCD-5614): the skeleton preview can force the history's skeleton on
+  const skeletonPreview = useSkeletonPreview();
 
   /* listing activity */
   const [listingActivityIds, setListingActivityIds] = useState([]);
@@ -289,8 +291,9 @@ function ChplListingHistory(props) {
           { (fetchListingActivityMetadata.isLoading
              || fetchVersionActivitiesMetadata.isLoading
              || fetchProductsActivitiesMetadata.isLoading
-             || fetchDeveloperActivitiesMetadata.isLoading)
-            && <ChplLoadingSection title={false} variant="table" columns={3} rows={5} /> }
+             || fetchDeveloperActivitiesMetadata.isLoading
+             || skeletonPreview === 'skeleton')
+            && <ChplLoadingSection title={false} variant="table" headers={['Date', 'Activity']} rows={5} /> }
           { activity.length > 0
             ? (
               <TableContainer component={Paper}>

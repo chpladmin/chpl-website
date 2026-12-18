@@ -10,6 +10,7 @@ import {
   Typography,
 } from '@mui/material';
 
+import ChplLoadingTable from 'components/util/loading-table';
 import { ChplSortableHeaders } from 'components/util/sortable-headers';
 import { getDisplayDateFormat } from 'services/date-util';
 import { changeRequest as changeRequestProp } from 'shared/prop-types';
@@ -31,11 +32,29 @@ const headers = [
   { text: 'Comments' },
 ];
 
-function ChplChangeRequestHistory(props) {
+// The history while the change request loads: its real heading, and a table
+// with the real column headers over rows of shapes
+function ChplChangeRequestHistoryLoading() {
+  return (
+    <Box sx={styles.container}>
+      <div>
+        <Typography variant="subtitle2">Change Request History</Typography>
+      </div>
+      <ChplLoadingTable
+        headers={headers.map((header) => header.text)}
+        rows={3}
+        showControls={false}
+        sx={styles.tableContainer}
+      />
+    </Box>
+  );
+}
+
+function ChplChangeRequestHistory({ changeRequest }) {
   const [items, setItems] = useState([]);
 
   useEffect(() => {
-    setItems(props.changeRequest.statuses.map((item) => {
+    setItems(changeRequest.statuses.map((item) => {
       const updated = {
         ...item,
       };
@@ -52,13 +71,13 @@ function ChplChangeRequestHistory(props) {
           break;
         case 'ROLE_DEVELOPER':
         case 'chpl-developer':
-          updated.actingOrganization = props.changeRequest.developer.name;
+          updated.actingOrganization = changeRequest.developer.name;
           break;
           // no default
       }
       return updated;
     }).sort((a, b) => (a.statusChangeDateTime < b.statusChangeDateTime ? 1 : -1)));
-  }, [props.changeRequest.developer.name, props.changeRequest.statuses]); // eslint-disable-line react/destructuring-assignment
+  }, [changeRequest.developer.name, changeRequest.statuses]);
 
   return (
     <Box sx={styles.container}>
@@ -94,6 +113,7 @@ function ChplChangeRequestHistory(props) {
 }
 
 export default ChplChangeRequestHistory;
+export { ChplChangeRequestHistoryLoading };
 
 ChplChangeRequestHistory.propTypes = {
   changeRequest: changeRequestProp.isRequired,

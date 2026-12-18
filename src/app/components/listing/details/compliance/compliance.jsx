@@ -2,6 +2,8 @@ import React, { useContext, useEffect, useState } from 'react';
 import {
   Box,
   Button,
+  Skeleton,
+  Typography,
 } from '@mui/material';
 import PlayCircleFilledWhiteOutlinedIcon from '@mui/icons-material/PlayCircleFilledWhiteOutlined';
 import { useSelector } from 'react-redux';
@@ -12,11 +14,53 @@ import ChplSurveillance from './surveillance';
 
 import { ListingContext, UserContext } from 'shared/contexts';
 import { directReview as directReviewPropType, surveillance as surveillancePropType } from 'shared/prop-types';
+import { palette } from 'themes';
 
 const isIcs = (req) => {
   if (!req.requirementType) { return false; } // req created before ICS type existed
   return req.requirementType.requirementGroupType.name === 'Inherited Certified Status';
 };
+
+const loadingStyles = {
+  // A collapsed surveillance or direct review accordion
+  activity: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '16px',
+    minHeight: '60px',
+    padding: '12px',
+    marginBottom: '4px',
+    borderRadius: '4px',
+    border: `.5px solid ${palette.skeletonBorder}`,
+  },
+  title: {
+    flex: 1,
+  },
+  action: {
+    borderRadius: '4px',
+    flexShrink: 0,
+  },
+};
+
+const loadingActivities = [
+  'Inherited Certified Status Surveillance Activities',
+  'Surveillance Activities',
+  'Direct Review Activities',
+];
+
+function ChplComplianceLoading() {
+  return (
+    <>
+      { loadingActivities.map((activity) => (
+        <Box key={activity} sx={loadingStyles.activity}>
+          <Typography sx={loadingStyles.title}>{ activity }</Typography>
+          <Skeleton variant="text" width="72px" height="24px" />
+          <Skeleton variant="rectangular" width="130px" height="36px" sx={loadingStyles.action} />
+        </Box>
+      ))}
+    </>
+  );
+}
 
 function ChplCompliance({
   directReviews,
@@ -65,6 +109,7 @@ function ChplCompliance({
 }
 
 export default ChplCompliance;
+export { ChplComplianceLoading };
 
 ChplCompliance.propTypes = {
   directReviews: arrayOf(directReviewPropType).isRequired,

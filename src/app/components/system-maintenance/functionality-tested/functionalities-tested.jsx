@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Button,
   Card,
   CardContent,
   CardHeader,
@@ -29,6 +28,7 @@ import {
 import { certificationCriteriaIds } from 'components/filter/filters';
 import { getRadioValueEntry } from 'components/filter/filters/value-entries';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
+import { ChplSkeletonGate } from 'components/util';
 import { cardSx } from 'components/util/results-styles';
 
 const staticFilters = [{
@@ -130,7 +130,6 @@ function ChplFunctionalitiesTested() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [filters, setFilters] = useState(staticFilters);
   const [functionalitiesTested, setFunctionalitiesTested] = useState([]);
-  let handleDispatch;
 
   useEffect(() => {
     if (isLoading || !isSuccess) { return; }
@@ -160,7 +159,7 @@ function ChplFunctionalitiesTested() {
     setRules(rulesQuery.data);
   }, [rulesQuery.data, rulesQuery.isLoading, rulesQuery.isSuccess]);
 
-  handleDispatch = ({ action, payload }) => {
+  const handleDispatch = ({ action, payload }) => {
     switch (action) {
       case 'cancel':
         setActiveFunctionalityTested(undefined);
@@ -252,46 +251,51 @@ function ChplFunctionalitiesTested() {
   // skeleton waits for them as well as for the list
   const filtersLoading = criterionOptionsQuery.isLoading;
 
-  if (isLoading || filtersLoading) {
-    return (
-      <ChplSystemMaintenanceLoading
-        controls={2}
-        editable
-        fieldGroups={[4, 4]}
-        filter
-        label="Loading functionalities tested"
-      />
-    );
-  }
-
   return (
-    <FilterProvider
-      filters={filters}
-      isLoading={filtersLoading}
-      storageKey="storageKey-functionalitiesTestedManagement"
-    >
-      <Card sx={cardSx}>
-        <CardHeader
-          style={{ paddingLeft: '16px' }}
-          title={(
-            <>
-              Functionalities Tested
-              <BeenhereOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
-            </>
-)}
+    <ChplSkeletonGate
+      isLoading={isLoading || filtersLoading}
+      skeleton={(
+        <ChplSystemMaintenanceLoading
+          controls={2}
+          editable
+          fieldGroups={[4, 4]}
+          filter
+          icon={BeenhereOutlinedIcon}
+          label="Loading functionalities tested"
+          title="Functionalities Tested"
         />
-        <CardContent sx={cardSx}>
-          { (deleteFunctionalityTested.isLoading || postFunctionalityTested.isLoading || putFunctionalityTested.isLoading)
-            && (
-              <CircularProgress />
-            )}
-          <ChplFunctionalitiesTestedView
-            functionalitiesTested={functionalitiesTested}
-            dispatch={handleDispatch}
-          />
-        </CardContent>
-      </Card>
-    </FilterProvider>
+      )}
+    >
+      { () => (
+        <FilterProvider
+          filters={filters}
+          isLoading={filtersLoading}
+          storageKey="storageKey-functionalitiesTestedManagement"
+        >
+          <Card sx={cardSx}>
+            <CardHeader
+              style={{ paddingLeft: '16px' }}
+              title={(
+                <>
+                  Functionalities Tested
+                  <BeenhereOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
+                </>
+    )}
+            />
+            <CardContent sx={cardSx}>
+              { (deleteFunctionalityTested.isLoading || postFunctionalityTested.isLoading || putFunctionalityTested.isLoading)
+                && (
+                  <CircularProgress />
+                )}
+              <ChplFunctionalitiesTestedView
+                functionalitiesTested={functionalitiesTested}
+                dispatch={handleDispatch}
+              />
+            </CardContent>
+          </Card>
+        </FilterProvider>
+      )}
+    </ChplSkeletonGate>
   );
 }
 

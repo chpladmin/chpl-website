@@ -3,6 +3,7 @@ import { configureStore } from '@reduxjs/toolkit';
 import { render, screen } from '@testing-library/react';
 import { SnackbarProvider } from 'notistack';
 import { Provider } from 'react-redux';
+import SpeedOutlinedIcon from '@mui/icons-material/SpeedOutlined';
 
 import ChplAnnouncements from './announcement/announcements';
 import ChplApiKeys from './api-key/api-keys';
@@ -62,31 +63,46 @@ const renderAs = (ui, roles = []) => render(
   </Provider>,
 );
 
-// The rectangular shapes stand for the search bar, sidebar, controls and buttons
+// The rectangular shapes stand for the search bar, controls and buttons
 const rectangles = (container) => container.querySelectorAll('.MuiSkeleton-rectangular').length;
 
-describe('the System Maintenance skeleton', () => {
-  it('announces its label once, and hides its shapes', () => {
-    renderAs(<ChplSystemMaintenanceLoading label="Loading things" />);
+const Skeleton = (props) => <ChplSystemMaintenanceLoading icon={SpeedOutlinedIcon} title="CQMs" {...props} />; // eslint-disable-line react/jsx-props-no-spreading
 
-    expect(screen.getByRole('status')).toHaveTextContent('Loading things');
-    expect(screen.getByRole('status').querySelector('[aria-hidden="true"]')).not.toBeNull();
+describe('the System Maintenance skeleton', () => {
+  it('announces only its label, and hides its shapes', () => {
+    const { container } = renderAs(<Skeleton label="Loading things" />);
+
+    expect(screen.getByRole('status')).toHaveTextContent(/^Loading things$/);
+    container.querySelectorAll('.MuiSkeleton-root').forEach((shape) => {
+      expect(shape.closest('[aria-hidden="true"]')).not.toBeNull();
+    });
+  });
+
+  it('shows the real card and its title, with the shapes inside', () => {
+    const { container } = renderAs(<Skeleton />);
+
+    expect(container.querySelector('.MuiCardHeader-root')).toHaveTextContent('CQMs');
+    expect(container.querySelectorAll('.MuiCardContent-root .MuiSkeleton-root').length).toBeGreaterThan(0);
   });
 
   it('draws the Add and Edit buttons only for the users who see them', () => {
     const cards = 3;
-    const { container: admin } = renderAs(<ChplSystemMaintenanceLoading editable cards={cards} />, ['chpl-admin']);
-    const { container: acb } = renderAs(<ChplSystemMaintenanceLoading editable cards={cards} />, ['chpl-onc-acb']);
+    const { container: admin } = renderAs(<Skeleton editable cards={cards} />, ['chpl-admin']);
+    const { container: acb } = renderAs(<Skeleton editable cards={cards} />, ['chpl-onc-acb']);
 
     // one Add control, and one Edit button per card
     expect(rectangles(admin) - rectangles(acb)).toBe(1 + cards);
   });
 
-  it('draws a search bar and sidebar for a card with filters', () => {
-    const { container: plain } = renderAs(<ChplSystemMaintenanceLoading />);
-    const { container: filtered } = renderAs(<ChplSystemMaintenanceLoading filter />);
+  it('draws a search bar, and the real filters toggle with a shape for its count, for a card with filters', () => {
+    const { container: plain } = renderAs(<Skeleton />);
+    const { container: filtered } = renderAs(<Skeleton filter />);
 
-    expect(rectangles(filtered) - rectangles(plain)).toBe(2);
+    // jsdom has no media queries, so the sidebar takes its mobile form
+    expect(rectangles(filtered) - rectangles(plain)).toBe(1);
+    expect(screen.getByText('Filters Applied')).toBeInTheDocument();
+    // one status for each of the two skeletons; the sidebar adds none of its own
+    expect(screen.getAllByRole('status')).toHaveLength(2);
   });
 });
 
@@ -96,7 +112,8 @@ describe('a System Maintenance list', () => {
     const { rerender } = renderAs(<ChplCqms />);
 
     expect(screen.getByRole('status')).toHaveTextContent('Loading CQMs');
-    expect(screen.queryByText('CQMs')).not.toBeInTheDocument();
+    expect(screen.getByText('CQMs')).toBeInTheDocument();
+    expect(screen.queryByText('A measure')).not.toBeInTheDocument();
 
     useFetchCqms.mockReturnValue(loaded([{
       id: 1, cmsId: 'CMS2', title: 'A measure', description: 'About it', versions: ['v1'],

@@ -1,13 +1,11 @@
 import React, { useContext, useEffect, useState } from 'react';
 import {
   Box,
-  Button,
   Card,
   CardContent,
   CardHeader,
 } from '@mui/material';
 import PlayArrowOutlinedIcon from '@mui/icons-material/PlayArrowOutlined';
-import Skeleton from '@mui/material/Skeleton';
 import { useSnackbar } from 'notistack';
 import * as jsJoda from '@js-joda/core';
 import { bool } from 'prop-types';
@@ -23,10 +21,13 @@ import {
   useFetchSystemTriggers,
   usePostOneTimeTrigger,
 } from 'api/jobs';
-import ChplSystemMaintenanceLoading, { ChplSystemMaintenanceResults } from 'components/system-maintenance/system-maintenance-loading';
+import ChplSystemMaintenanceLoading, {
+  ChplSystemMaintenanceCardLoading,
+  ChplSystemMaintenanceResults,
+} from 'components/system-maintenance/system-maintenance-loading';
+import { ChplSkeletonGate } from 'components/util';
 import { cardSx } from 'components/util/results-styles';
 import { UserContext } from 'shared/contexts';
-import { palette } from 'themes';
 
 const styles = {
   container: {
@@ -36,34 +37,21 @@ const styles = {
   },
 };
 
-const loadingStyles = {
-  // The Currently Scheduled System Jobs and Types of Jobs cards inside the
-  // System Jobs card, outlined since they sit inside its skeleton card
-  innerCard: {
-    border: `1px solid ${palette.skeletonBorder}`,
-    borderRadius: '8px',
-  },
-  innerCardHeader: {
-    padding: '16px',
-  },
-};
-
+// The System Jobs card around its Currently Scheduled System Jobs and Types
+// of Jobs cards, each with its real header
 function ChplSystemJobsLoading({ showTriggers }) {
-  const renderCard = (titleWidth, results) => (
-    <Box sx={loadingStyles.innerCard}>
-      <Box sx={loadingStyles.innerCardHeader}>
-        <Skeleton variant="text" width={titleWidth} height="32px" />
-      </Box>
-      { results }
-    </Box>
-  );
-
   return (
-    <ChplSystemMaintenanceLoading label="Loading system jobs">
+    <ChplSystemMaintenanceLoading icon={PlayArrowOutlinedIcon} label="Loading system jobs" title="System Jobs">
       <Box sx={styles.container}>
         { showTriggers
-          && renderCard('45%', <ChplSystemMaintenanceResults actions={1} cards={3} fieldGroups={[2, 2]} />)}
-        { renderCard('25%', <ChplSystemMaintenanceResults actions={1} cards={4} fieldGroups={[2]} />)}
+          && (
+            <ChplSystemMaintenanceCardLoading icon={PlayArrowOutlinedIcon} title="Currently Scheduled System Jobs">
+              <ChplSystemMaintenanceResults actionVariant="icon" actions={1} cards={3} fieldGroups={[2, 2]} />
+            </ChplSystemMaintenanceCardLoading>
+          )}
+        <ChplSystemMaintenanceCardLoading icon={PlayArrowOutlinedIcon} title="Types of Jobs">
+          <ChplSystemMaintenanceResults actionVariant="icon" actions={1} cards={4} fieldGroups={[2]} />
+        </ChplSystemMaintenanceCardLoading>
       </Box>
     </ChplSystemMaintenanceLoading>
   );
@@ -83,7 +71,6 @@ function ChplJobs() {
   const [job, setJob] = useState(undefined);
   const [jobTypes, setJobTypes] = useState([]);
   const [systemTriggers, setSystemTriggers] = useState([]);
-  let handleDispatch;
 
   useEffect(() => {
     if (jobTypeQuery.isLoading || !jobTypeQuery.isSuccess) { return; }
@@ -95,7 +82,7 @@ function ChplJobs() {
     setSystemTriggers(systemQuery.data);
   }, [systemQuery.data, systemQuery.isLoading, systemQuery.isSuccess]);
 
-  handleDispatch = ({ action, payload }) => {
+  const handleDispatch = ({ action, payload }) => {
     let apiAction;
     let message;
     let updated = { ...payload };
@@ -173,42 +160,43 @@ function ChplJobs() {
   }
 
   // isInitialLoading, since the system triggers query is disabled for anyone but an admin
-  if (systemQuery.isInitialLoading || jobTypeQuery.isLoading) {
-    return (
-      <ChplSystemJobsLoading showTriggers={hasAnyRole(['chpl-admin'])} />
-    );
-  }
-
   return (
-    <Card sx={cardSx}>
-      <CardHeader
-        style={{ paddingLeft: '16px' }}
-        title={(
-          <>
-            System Jobs
-            <PlayArrowOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
-          </>
-        )}
-      />
-      <CardContent sx={cardSx}>
-        <Box sx={styles.container}>
-          { systemQuery.isSuccess
-            && (
-              <ChplSystemTriggersView
-                triggers={systemTriggers}
-                dispatch={handleDispatch}
-              />
+    <ChplSkeletonGate
+      isLoading={systemQuery.isInitialLoading || jobTypeQuery.isLoading}
+      skeleton={<ChplSystemJobsLoading showTriggers={hasAnyRole(['chpl-admin'])} />}
+    >
+      { () => (
+        <Card sx={cardSx}>
+          <CardHeader
+            style={{ paddingLeft: '16px' }}
+            title={(
+              <>
+                System Jobs
+                <PlayArrowOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
+              </>
             )}
-          { jobTypeQuery.isSuccess && jobTypes.length > 0
-            && (
-              <ChplSystemJobTypesView
-                jobTypes={jobTypes}
-                dispatch={handleDispatch}
-              />
-            )}
-        </Box>
-      </CardContent>
-    </Card>
+          />
+          <CardContent sx={cardSx}>
+            <Box sx={styles.container}>
+              { systemQuery.isSuccess
+                && (
+                  <ChplSystemTriggersView
+                    triggers={systemTriggers}
+                    dispatch={handleDispatch}
+                  />
+                )}
+              { jobTypeQuery.isSuccess && jobTypes.length > 0
+                && (
+                  <ChplSystemJobTypesView
+                    jobTypes={jobTypes}
+                    dispatch={handleDispatch}
+                  />
+                )}
+            </Box>
+          </CardContent>
+        </Card>
+      )}
+    </ChplSkeletonGate>
   );
 }
 

@@ -10,11 +10,12 @@ import { useFormik } from 'formik';
 import * as yup from 'yup';
 
 import ChplQuarterEditListing from './quarter-edit-listing';
+import ChplQuarterListingsLoading from './quarter-listings-loading';
 
 import { useDeleteQuarterly, useFetchRelevantListings, usePutQuarterly } from 'api/surveillance';
 import ChplComplaints from 'components/surveillance/complaints/complaints';
 import { ChplActionBar, useActionBar } from 'components/action-bar';
-import { ChplTextField } from 'components/util';
+import { ChplSkeletonGate, ChplTextField } from 'components/util';
 import { theme, utilStyles } from 'themes';
 
 const styles = {
@@ -71,17 +72,20 @@ const validationSchema = yup.object({
   appropriateUseOfMark: yup.string(),
 });
 
+// Stands in for listings that haven't arrived
+const none = [];
+
 const menuItems = ['Activities, Outcomes, & Summaries', 'Listings with relevant surveillance', 'Complaints'];
 
 function ChplQuarterEdit({ dispatch, report }) {
   const relevantListingsQuery = useFetchRelevantListings({ id: report.id });
+  const listings = relevantListingsQuery.data ?? none;
   const { enqueueSnackbar } = useSnackbar();
   const { mutate: deleteReport } = useDeleteQuarterly();
   const { mutate: putReport } = usePutQuarterly();
   const [bonusQuery, setBonusQuery] = useState('');
   const [errorMessages, setErrorMessages] = useState([]);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [listings, setListings] = useState([]);
   const [state, setState] = useState(menuItems[0]);
   let formik;
 
@@ -91,11 +95,6 @@ function ChplQuarterEdit({ dispatch, report }) {
       `openDuringDateRange=${report.startDay},${report.endDay}`,
     ].sort((a, b) => (a < b ? -1 : 1)).join('&'));
   }, [report]);
-
-  useEffect(() => {
-    if (relevantListingsQuery.isLoading || !relevantListingsQuery.isSuccess) { return; }
-    setListings(relevantListingsQuery.data);
-  }, [relevantListingsQuery.data, relevantListingsQuery.isLoading, relevantListingsQuery.isSuccess]);
 
   const sortListings = (a, b) => {
     if (a.certificationDate === b.certificationDate) { return a.chplProductNumber < b.chplProductNumber ? -1 : 1; }
@@ -436,26 +435,31 @@ function ChplQuarterEdit({ dispatch, report }) {
           <Card>
             <CardHeader title="Listings with relevant surveillance" />
             <CardContent>
-              { listings.length > 0
-                && (
+              <ChplSkeletonGate
+                isLoading={relevantListingsQuery.isLoading}
+                skeleton={<ChplQuarterListingsLoading />}
+              >
+                { () => (
                   <>
-                    { [...listings]
-                      .sort(sortListings)
-                      .map((l) => (
-                        <ChplQuarterEditListing
-                          key={l.id}
-                          listing={l}
-                          reportId={report.id}
-                        />
-                      ))}
+                    { listings.length > 0
+                      && [...listings]
+                        .sort(sortListings)
+                        .map((l) => (
+                          <ChplQuarterEditListing
+                            key={l.id}
+                            listing={l}
+                            reportId={report.id}
+                          />
+                        ))}
+                    { listings.length === 0
+                      && (
+                        <Typography>
+                          No listings with relevant surveillance apply
+                        </Typography>
+                      )}
                   </>
                 )}
-              { listings.length === 0
-                && (
-                  <Typography>
-                    No listings with relevant surveillance apply
-                  </Typography>
-                )}
+              </ChplSkeletonGate>
             </CardContent>
           </Card>
         )}

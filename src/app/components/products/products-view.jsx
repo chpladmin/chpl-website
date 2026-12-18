@@ -6,14 +6,17 @@ import {
   CardHeader,
   Typography,
 } from '@mui/material';
-import { arrayOf, func } from 'prop-types';
+import Skeleton from '@mui/material/Skeleton';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { arrayOf, bool, func } from 'prop-types';
 
 import ChplProductView from './product-view';
 
 import { ChplFilterLayout, ChplFilterSearchBar, useFilterContext } from 'components/filter';
+import { ChplFilterSearchBarLoading } from 'components/filter/filter-search-bar';
 import { compareStrings } from 'services/sort.service';
 import { product as productPropType } from 'shared/prop-types';
-import { theme, utilStyles } from 'themes';
+import { palette, theme, utilStyles } from 'themes';
 
 const styles = {
   ...utilStyles,
@@ -42,6 +45,65 @@ const styles = {
 
 // The products card is narrow, so its filter panel has a size of its own
 const filterPanelWidth = { xs: '300px', sm: '600px', md: '750px' };
+
+const loadingStyles = {
+  // Same height, padding and border as a closed product's AccordionSummary
+  product: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: '16px',
+    minHeight: '48px',
+    padding: '0 20px',
+    border: `.5px solid ${palette.skeletonBorder}`,
+    borderRadius: '4px',
+  },
+  showDetails: {
+    display: 'flex',
+    alignItems: 'center',
+  },
+};
+
+// The products come with the developer, so this card only waits as part of the
+// developer page. Set `announce` false when an enclosing skeleton already
+// reports the loading status to assistive technology
+function ChplProductsViewLoading({ announce = true }) {
+  return (
+    <Box>
+      { announce
+        && <Box component="span" sx={utilStyles.visuallyHidden} role="status" aria-live="polite">Loading products</Box>}
+      <Card>
+        <CardHeader title="Products" />
+        <CardContent>
+          <ChplFilterSearchBarLoading announce={false} hideSearchTerm />
+          <Box sx={styles.tableResultsHeaderContainer}>
+            <Box sx={[styles.resultsContainer, styles.wrap]}>
+              <Typography variant="subtitle2">Search Results:</Typography>
+              <Skeleton variant="text" width="64px" aria-hidden="true" />
+            </Box>
+          </Box>
+          {[...Array(4)].map((_product, idx) => (
+            // eslint-disable-next-line react/no-array-index-key
+            <Box key={idx} sx={loadingStyles.product}>
+              <Skeleton variant="text" width="132px" aria-hidden="true" />
+              <Skeleton variant="text" width="140px" aria-hidden="true" />
+              <Skeleton variant="text" width="110px" aria-hidden="true" />
+              <Skeleton variant="text" width="70px" aria-hidden="true" />
+              <Box sx={loadingStyles.showDetails}>
+                <Typography color="text.disabled" variant="body2">Show Details</Typography>
+                <ExpandMoreIcon color="disabled" fontSize="large" />
+              </Box>
+            </Box>
+          ))}
+        </CardContent>
+      </Card>
+    </Box>
+  );
+}
+
+ChplProductsViewLoading.propTypes = {
+  announce: bool,
+};
 
 const includeListing = (listing, params) => {
   let include = true;
@@ -148,6 +210,7 @@ function ChplProductsView({ products = [], dispatch }) {
 }
 
 export default ChplProductsView;
+export { ChplProductsViewLoading };
 
 ChplProductsView.propTypes = {
   products: arrayOf(productPropType),

@@ -27,6 +27,7 @@ import {
   ChplPageHeader,
   ChplSearchResultCard,
   ChplSkeletonCard,
+  ChplSkeletonGate,
 } from 'components/util';
 import { eventTrack } from 'services/analytics.service';
 import { FlagContext, useAnalyticsContext } from 'shared/contexts';
@@ -262,75 +263,76 @@ function ChplCmsLookup() {
               </Box>
             </CardContent>
           </Card>
-          { !finishedLoading
+          <ChplSkeletonGate
+            isLoading={!finishedLoading}
+            skeleton={<ChplCmsLookupLoading cards={Math.max(cmsIds.length, 3)} />}
+          >
+            { () => listings.length > 0
             && (
-              <ChplCmsLookupLoading cards={Math.max(cmsIds.length, 3)} />
+              <Card>
+                <CardContent>
+                  <Box display="flex" flexDirection="column" gap="16px">
+                    <Box sx={styles.resultsHeaderContainer}>
+                      <ButtonGroup size="small" sx={styles.wrap}>
+                        <Button
+                          color="secondary"
+                          variant="contained"
+                          fullWidth
+                          id="download-listing-data"
+                          onClick={downloadListingData}
+                          endIcon={<CloudDownloadOutlinedIcon />}
+                        >
+                          Download Result
+                          { listings.length !== 1 ? 's' : '' }
+                        </Button>
+                      </ButtonGroup>
+                    </Box>
+                    <Box>
+                      { listings.map((item) => (
+                        <ChplSearchResultCard
+                          key={`${item.certificationId}-${item.id}`}
+                          fieldGroups={[
+                            [
+                              { label: 'Developer', value: item.vendor, style: { flex: '2 1 320px' } },
+                              { label: 'Product Name', value: item.name },
+                              { label: 'Version', value: item.version },
+                            ],
+                            [
+                              {
+                                label: 'CHPL Product Number',
+                                style: { flex: '2 1 320px' },
+                                value: (
+                                  <ChplLink
+                                    href={`#/listing/${item.id}`}
+                                    text={item.chplProductNumber}
+                                    analytics={{
+                                      ...analytics,
+                                      event: 'Go to Listing Details Page',
+                                      label: item.chplProductNumber,
+                                      aggregationName: item.name,
+                                    }}
+                                    external={false}
+                                    router={{ sref: 'listing', params: { id: item.id } }}
+                                  />
+                                ),
+                              },
+                              {
+                                label: 'CMS EHR Certification ID',
+                                // spans the Product Name and Version columns above (200px each plus the 14px gap)
+                                // with the same grow as the first column, so it starts under Product Name
+                                style: { flex: '2 1 414px' },
+                                value: item.certificationId,
+                              },
+                            ],
+                          ]}
+                        />
+                      ))}
+                    </Box>
+                  </Box>
+                </CardContent>
+              </Card>
             )}
-          { finishedLoading && listings.length > 0
-          && (
-            <Card>
-              <CardContent>
-                <Box display="flex" flexDirection="column" gap="16px">
-                  <Box sx={styles.resultsHeaderContainer}>
-                    <ButtonGroup size="small" sx={styles.wrap}>
-                      <Button
-                        color="secondary"
-                        variant="contained"
-                        fullWidth
-                        id="download-listing-data"
-                        onClick={downloadListingData}
-                        endIcon={<CloudDownloadOutlinedIcon />}
-                      >
-                        Download Result
-                        { listings.length !== 1 ? 's' : '' }
-                      </Button>
-                    </ButtonGroup>
-                  </Box>
-                  <Box>
-                    { listings.map((item) => (
-                      <ChplSearchResultCard
-                        key={`${item.certificationId}-${item.id}`}
-                        fieldGroups={[
-                          [
-                            { label: 'Developer', value: item.vendor, style: { flex: '2 1 320px' } },
-                            { label: 'Product Name', value: item.name },
-                            { label: 'Version', value: item.version },
-                          ],
-                          [
-                            {
-                              label: 'CHPL Product Number',
-                              style: { flex: '2 1 320px' },
-                              value: (
-                                <ChplLink
-                                  href={`#/listing/${item.id}`}
-                                  text={item.chplProductNumber}
-                                  analytics={{
-                                    ...analytics,
-                                    event: 'Go to Listing Details Page',
-                                    label: item.chplProductNumber,
-                                    aggregationName: item.name,
-                                  }}
-                                  external={false}
-                                  router={{ sref: 'listing', params: { id: item.id } }}
-                                />
-                              ),
-                            },
-                            {
-                              label: 'CMS EHR Certification ID',
-                              // spans the Product Name and Version columns above (200px each plus the 14px gap)
-                              // with the same grow as the first column, so it starts under Product Name
-                              style: { flex: '2 1 414px' },
-                              value: item.certificationId,
-                            },
-                          ],
-                        ]}
-                      />
-                    ))}
-                  </Box>
-                </Box>
-              </CardContent>
-            </Card>
-          )}
+          </ChplSkeletonGate>
         </Box>
       </ChplPageBody>
     </>

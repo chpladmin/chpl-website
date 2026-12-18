@@ -25,7 +25,7 @@ import ChplConfirmDeveloperContact from './contact';
 import ChplConfirmStepLoading from './confirm-step-loading';
 
 import { useFetchDevelopers } from 'api/developer';
-import { ChplTextField } from 'components/util';
+import { ChplSkeletonGate, ChplTextField } from 'components/util';
 import { compareStrings } from 'services/sort.service';
 import { developer as developerProp } from 'shared/prop-types';
 
@@ -239,163 +239,166 @@ function ChplConfirmDeveloper({ listing, developer, dispatch }) {
   // are undeleted there is nothing to copy, and the step renders straight away
   const isCopyingDevelopers = isSuccess && developers.length === 0 && data.some((d) => !d.deleted);
 
-  if (isLoading || isCopyingDevelopers) {
-    // Skeleton the view the step will open on: one field for the select of
-    // existing developers, or ten for the create form's name, website,
-    // address and contact fields when the listing has no developer yet
-    return <ChplConfirmStepLoading fields={isCreating ? 10 : 1} label="Loading developers" />;
-  }
-
+  // Skeleton the view the step will open on: one field for the select of
+  // existing developers, or ten for the create form's name, website,
+  // address and contact fields when the listing has no developer yet
   return (
-    <Container maxWidth="md">
-      <Box sx={styles.developerConfirm}>
-        <Box sx={styles.developerSubContainer}>
-          <Button
-            variant="outlined"
-            fullWidth
-            sx={[styles.buttonCard, !isCreating && styles.buttonCardFocused]}
-            onClick={() => handleCreationToggle(false)}
-          >
-            <Box component="span" sx={styles.buttonContent}>
-              <CheckCircleIcon color="primary" sx={styles.extraLargeIcons} />
-              { selectedDeveloper
-                ? (
-                  <>
-                    {`Use "${selectedDeveloper.name}"`}
-                  </>
-                ) : (
-                  <>
-                    Choose A Developer To Use
-                  </>
-                )}
-            </Box>
-          </Button>
-          <Box sx={styles.orContainer}>
-            <Divider />
-            <Typography>OR</Typography>
-            <Divider />
-          </Box>
-          <Button
-            variant="outlined"
-            fullWidth
-            sx={[styles.buttonCard, isCreating && styles.buttonCardFocused]}
-            onClick={() => handleCreationToggle(true)}
-          >
-            <Box component="span" sx={styles.buttonContent}>
-              <AddCircleIcon color="primary" sx={styles.extraLargeIcons} />
-              Create a developer
-            </Box>
-          </Button>
-        </Box>
-        <Divider />
-        { isCreating
-          ? (
-            <Card>
-              <CardHeader title="Create A New Developer" />
-              <CardContent>
-                <Box sx={styles.formContainer}>
-                  <Box sx={styles.formSubContainer}>
-                    <Box sx={styles.developerInfo}>
-                      <ChplTextField
-                        id="name"
-                        name="name"
-                        label="Developer Name"
-                        value={formik.values.name}
-                        error={formik.touched.name && !!formik.errors.name}
-                        helperText={formik.touched.name && formik.errors.name}
-                        onChange={handleChange}
-                        onBlur={formik.handleBlur}
-                      />
-                      <FormControlLabel
-                        label={`Self-Developer (${formik.values.selfDeveloper ? 'Yes' : 'No'})`}
-                        control={(
-                          <Switch
-                            id="self-developer"
-                            name="selfDeveloper"
-                            color="primary"
-                            checked={formik.values.selfDeveloper}
-                            onChange={handleChange}
-                          />
-                        )}
-                      />
-                    </Box>
-                    <ChplTextField
-                      id="website"
-                      name="website"
-                      label="Website"
-                      value={formik.values.website}
-                      error={formik.touched.website && !!formik.errors.website}
-                      helperText={formik.touched.website && formik.errors.website}
-                      onChange={handleChange}
-                      onBlur={formik.handleBlur}
-                    />
-                  </Box>
-                  <Box sx={styles.formSubContainer}>
-                    <ChplConfirmDeveloperAddress
-                      address={developer.address}
-                      editing
-                      formik={formik}
-                      handleChange={handleChange}
-                    />
-                  </Box>
-                  <Box sx={styles.formSubContainer}>
-                    <ChplConfirmDeveloperContact
-                      contact={developer.contact}
-                      editing
-                      formik={formik}
-                      handleChange={handleChange}
-                    />
-                  </Box>
-                </Box>
-              </CardContent>
-            </Card>
-          ) : (
-            <>
-              <Card>
-                <CardHeader title="Existing Developers" />
-                <CardContent>
-                  <ChplTextField
-                    select
-                    id="selected-developer"
-                    name="selectedDeveloper"
-                    label="Select a Developer"
-                    required
-                    value={selectedDeveloper}
-                    onChange={handleSelectOnChange}
-                    sx={styles.chpltextfieldSpacing}
-                  >
-                    {developers.map((item) => (
-                      <MenuItem value={item} key={item.id}>
-                        {item.name}
-                        {item.developerCode && (` (Developer Code: ${item.developerCode})`)}
-                      </MenuItem>
-                    ))}
-                  </ChplTextField>
-                  <br />
-                  { !isShowingComparison
-                    && (
-                    <Button
-                      variant="contained"
-                      color="secondary"
-                      onClick={() => setIsShowingComparison(true)}
-                    >
-                      Compare with uploaded information
-                      <CompareArrowsIcon sx={styles.iconSpacing} />
-                    </Button>
+    <ChplSkeletonGate
+      isLoading={isLoading || isCopyingDevelopers}
+      skeleton={<ChplConfirmStepLoading entity="developer" isCreating={isCreating} label="Loading developers" />}
+    >
+      { () => (
+        <Container maxWidth="md">
+          <Box sx={styles.developerConfirm}>
+            <Box sx={styles.developerSubContainer}>
+              <Button
+                variant="outlined"
+                fullWidth
+                sx={[styles.buttonCard, !isCreating && styles.buttonCardFocused]}
+                onClick={() => handleCreationToggle(false)}
+              >
+                <Box component="span" sx={styles.buttonContent}>
+                  <CheckCircleIcon color="primary" sx={styles.extraLargeIcons} />
+                  { selectedDeveloper
+                    ? (
+                      <>
+                        {`Use "${selectedDeveloper.name}"`}
+                      </>
+                    ) : (
+                      <>
+                        Choose A Developer To Use
+                      </>
                     )}
-                </CardContent>
-              </Card>
-              { isShowingComparison
-                && (
-                  <ChplCompareUploadedAndSystemDevelopers
-                    dispatch={handleCompareDispatch}
-                    listing={listing}
-                  />
-                )}
-            </>
-          )}
-      </Box>
-    </Container>
+                </Box>
+              </Button>
+              <Box sx={styles.orContainer}>
+                <Divider />
+                <Typography>OR</Typography>
+                <Divider />
+              </Box>
+              <Button
+                variant="outlined"
+                fullWidth
+                sx={[styles.buttonCard, isCreating && styles.buttonCardFocused]}
+                onClick={() => handleCreationToggle(true)}
+              >
+                <Box component="span" sx={styles.buttonContent}>
+                  <AddCircleIcon color="primary" sx={styles.extraLargeIcons} />
+                  Create a developer
+                </Box>
+              </Button>
+            </Box>
+            <Divider />
+            { isCreating
+              ? (
+                <Card>
+                  <CardHeader title="Create A New Developer" />
+                  <CardContent>
+                    <Box sx={styles.formContainer}>
+                      <Box sx={styles.formSubContainer}>
+                        <Box sx={styles.developerInfo}>
+                          <ChplTextField
+                            id="name"
+                            name="name"
+                            label="Developer Name"
+                            value={formik.values.name}
+                            error={formik.touched.name && !!formik.errors.name}
+                            helperText={formik.touched.name && formik.errors.name}
+                            onChange={handleChange}
+                            onBlur={formik.handleBlur}
+                          />
+                          <FormControlLabel
+                            label={`Self-Developer (${formik.values.selfDeveloper ? 'Yes' : 'No'})`}
+                            control={(
+                              <Switch
+                                id="self-developer"
+                                name="selfDeveloper"
+                                color="primary"
+                                checked={formik.values.selfDeveloper}
+                                onChange={handleChange}
+                              />
+                            )}
+                          />
+                        </Box>
+                        <ChplTextField
+                          id="website"
+                          name="website"
+                          label="Website"
+                          value={formik.values.website}
+                          error={formik.touched.website && !!formik.errors.website}
+                          helperText={formik.touched.website && formik.errors.website}
+                          onChange={handleChange}
+                          onBlur={formik.handleBlur}
+                        />
+                      </Box>
+                      <Box sx={styles.formSubContainer}>
+                        <ChplConfirmDeveloperAddress
+                          address={developer.address}
+                          editing
+                          formik={formik}
+                          handleChange={handleChange}
+                        />
+                      </Box>
+                      <Box sx={styles.formSubContainer}>
+                        <ChplConfirmDeveloperContact
+                          contact={developer.contact}
+                          editing
+                          formik={formik}
+                          handleChange={handleChange}
+                        />
+                      </Box>
+                    </Box>
+                  </CardContent>
+                </Card>
+              ) : (
+                <>
+                  <Card>
+                    <CardHeader title="Existing Developers" />
+                    <CardContent>
+                      <ChplTextField
+                        select
+                        id="selected-developer"
+                        name="selectedDeveloper"
+                        label="Select a Developer"
+                        required
+                        value={selectedDeveloper}
+                        onChange={handleSelectOnChange}
+                        sx={styles.chpltextfieldSpacing}
+                      >
+                        {developers.map((item) => (
+                          <MenuItem value={item} key={item.id}>
+                            {item.name}
+                            {item.developerCode && (` (Developer Code: ${item.developerCode})`)}
+                          </MenuItem>
+                        ))}
+                      </ChplTextField>
+                      <br />
+                      { !isShowingComparison
+                        && (
+                        <Button
+                          variant="contained"
+                          color="secondary"
+                          onClick={() => setIsShowingComparison(true)}
+                        >
+                          Compare with uploaded information
+                          <CompareArrowsIcon sx={styles.iconSpacing} />
+                        </Button>
+                        )}
+                    </CardContent>
+                  </Card>
+                  { isShowingComparison
+                    && (
+                      <ChplCompareUploadedAndSystemDevelopers
+                        dispatch={handleCompareDispatch}
+                        listing={listing}
+                      />
+                    )}
+                </>
+              )}
+          </Box>
+        </Container>
+      )}
+    </ChplSkeletonGate>
   );
 }
 

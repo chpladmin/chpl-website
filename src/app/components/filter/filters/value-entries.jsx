@@ -14,7 +14,7 @@ import {
 
 import ChplTabbedValueEntry from './tabbed-value-entry';
 
-import { ChplTextField } from 'components/util';
+import ChplTextField from 'components/util/chpl-text-field';
 
 const classes = {
   singularSelectors: {

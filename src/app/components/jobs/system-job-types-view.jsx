@@ -63,7 +63,7 @@ function ChplSystemJobTypesView(props) {
             />
           )}
         </ChplSearchResultControls>
-        <Box sx={{ padding: '0 16px' }}>
+        <Box>
           { jobTypes.map((item) => (
             <ChplSearchResultCard
               actionsBelow

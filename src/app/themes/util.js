@@ -34,6 +34,12 @@ const util = {
       backgroundColor: '#c44f6525',
       color: '#c44f65',
     },
+    // MUI's own disabled outlined colours, which the red above would otherwise
+    // override because it's marked important
+    '&.Mui-disabled': {
+      border: '1px solid rgba(0, 0, 0, 0.12) !important',
+      color: 'rgba(0, 0, 0, 0.26) !important',
+    },
   },
   firstColumn: {
     position: 'sticky',

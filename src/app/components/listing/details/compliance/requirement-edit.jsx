@@ -22,12 +22,13 @@ import * as yup from 'yup';
 
 import ChplNonConformityEdit from './non-conformity-edit';
 
+import { useFetchRequirementGroupTypes, useFetchRequirementTypes, useFetchSurveillanceResultTypes } from 'api/data';
 import {
-  useFetchRequirementGroupTypes,
-  useFetchRequirementTypes,
-  useFetchSurveillanceResultTypes,
-} from 'api/data';
-import { ChplLoadingSection, ChplTextField, ChplTooltip } from 'components/util';
+  ChplLoadingSection,
+  ChplSkeletonGate,
+  ChplTextField,
+  ChplTooltip,
+} from 'components/util';
 import { isDateBetweenInclusive } from 'services/date-util';
 import { compareStrings } from 'services/sort.service';
 import { getRequirementDisplay, sortRequirementTypes } from 'services/surveillance.service';
@@ -161,119 +162,122 @@ function ChplRequirementEdit({
 
   // Wait on the queries rather than their data, so an empty list or a failed
   // request still opens the form
-  if (groupTypeQuery.isLoading || typeQuery.isLoading || resultQuery.isLoading) {
-    return <ChplLoadingSection label="Loading requirement" rows={3} variant="form" />;
-  }
-
   return (
-    <Card>
-      <CardHeader
-        title={`Requirement: ${getRequirementDisplay(requirement)}`}
-        action={(
-          <ChplTooltip placement="left" title="Remove Requirement">
-            <IconButton onClick={remove} size="large">
-              <DeleteIcon color="error" />
-            </IconButton>
-          </ChplTooltip>
-        )}
-      />
-      <CardContent>
-        <Box display="flex" gap="16px" flexWrap="wrap" flexDirection="column" justifyContent="space-between" pb={4}>
-          <Box display="flex" justifyContent="space-between" gap="16px" flexDirection="row">
-            <ChplTextField
-              select
-              id="requirement-group-type"
-              name="requirementGroupType"
-              label="Requirement Type"
-              required
-              value={formik.values.requirementGroupType}
-              onChange={handleChange}
-              onBlur={formik.handleBlur}
-              error={formik.touched.requirementGroupType && !!formik.errors.requirementGroupType}
-              helperText={formik.touched.requirementGroupType && formik.errors.requirementGroupType}
-            >
-              { requirementGroupTypes.map((type) => (
-                <MenuItem key={type.id} value={type.name}>{type.name}</MenuItem>
-              ))}
-            </ChplTextField>
-            <ChplTextField
-              select
-              id="requirement-type"
-              name="requirementType"
-              label="Requirement"
-              required={formik.values.requirementGroupType !== 'Other Requirement'}
-              disabled={formik.values.requirementGroupType === 'Other Requirement'}
-              value={formik.values.requirementType}
-              onChange={handleChange}
-              onBlur={formik.handleBlur}
-              error={formik.touched.requirementType && !!formik.errors.requirementType}
-              helperText={formik.touched.requirementType && formik.errors.requirementType}
-            >
-              { requirementTypes
-                .filter(isRequirementAvailable)
-                .sort(sortRequirementTypes)
-                .map((type) => (
-                  <MenuItem key={type.id} value={type.id}>
-                    {type.status === 'REMOVED' ? 'Removed | ' : ''}
-                    {type.status === 'RETIRED' ? 'Retired | ' : ''}
-                    {type.number ? (`${type.number}: `) : ''}
-                    {type.title}
-                  </MenuItem>
-                ))}
-            </ChplTextField>
-          </Box>
-          <Box display="flex" justifyContent="space-between" gap="16px" flexDirection="row">
-            <ChplTextField
-              type="text"
-              id="requirement-type-other"
-              name="requirementTypeOther"
-              label="Requirement Type - Other"
-              required={formik.values.requirementGroupType === 'Other Requirement'}
-              disabled={formik.values.requirementGroupType !== 'Other Requirement'}
-              value={formik.values.requirementTypeOther}
-              onChange={handleChange}
-              onBlur={formik.handleBlur}
-              error={formik.touched.requirementTypeOther && !!formik.errors.requirementTypeOther}
-              helperText={formik.touched.requirementTypeOther && formik.errors.requirementTypeOther}
-            />
-            <ChplTextField
-              select
-              id="result"
-              name="result"
-              label="Result"
-              required
-              value={formik.values.result}
-              onChange={handleChange}
-              onBlur={formik.handleBlur}
-              error={formik.touched.result && !!formik.errors.result}
-              helperText={formik.touched.result && formik.errors.result}
-            >
-              { resultTypes.map((type) => (
-                <MenuItem key={type.id} value={type.id}>{type.name}</MenuItem>
-              ))}
-            </ChplTextField>
-          </Box>
-          <Button
-            onClick={addNc}
-            variant="outlined"
-            color="primary"
-            endIcon={<AddIcon color="primary" />}
-          >
-            Add Non-Conformity
-          </Button>
-        </Box>
-        { nonConformities.map((nc) => (
-          <ChplNonConformityEdit
-            key={nc.guid}
-            nonConformity={nc}
-            dispatch={handleDispatch}
-            guid={nc.guid}
-            randomizedSitesUsed={randomizedSitesUsed}
-            surveillanceStartDay={surveillanceStartDay}
+    <ChplSkeletonGate
+      isLoading={groupTypeQuery.isLoading || typeQuery.isLoading || resultQuery.isLoading}
+      skeleton={<ChplLoadingSection label="Loading requirement" rows={3} variant="form" />}
+    >
+      { () => (
+        <Card>
+          <CardHeader
+            title={`Requirement: ${getRequirementDisplay(requirement)}`}
+            action={(
+              <ChplTooltip placement="left" title="Remove Requirement">
+                <IconButton onClick={remove} size="large">
+                  <DeleteIcon color="error" />
+                </IconButton>
+              </ChplTooltip>
+            )}
           />
-        ))}
-      </CardContent>
-    </Card>
+          <CardContent>
+            <Box display="flex" gap="16px" flexWrap="wrap" flexDirection="column" justifyContent="space-between" pb={4}>
+              <Box display="flex" justifyContent="space-between" gap="16px" flexDirection="row">
+                <ChplTextField
+                  select
+                  id="requirement-group-type"
+                  name="requirementGroupType"
+                  label="Requirement Type"
+                  required
+                  value={formik.values.requirementGroupType}
+                  onChange={handleChange}
+                  onBlur={formik.handleBlur}
+                  error={formik.touched.requirementGroupType && !!formik.errors.requirementGroupType}
+                  helperText={formik.touched.requirementGroupType && formik.errors.requirementGroupType}
+                >
+                  { requirementGroupTypes.map((type) => (
+                    <MenuItem key={type.id} value={type.name}>{type.name}</MenuItem>
+                  ))}
+                </ChplTextField>
+                <ChplTextField
+                  select
+                  id="requirement-type"
+                  name="requirementType"
+                  label="Requirement"
+                  required={formik.values.requirementGroupType !== 'Other Requirement'}
+                  disabled={formik.values.requirementGroupType === 'Other Requirement'}
+                  value={formik.values.requirementType}
+                  onChange={handleChange}
+                  onBlur={formik.handleBlur}
+                  error={formik.touched.requirementType && !!formik.errors.requirementType}
+                  helperText={formik.touched.requirementType && formik.errors.requirementType}
+                >
+                  { requirementTypes
+                    .filter(isRequirementAvailable)
+                    .sort(sortRequirementTypes)
+                    .map((type) => (
+                      <MenuItem key={type.id} value={type.id}>
+                        {type.status === 'REMOVED' ? 'Removed | ' : ''}
+                        {type.status === 'RETIRED' ? 'Retired | ' : ''}
+                        {type.number ? (`${type.number}: `) : ''}
+                        {type.title}
+                      </MenuItem>
+                    ))}
+                </ChplTextField>
+              </Box>
+              <Box display="flex" justifyContent="space-between" gap="16px" flexDirection="row">
+                <ChplTextField
+                  type="text"
+                  id="requirement-type-other"
+                  name="requirementTypeOther"
+                  label="Requirement Type - Other"
+                  required={formik.values.requirementGroupType === 'Other Requirement'}
+                  disabled={formik.values.requirementGroupType !== 'Other Requirement'}
+                  value={formik.values.requirementTypeOther}
+                  onChange={handleChange}
+                  onBlur={formik.handleBlur}
+                  error={formik.touched.requirementTypeOther && !!formik.errors.requirementTypeOther}
+                  helperText={formik.touched.requirementTypeOther && formik.errors.requirementTypeOther}
+                />
+                <ChplTextField
+                  select
+                  id="result"
+                  name="result"
+                  label="Result"
+                  required
+                  value={formik.values.result}
+                  onChange={handleChange}
+                  onBlur={formik.handleBlur}
+                  error={formik.touched.result && !!formik.errors.result}
+                  helperText={formik.touched.result && formik.errors.result}
+                >
+                  { resultTypes.map((type) => (
+                    <MenuItem key={type.id} value={type.id}>{type.name}</MenuItem>
+                  ))}
+                </ChplTextField>
+              </Box>
+              <Button
+                onClick={addNc}
+                variant="outlined"
+                color="primary"
+                endIcon={<AddIcon color="primary" />}
+              >
+                Add Non-Conformity
+              </Button>
+            </Box>
+            { nonConformities.map((nc) => (
+              <ChplNonConformityEdit
+                key={nc.guid}
+                nonConformity={nc}
+                dispatch={handleDispatch}
+                guid={nc.guid}
+                randomizedSitesUsed={randomizedSitesUsed}
+                surveillanceStartDay={surveillanceStartDay}
+              />
+            ))}
+          </CardContent>
+        </Card>
+      )}
+    </ChplSkeletonGate>
   );
 }
 
