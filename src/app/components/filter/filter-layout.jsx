@@ -1,6 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Box, Button, Chip, Collapse, Skeleton, useMediaQuery,
+  Box,
+  Button,
+  Chip,
+  Collapse,
+  Skeleton,
+  useMediaQuery,
 } from '@mui/material';
 import FilterListIcon from '@mui/icons-material/FilterList';
 import LabelOffIcon from '@mui/icons-material/LabelOff';
@@ -8,11 +13,11 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import { bool, node } from 'prop-types';
 
-import ChplFilterChips from './filter-chips';
+import ChplFilterChips, { ChplFilterChipsLoading } from './filter-chips';
 import { useFilterContext } from './filter-context';
 
 import ChplEmptyState from 'components/util/chpl-empty-state';
-import { palette, theme } from 'themes';
+import { palette, theme, utilStyles } from 'themes';
 
 const styles = {
   layoutContainer: {
@@ -89,6 +94,52 @@ const styles = {
     position: 'relative',
     zIndex: 1,
   },
+  // The toggle is drawn real but can't be used until the filters arrive
+  sidebarToggleLoading: {
+    pointerEvents: 'none',
+  },
+  countChipLoading: {
+    borderRadius: '9px',
+  },
+};
+
+// The sidebar while filter values load: the chips card on desktop, and on
+// mobile the real "Filters Applied" toggle with a shape for its count. Set
+// `announce` false when an enclosing skeleton already reports the loading status.
+function ChplFilterSidebarLoading({ announce = true, mobileOnly = false }) {
+  const isDesktopWidth = useMediaQuery(theme.breakpoints.up('md'));
+
+  if (isDesktopWidth && !mobileOnly) {
+    return <ChplFilterChipsLoading announce={announce} />;
+  }
+
+  return (
+    <>
+      { announce
+        && <Box component="span" sx={utilStyles.visuallyHidden} role="status" aria-live="polite">Loading filters</Box>}
+      <Button
+        aria-hidden="true"
+        component="div"
+        disableRipple
+        endIcon={<ExpandMoreIcon />}
+        fullWidth
+        sx={[mobileOnly ? styles.sidebarToggleMobileOnly : styles.sidebarToggle, styles.sidebarToggleLoading]}
+        tabIndex={-1}
+        variant="outlined"
+      >
+        <Box component="span" sx={styles.sidebarToggleLabel}>
+          <FilterListIcon />
+          Filters Applied
+          <Skeleton variant="rounded" width="22px" height="18px" sx={styles.countChipLoading} />
+        </Box>
+      </Button>
+    </>
+  );
+}
+
+ChplFilterSidebarLoading.propTypes = {
+  announce: bool,
+  mobileOnly: bool,
 };
 
 function ChplFilterLayout({ children = undefined, mobileOnly = false }) {
@@ -115,9 +166,7 @@ function ChplFilterLayout({ children = undefined, mobileOnly = false }) {
     return (
       <Box sx={mobileOnly ? styles.layoutContainerMobileOnly : styles.layoutContainer}>
         <Box sx={mobileOnly ? styles.sidebarMobileOnly : styles.sidebar}>
-          {isDesktop
-            ? <ChplFilterChips />
-            : <Skeleton variant="rectangular" height="36px" sx={{ borderRadius: '4px' }} />}
+          <ChplFilterSidebarLoading mobileOnly={mobileOnly} />
         </Box>
         <Box sx={styles.content}>
           {children}
@@ -175,6 +224,7 @@ function ChplFilterLayout({ children = undefined, mobileOnly = false }) {
 }
 
 export default ChplFilterLayout;
+export { ChplFilterSidebarLoading };
 
 ChplFilterLayout.propTypes = {
   children: node,

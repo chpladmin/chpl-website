@@ -114,8 +114,10 @@ const toFields = (group, groupIndex) => {
 //               [3, 3, [{ flex: '1 1 100%', lines: 3 }]]
 //   actions     the buttons in the actions column; 0 for none
 //   controls    the controls beside the result count, such as sort and download
+//   announce    false when an enclosing skeleton already reports the loading status
 function ChplLoadingCards({
   actions = 2,
+  announce = true,
   cards = 5,
   controls = 2,
   fieldGroups = [3, 3],
@@ -132,8 +134,8 @@ function ChplLoadingCards({
   );
 
   return (
-    <Box role="status" aria-live="polite">
-      <Box component="span" sx={utilStyles.visuallyHidden}>Loading results</Box>
+    <Box role={announce ? 'status' : undefined} aria-live={announce ? 'polite' : undefined}>
+      { announce && <Box component="span" sx={utilStyles.visuallyHidden}>Loading results</Box>}
       <Box aria-hidden="true">
         <Box sx={styles.controlsHeader}>
           <Skeleton variant="text" width="30%" height="28px" />
@@ -189,6 +191,7 @@ export default ChplLoadingCards;
 
 ChplLoadingCards.propTypes = {
   actions: number,
+  announce: bool,
   cards: number,
   controls: number,
   fieldGroups: arrayOf(oneOfType([

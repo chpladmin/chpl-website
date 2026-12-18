@@ -134,7 +134,7 @@ function ChplSystemTriggersView({
                       />
                     )}
                   </ChplSearchResultControls>
-                  <Box sx={{ padding: '0 16px' }}>
+                  <Box>
                     { triggers.map((item) => (
                       <ChplSearchResultCard
                         actionsBelow

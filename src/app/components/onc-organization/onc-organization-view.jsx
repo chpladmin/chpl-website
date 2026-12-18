@@ -7,6 +7,7 @@ import {
   CardActions,
   CardContent,
   CardHeader,
+  Skeleton,
   Typography,
 } from '@mui/material';
 import { func } from 'prop-types';
@@ -39,6 +40,51 @@ const styles = {
     width: '48%',
   },
 };
+
+// Skeleton for the organization card: the real labels, with shapes for the
+// name, the History button and the values. It assumes an active organization, so there's no
+// retirement date
+function ChplOncOrganizationViewLoading() {
+  const field = (label, lines = 1) => (
+    <Box sx={styles.subContentBox}>
+      <Typography variant="body1" gutterBottom>
+        <strong>{ label }</strong>
+      </Typography>
+      {[...Array(lines)].map((_line, idx) => (
+        // eslint-disable-next-line react/no-array-index-key
+        <Skeleton key={idx} variant="text" width={idx === 0 ? '60%' : '45%'} aria-hidden="true" />
+      ))}
+    </Box>
+  );
+
+  return (
+    <Card>
+      <CardHeader
+        title={(
+          <Box sx={styles.headerContainer} aria-hidden="true">
+            <Skeleton variant="text" width="40%" />
+            <Skeleton variant="rectangular" width="90px" height="30px" sx={{ borderRadius: '4px' }} />
+          </Box>
+        )}
+        component="h2"
+        sx={styles.header}
+      />
+      <CardContent sx={styles.content}>
+        { field('Website') }
+        { field('Organization code') }
+        { field('Retired') }
+        { field('Address', 2) }
+      </CardContent>
+      <CardActions>
+        <ButtonGroup color="primary">
+          <Button variant="contained" aria-label="Edit organization information" disabled>
+            <EditOutlinedIcon />
+          </Button>
+        </ButtonGroup>
+      </CardActions>
+    </Card>
+  );
+}
 
 function ChplOncOrganizationView({
   organization,
@@ -158,6 +204,7 @@ function ChplOncOrganizationView({
 }
 
 export default ChplOncOrganizationView;
+export { ChplOncOrganizationViewLoading };
 
 ChplOncOrganizationView.propTypes = {
   organization: acbPropType.isRequired,

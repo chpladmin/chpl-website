@@ -1,10 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { func, object } from 'prop-types';
 import {
+  bool,
+  func,
+  node,
+  object,
+} from 'prop-types';
+import {
+  Box,
   Card,
   CardContent,
   CardHeader,
   IconButton,
+  Skeleton,
   Table,
   TableBody,
   TableCell,
@@ -15,7 +22,8 @@ import {
 import CloseIcon from '@mui/icons-material/Close';
 
 import { useFetchUploadedDeveloper } from 'api/pending-listings';
-import { ChplLoadingSection } from 'components/util';
+import { ChplSkeletonGate } from 'components/util';
+import { utilStyles } from 'themes';
 
 const styles = {
   closeIcon: {
@@ -42,6 +50,103 @@ const styles = {
   },
 };
 
+const yesNo = (value) => (value ? 'Yes' : 'No');
+
+// The uploaded value can be unset, which shows as a blank rather than "No"
+const getSelfDeveloperDisplay = (value) => {
+  if (value === null) { return ''; }
+  return yesNo(value);
+};
+
+const isDifferent = (a, b) => (a || b) && a !== b;
+
+const fields = [
+  { label: 'Developer Name', value: (d) => d.name },
+  { label: 'Website', value: (d) => d.website },
+  {
+    label: 'Self-Developer',
+    value: (d) => d.selfDeveloper,
+    displaySystem: yesNo,
+    displayUploaded: getSelfDeveloperDisplay,
+    // Unset and false both differ from each other here, so compare exactly
+    differs: (a, b) => a !== b,
+  },
+  { label: 'Line 1', value: (d) => d.address?.line1 },
+  { label: 'Line 2', value: (d) => d.address?.line2 },
+  { label: 'City', value: (d) => d.address?.city },
+  { label: 'State', value: (d) => d.address?.state },
+  { label: 'Zip', value: (d) => d.address?.zipcode },
+  { label: 'Country', value: (d) => d.address?.country },
+  { label: 'Contact', value: (d) => d.contact?.fullName },
+  { label: 'Title', value: (d) => d.contact?.title },
+  { label: 'Email', value: (d) => d.contact?.email },
+  { label: 'Phone', value: (d) => d.contact?.phoneNumber },
+];
+
+function ChplCompareCard({ children, closeDisabled = false, onClose }) {
+  return (
+    <Card>
+      <CardHeader
+        title="Compare Information"
+        action={(
+          <IconButton
+            variant="contained"
+            color="primary"
+            onClick={onClose}
+            disabled={closeDisabled}
+            sx={styles.closeIcon}
+            size="large"
+            aria-label="Close the comparison"
+          >
+            <CloseIcon />
+          </IconButton>
+        )}
+      />
+      <CardContent>
+        <TableContainer>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell sx={styles.visuallyHidden}>Section</TableCell>
+                <TableCell>Existing Developer</TableCell>
+                <TableCell>Uploaded Developer</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              { children }
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </CardContent>
+    </Card>
+  );
+}
+
+ChplCompareCard.propTypes = {
+  children: node.isRequired,
+  closeDisabled: bool,
+  onClose: func,
+};
+
+// Skeleton for the comparison while the uploaded developer loads: the real
+// card, headers and field names, with shapes for both values
+function ChplCompareUploadedAndSystemDevelopersLoading() {
+  return (
+    <Box>
+      <Box component="span" sx={utilStyles.visuallyHidden} role="status" aria-live="polite">Loading uploaded developer</Box>
+      <ChplCompareCard closeDisabled>
+        { fields.map((field) => (
+          <TableRow key={field.label}>
+            <TableCell sx={styles.sectionCell} scope="row">{ field.label }</TableCell>
+            <TableCell aria-hidden="true"><Skeleton variant="text" /></TableCell>
+            <TableCell aria-hidden="true"><Skeleton variant="text" /></TableCell>
+          </TableRow>
+        ))}
+      </ChplCompareCard>
+    </Box>
+  );
+}
+
 function ChplCompareUploadedAndSystemDevelopers(props) {
   const {
     dispatch,
@@ -55,141 +160,33 @@ function ChplCompareUploadedAndSystemDevelopers(props) {
     setUploaded(data);
   }, [data]);
 
-  const getRowStyles = (a, b) => {
-    if (!a && !b) { return undefined; }
-    if (a !== b) { return styles.differentValue; }
-    return undefined;
-  };
-
-  if (isLoading || !isSuccess || !system?.name || !uploaded) {
-    // The comparison card: a column of field names beside the existing and
-    // uploaded values, one row for each field
-    return <ChplLoadingSection variant="table" columns={3} rows={13} label="Loading uploaded developer" />;
-  }
-
   return (
-    <Card>
-      <CardHeader
-        title="Compare Information"
-        action={(
-          <IconButton
-            variant="contained"
-            color="primary"
-            onClick={dispatch}
-            sx={styles.closeIcon}
-            size="large"
-          >
-            <CloseIcon />
-          </IconButton>
-)}
-      />
-      <CardContent>
-        <TableContainer>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell sx={styles.visuallyHidden}>Section</TableCell>
-                <TableCell>Existing Developer</TableCell>
-                <TableCell>Uploaded Developer</TableCell>
+    <ChplSkeletonGate
+      isLoading={isLoading || !isSuccess || !system?.name || !uploaded}
+      skeleton={<ChplCompareUploadedAndSystemDevelopersLoading />}
+    >
+      { () => (
+        <ChplCompareCard onClose={dispatch}>
+          { fields.map(({
+            label,
+            value,
+            displaySystem = (v) => v,
+            displayUploaded = (v) => v,
+            differs = isDifferent,
+          }) => {
+            const a = value(system);
+            const b = value(uploaded);
+            return (
+              <TableRow key={label} sx={differs(a, b) ? styles.differentValue : undefined}>
+                <TableCell sx={styles.sectionCell} scope="row">{ label }</TableCell>
+                <TableCell>{ displaySystem(a) }</TableCell>
+                <TableCell>{ displayUploaded(b) }</TableCell>
               </TableRow>
-            </TableHead>
-            <TableBody>
-              <TableRow
-                sx={getRowStyles(system.name, uploaded.name)}
-              >
-                <TableCell sx={styles.sectionCell} scope="row">Developer Name</TableCell>
-                <TableCell>{ system.name }</TableCell>
-                <TableCell>{ uploaded.name }</TableCell>
-              </TableRow>
-              <TableRow
-                sx={getRowStyles(system.website, uploaded.website)}
-              >
-                <TableCell sx={styles.sectionCell} scope="row">Website</TableCell>
-                <TableCell>{ system.website }</TableCell>
-                <TableCell>{ uploaded.website }</TableCell>
-              </TableRow>
-              <TableRow
-                sx={(system.selfDeveloper !== uploaded.selfDeveloper) ? styles.differentValue : undefined}
-              >
-                <TableCell sx={styles.sectionCell} scope="row">Self-Developer</TableCell>
-                <TableCell>{ system.selfDeveloper ? 'Yes' : 'No' }</TableCell>
-                <TableCell>{ uploaded.selfDeveloper === null ? '' : (uploaded.selfDeveloper ? 'Yes' : 'No') }</TableCell>
-              </TableRow>
-              <TableRow
-                sx={getRowStyles(system.address?.line1, uploaded.address?.line1)}
-              >
-                <TableCell sx={styles.sectionCell} scope="row">Line 1</TableCell>
-                <TableCell>{ system.address?.line1 }</TableCell>
-                <TableCell>{ uploaded.address?.line1 }</TableCell>
-              </TableRow>
-              <TableRow
-                sx={getRowStyles(system.address?.line2, uploaded.address?.line2)}
-              >
-                <TableCell sx={styles.sectionCell} scope="row">Line 2</TableCell>
-                <TableCell>{ system.address?.line2 }</TableCell>
-                <TableCell>{ uploaded.address?.line2 }</TableCell>
-              </TableRow>
-              <TableRow
-                sx={getRowStyles(system.address?.city, uploaded.address?.city)}
-              >
-                <TableCell sx={styles.sectionCell} scope="row">City</TableCell>
-                <TableCell>{ system.address?.city }</TableCell>
-                <TableCell>{ uploaded.address?.city }</TableCell>
-              </TableRow>
-              <TableRow
-                sx={getRowStyles(system.address?.state, uploaded.address?.state)}
-              >
-                <TableCell sx={styles.sectionCell} scope="row">State</TableCell>
-                <TableCell>{ system.address?.state }</TableCell>
-                <TableCell>{ uploaded.address?.state }</TableCell>
-              </TableRow>
-              <TableRow
-                sx={getRowStyles(system.address?.zipcode, uploaded.address?.zipcode)}
-              >
-                <TableCell sx={styles.sectionCell} scope="row">Zip</TableCell>
-                <TableCell>{ system.address?.zipcode }</TableCell>
-                <TableCell>{ uploaded.address?.zipcode }</TableCell>
-              </TableRow>
-              <TableRow
-                sx={getRowStyles(system.address?.country, uploaded.address?.country)}
-              >
-                <TableCell sx={styles.sectionCell} scope="row">Country</TableCell>
-                <TableCell>{ system.address?.country }</TableCell>
-                <TableCell>{ uploaded.address?.country }</TableCell>
-              </TableRow>
-              <TableRow
-                sx={getRowStyles(system.contact?.fullName, uploaded.contact?.fullName)}
-              >
-                <TableCell sx={styles.sectionCell} scope="row">Contact</TableCell>
-                <TableCell>{ system.contact?.fullName }</TableCell>
-                <TableCell>{ uploaded.contact?.fullName }</TableCell>
-              </TableRow>
-              <TableRow
-                sx={getRowStyles(system.contact?.title, uploaded.contact?.title)}
-              >
-                <TableCell sx={styles.sectionCell} scope="row">Title</TableCell>
-                <TableCell>{ system.contact?.title }</TableCell>
-                <TableCell>{ uploaded.contact?.title }</TableCell>
-              </TableRow>
-              <TableRow
-                sx={getRowStyles(system.contact?.email, uploaded.contact?.email)}
-              >
-                <TableCell sx={styles.sectionCell} scope="row">Email</TableCell>
-                <TableCell>{ system.contact?.email }</TableCell>
-                <TableCell>{ uploaded.contact?.email }</TableCell>
-              </TableRow>
-              <TableRow
-                sx={getRowStyles(system.contact?.phoneNumber, uploaded.contact?.phoneNumber)}
-              >
-                <TableCell sx={styles.sectionCell} scope="row">Phone</TableCell>
-                <TableCell>{ system.contact?.phoneNumber }</TableCell>
-                <TableCell>{ uploaded.contact?.phoneNumber }</TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-        </TableContainer>
-      </CardContent>
-    </Card>
+            );
+          })}
+        </ChplCompareCard>
+      )}
+    </ChplSkeletonGate>
   );
 }
 

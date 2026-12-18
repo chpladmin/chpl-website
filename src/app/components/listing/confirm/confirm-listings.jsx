@@ -6,6 +6,7 @@ import {
   Checkbox,
   Chip,
   Paper,
+  Skeleton,
   Table,
   TableBody,
   TableCell,
@@ -16,16 +17,16 @@ import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import DeleteIcon from '@mui/icons-material/Delete';
 import CircularProgress from '@mui/material/CircularProgress';
 import FeedbackIcon from '@mui/icons-material/Feedback';
-import Skeleton from '@mui/material/Skeleton';
 import { useSnackbar } from 'notistack';
 
-import {
-  useFetchPendingListing,
-  useFetchPendingListings,
-  useRejectPendingListing,
-} from 'api/pending-listings';
+import { useFetchPendingListing, useFetchPendingListings, useRejectPendingListing } from 'api/pending-listings';
 import ChplActionBarMessages from 'components/action-bar/action-bar-messages';
-import { ChplLoadingTable, ChplPageBody, ChplPageHeader } from 'components/util';
+import {
+  ChplLoadingTable,
+  ChplPageBody,
+  ChplPageHeader,
+  ChplSkeletonGate,
+} from 'components/util';
 import { ChplSortableHeaders, sortComparator } from 'components/util/sortable-headers';
 import { getDisplayDateFormat } from 'services/date-util';
 import { palette, utilStyles } from 'themes';
@@ -50,35 +51,51 @@ const styles = {
   },
 };
 
-// Same footer and table margins as the loaded queue, so the rows fill in where they will appear
-const loadingStyles = {
-  rejectFooter: {
-    display: 'flex',
-    justifyContent: 'flex-end',
-    padding: '16px 32px',
-  },
-  table: {
-    margin: '0px 32px',
-  },
-};
+const headers = [
+  { text: 'Action', invisible: true },
+  { text: 'CHPL Product Number', property: 'chplProductNumber', sortable: true },
+  { text: 'Developer', property: 'developer', sortable: true },
+  { text: 'Product', property: 'product', sortable: true },
+  { text: 'Version', property: 'version', sortable: true },
+  { text: 'Certification Date', property: 'certificationDate', sortable: true },
+  { text: 'Status' },
+  { text: 'Reject Listing', invisible: true },
+];
 
-// The queue as the page shows it: the Reject selected button over a table with
-// one column for each header
+// Skeleton for the queue while it loads: the real page header, Reject selected
+// button and column headers, with shapes sized to each column's content
 function ChplConfirmListingsLoading() {
   return (
-    <Box role="status" aria-live="polite">
-      <Box component="span" sx={utilStyles.visuallyHidden}>Loading products in the process of upload</Box>
-      <Box aria-hidden="true">
-        <Box sx={loadingStyles.rejectFooter}>
-          <Skeleton variant="rectangular" width="170px" height="36px" sx={{ borderRadius: '4px' }} />
+    <>
+      <ChplPageHeader text="View Products in the process of upload" />
+      <ChplPageBody>
+        <Box component="span" sx={utilStyles.visuallyHidden} role="status" aria-live="polite">Loading products in the process of upload</Box>
+        <Box sx={styles.rejectFooter}>
+          <Button
+            sx={styles.deleteButton}
+            variant="contained"
+            startIcon={<DeleteIcon />}
+            disabled
+          >
+            Reject selected
+          </Button>
         </Box>
-        <Box sx={loadingStyles.table}>
-          <ChplLoadingTable columns={8} rows={5} showControls={false} />
-        </Box>
-      </Box>
-    </Box>
+        <ChplLoadingTable
+          headers={headers.map((header) => (header.invisible ? '' : header.text))}
+          cellVariants={['button', 'text', 'text', 'text', 'text', 'text', 'twoLines', 'checkbox']}
+          rows={5}
+          showControls={false}
+          sx={styles.tableContainer}
+        />
+      </ChplPageBody>
+    </>
   );
 }
+
+// The queue's errorCount and warningCount were stored when the upload was
+// validated, and the listing's details validate it again, so the counts come
+// from the loaded messages, counted as the messages drawer counts them
+const countMessages = (messages) => new Set(messages).size;
 
 const getStatus = (listing) => {
   if (listing.status === 'UPLOAD_PROCESSING') {
@@ -92,11 +109,27 @@ const getStatus = (listing) => {
       />
     );
   }
+  if (listing.messagesUnavailable) {
+    return 'Messages not available';
+  }
+  if (listing.errors === undefined) {
+    return (
+      <>
+        <Box component="span" sx={styles.visuallyHidden}>Loading error and warning counts</Box>
+        <Box aria-hidden="true">
+          <Skeleton variant="text" width="70px" height="24px" />
+          <Skeleton variant="text" width="80px" height="24px" />
+        </Box>
+      </>
+    );
+  }
+  const errorCount = countMessages(listing.errors);
+  const warningCount = countMessages(listing.warnings);
   return (
     <>
-      {`${listing.errorCount} error${listing.errorCount !== 1 ? 's' : ''}`}
+      {`${errorCount} error${errorCount !== 1 ? 's' : ''}`}
       <br />
-      {`${listing.warningCount} warning${listing.warningCount !== 1 ? 's' : ''}`}
+      {`${warningCount} warning${warningCount !== 1 ? 's' : ''}`}
     </>
   );
 };
@@ -111,7 +144,7 @@ function ChplConfirmListings({ onProcess }) {
   const [orderBy, setOrderBy] = useState('chplProductNumber');
   const [warnings, setWarnings] = useState([]);
   const { data: modernData, isLoading } = useFetchPendingListings();
-  const { data: processingListing } = useFetchPendingListing({ id: listingIdToLoad });
+  const { data: processingListing, isError: processingFailed } = useFetchPendingListing({ id: listingIdToLoad });
   const { mutate: rejectListing } = useRejectPendingListing();
 
   useEffect(() => {
@@ -135,13 +168,22 @@ function ChplConfirmListings({ onProcess }) {
     setListingIdToLoad(nextListing);
   }, [processingListing]);
 
+  // The details request doesn't retry, so mark a listing whose details failed
+  // and move on, or every listing after it would wait forever
+  useEffect(() => {
+    if (!processingFailed || !listingIdToLoad) { return; }
+    const updatedListings = listings.map((listing) => (listing.id === listingIdToLoad
+      ? {
+        ...listing, errors: [], warnings: [], messagesUnavailable: true,
+      }
+      : listing));
+    setListings(updatedListings);
+    setListingIdToLoad(updatedListings.find((listing) => listing.errors === undefined && listing.status !== 'UPLOAD_PROCESSING')?.id);
+  }, [listings, processingFailed, listingIdToLoad]);
+
   useEffect(() => {
     if (!modernData) { return; }
-    const updated = modernData
-      .map((listing) => ({
-        ...listing,
-        displayStatus: getStatus(listing),
-      }))
+    const updated = [...modernData]
       .sort((a, b) => (a.chplProductNumber < b.chplProductNumber ? -1 : 1));
     setListings(updated);
     const nextListing = updated.find((l) => l.errors === undefined && l.status !== 'UPLOAD_PROCESSING')?.id;
@@ -195,117 +237,109 @@ function ChplConfirmListings({ onProcess }) {
 
   // Until the effect above has copied the queue into state, the table would be
   // empty, so the skeleton covers that render too
-  if (isLoading || (modernData?.length > 0 && listings.length === 0)) {
-    return <ChplConfirmListingsLoading />;
-  }
-
-  const headers = [
-    { text: 'Action', invisible: true },
-    { text: 'CHPL Product Number', property: 'chplProductNumber', sortable: true },
-    { text: 'Developer', property: 'developer', sortable: true },
-    { text: 'Product', property: 'product', sortable: true },
-    { text: 'Version', property: 'version', sortable: true },
-    { text: 'Certification Date', property: 'certificationDate', sortable: true },
-    { text: 'Status' },
-    { text: 'Reject Listing', invisible: true },
-  ];
-
   return (
-    <>
-      <ChplPageHeader text="View Products in the process of upload" />
-      <ChplPageBody>
-        { listings.length === 0
-          && (
-            <div>No products currently in queue</div>
-          )}
-        { listings.length > 0
-          && (
-            <>
-              <div style={styles.rejectFooter}>
-                <Button
-                  id="reject-selected-pending-listings"
-                  sx={styles.deleteButton}
-                  variant="contained"
-                  onClick={handleReject}
-                  startIcon={<DeleteIcon />}
-                  disabled={idsToReject.length === 0}
-                >
-                  Reject
-                  {' '}
-                  {(idsToReject.length > 0) ? idsToReject.length : ''}
-                  {' '}
-                  selected
-                </Button>
-              </div>
-              <TableContainer sx={styles.tableContainer} component={Paper}>
-                <Table>
-                  <ChplSortableHeaders
-                    headers={headers}
-                    onTableSort={handleTableSort}
-                    order={order}
-                    orderBy={orderBy}
+    <ChplSkeletonGate
+      isLoading={isLoading || (modernData?.length > 0 && listings.length === 0)}
+      skeleton={<ChplConfirmListingsLoading />}
+    >
+      { () => (
+        <>
+          <ChplPageHeader text="View Products in the process of upload" />
+          <ChplPageBody>
+            { listings.length === 0
+              && (
+                <div>No products currently in queue</div>
+              )}
+            { listings.length > 0
+              && (
+                <>
+                  <div style={styles.rejectFooter}>
+                    <Button
+                      id="reject-selected-pending-listings"
+                      sx={styles.deleteButton}
+                      variant="contained"
+                      onClick={handleReject}
+                      startIcon={<DeleteIcon />}
+                      disabled={idsToReject.length === 0}
+                    >
+                      Reject
+                      {' '}
+                      {(idsToReject.length > 0) ? idsToReject.length : ''}
+                      {' '}
+                      selected
+                    </Button>
+                  </div>
+                  <TableContainer sx={styles.tableContainer} component={Paper}>
+                    <Table>
+                      <ChplSortableHeaders
+                        headers={headers}
+                        onTableSort={handleTableSort}
+                        order={order}
+                        orderBy={orderBy}
+                      />
+                      <TableBody>
+                        { listings
+                          .map((listing) => (
+                            <TableRow key={listing.id}>
+                              <TableCell sx={styles.firstColumn}>
+                                <Button
+                                  id={`process-pending-listing-${listing.chplProductNumber}`}
+                                  color="primary"
+                                  variant="contained"
+                                  onClick={() => handleProcess(listing)}
+                                  endIcon={<PlayArrowIcon />}
+                                  disabled={listing.status !== 'UPLOAD_SUCCESS'}
+                                >
+                                  Process Listing
+                                </Button>
+                              </TableCell>
+                              <TableCell sx={styles.linkWrap}>{listing.chplProductNumber}</TableCell>
+                              <TableCell sx={styles.linkWrap}>{listing.developer}</TableCell>
+                              <TableCell sx={styles.linkWrap}>{listing.product}</TableCell>
+                              <TableCell sx={styles.linkWrap}>{listing.version}</TableCell>
+                              <TableCell sx={styles.linkWrap}>{getDisplayDateFormat(listing.certificationDate)}</TableCell>
+                              <TableCell>
+                                { getStatus(listing) }
+                                { listing.status !== 'UPLOAD_FAILURE' && (listing.errors?.length > 0 || listing.warnings?.length > 0)
+                                  && (
+                                    <div>
+                                      <Button
+                                        onClick={() => { setErrors(listing.errors); setWarnings(listing.warnings); }}
+                                        variant="text"
+                                        color="primary"
+                                        sx={styles.messageButton}
+                                      >
+                                        See messages
+                                        {' '}
+                                        <FeedbackIcon color="primary" fontSize="small" sx={styles.iconSpacing} />
+                                      </Button>
+                                    </div>
+                                  )}
+                              </TableCell>
+                              <TableCell>
+                                <Checkbox
+                                  id={`reject-pending-listing-${listing.chplProductNumber}`}
+                                  onChange={($event) => handleRejectCheckbox($event, listing)}
+                                  inputProps={{ 'aria-label': `Reject Listing: ${listing.chplProductNumber}` }}
+                                  color="primary"
+                                />
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                      </TableBody>
+                    </Table>
+                  </TableContainer>
+                  <ChplActionBarMessages
+                    errors={errors}
+                    warnings={warnings}
+                    onClose={() => { setErrors([]); setWarnings([]); }}
                   />
-                  <TableBody>
-                    { listings
-                      .map((listing) => (
-                        <TableRow key={listing.id}>
-                          <TableCell sx={styles.firstColumn}>
-                            <Button
-                              id={`process-pending-listing-${listing.chplProductNumber}`}
-                              color="primary"
-                              variant="contained"
-                              onClick={() => handleProcess(listing)}
-                              endIcon={<PlayArrowIcon />}
-                              disabled={listing.status !== 'UPLOAD_SUCCESS'}
-                            >
-                              Process Listing
-                            </Button>
-                          </TableCell>
-                          <TableCell sx={styles.linkWrap}>{listing.chplProductNumber}</TableCell>
-                          <TableCell sx={styles.linkWrap}>{listing.developer}</TableCell>
-                          <TableCell sx={styles.linkWrap}>{listing.product}</TableCell>
-                          <TableCell sx={styles.linkWrap}>{listing.version}</TableCell>
-                          <TableCell sx={styles.linkWrap}>{getDisplayDateFormat(listing.certificationDate)}</TableCell>
-                          <TableCell>
-                            { listing.displayStatus }
-                            { listing.status !== 'UPLOAD_FAILURE' && (listing.errors?.length !== 0 || listing.warnings?.length !== 0)
-                              && (
-                                <div>
-                                  <Button
-                                    onClick={() => { setErrors(listing.errors); setWarnings(listing.warnings); }}
-                                    disabled={!(listing.errors?.length !== 0 || listing.warnings?.length !== 0)}
-                                    variant="text"
-                                    color="primary"
-                                    sx={styles.messageButton}
-                                  >
-                                    See messages
-                                    {' '}
-                                    <FeedbackIcon color="primary" fontSize="small" sx={styles.iconSpacing} />
-                                  </Button>
-                                </div>
-                              )}
-                          </TableCell>
-                          <TableCell>
-                            <Checkbox
-                              id={`reject-pending-listing-${listing.chplProductNumber}`}
-                              onChange={($event) => handleRejectCheckbox($event, listing)}
-                              inputProps={{ 'aria-label': `Reject Listing: ${listing.chplProductNumber}` }}
-                              color="primary"
-                            />
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-              <ChplActionBarMessages
-                errors={errors}
-                warnings={warnings}
-              />
-            </>
-          )}
-      </ChplPageBody>
-    </>
+                </>
+              )}
+          </ChplPageBody>
+        </>
+      )}
+    </ChplSkeletonGate>
   );
 }
 

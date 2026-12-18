@@ -102,14 +102,17 @@ describe('the change requests list', () => {
 });
 
 describe('a single change request', () => {
-  it('shows a skeleton of the request card while it loads', () => {
+  it('shows a skeleton of the request card, with its real labels and history headers, while it loads', () => {
     useFetchChangeRequest.mockReturnValue({ data: undefined, isLoading: true, isSuccess: false });
     render(withUser(['chpl-onc'], (
       <ChplChangeRequest changeRequest={changeRequest} dispatch={jest.fn()} />
     )));
 
-    expect(screen.getByRole('status')).toHaveTextContent('Loading change request');
-    expect(screen.queryByText('Creation Date:')).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(/^Loading change request$/);
+    expect(screen.getByText('Creation Date:')).toBeInTheDocument();
+    expect(screen.getByText('Change Request History')).toBeInTheDocument();
+    expect(screen.getByText('Date of Status Change')).toBeInTheDocument();
+    expect(screen.queryByText('Some Developer')).not.toBeInTheDocument();
   });
 
   it('still shows the request once it arrives', () => {

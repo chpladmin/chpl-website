@@ -10,11 +10,20 @@ jest.mock('api/api-keys', () => ({
 }));
 
 describe('confirming an API key', () => {
-  it('shows the skeleton, not an empty "Your API key is:", until the request answers', () => {
+  it('shows the skeleton, with a shape and not an empty "Your API key is:", until the request answers', () => {
     usePostConfirmApiKey.mockReturnValue({ mutate: jest.fn() });
     render(<ChplApiKeyConfirm hash="hash" />);
-    expect(screen.getByRole('status')).toHaveTextContent('Confirming your API key');
-    expect(screen.queryByTestId('api-key-display')).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(/^Confirming your API key$/);
+    expect(screen.getByTestId('api-key-display').querySelector('.MuiSkeleton-root')).not.toBeNull();
+  });
+
+  it('shows the real title and success text in the skeleton', () => {
+    usePostConfirmApiKey.mockReturnValue({ mutate: jest.fn() });
+    render(<ChplApiKeyConfirm hash="hash" />);
+    expect(screen.getByText('API Key Confirmation')).toBeInTheDocument();
+    expect(screen.getByText(/Congratulations on sucessfully registering your email/)).toBeInTheDocument();
+    expect(screen.getByText(/Your API key must be included in all API calls/)).toBeInTheDocument();
+    expect(screen.queryByTestId('api-key-error')).not.toBeInTheDocument();
   });
 
   it('shows the key once the request succeeds', () => {

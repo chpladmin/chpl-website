@@ -9,6 +9,7 @@ import { arrayOf, bool, string } from 'prop-types';
 import { getDefaultValueEntry, getDateEntry, getDateTimeEntry } from './filters/value-entries';
 
 import { usePageState } from 'components/page-state';
+import { useSkeletonPreview } from 'components/util/skeleton-preview';
 import { eventTrack } from 'services/analytics.service';
 import { getDisplayDateFormat } from 'services/date-util';
 import { compareStrings } from 'services/sort.service';
@@ -177,9 +178,13 @@ const updateFilter = (category, value, setFilters, setSearchTerm) => {
 function FilterProvider(props) {
   const {
     filters: initialFilters,
-    isLoading = false,
+    isLoading: isLoadingProp = false,
     storageKey = '',
   } = props;
+  // TEMPORARY (OCD-5614): the skeleton preview can force the search bar's and
+  // chips' skeletons on along with the page's
+  const preview = useSkeletonPreview();
+  const isLoading = isLoadingProp || preview === 'skeleton';
   const [filters, setFilters] = useState([]);
   const [hasSearched, setHasSearched] = usePageState(`${storageKey}-hasSearched`, false);
   const [operators, setOperators] = usePageState(`${storageKey}-operators`, {});

@@ -21,6 +21,7 @@ import {
   ChplPageHeader,
   ChplSkeletonCard,
   ChplTextField,
+  useSkeletonPreview,
 } from 'components/util';
 import { ChplApiKeyRegistration } from 'components/api-key';
 import { eventTrack } from 'services/analytics.service';
@@ -40,6 +41,19 @@ const styles = {
   },
   hidden: {
     display: 'none',
+  },
+  // TEMPORARY (OCD-5614): the skeleton preview's overlay, drawn over Swagger UI
+  // inside its card, so Swagger UI isn't remounted when the mode changes
+  overlayHost: {
+    position: 'relative',
+  },
+  overlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    opacity: 0.5,
+    pointerEvents: 'none',
   },
   pageBody: {
     display: 'flex',
@@ -226,6 +240,11 @@ function ChplResourcesApi() {
   // hidden behind a skeleton until it is done. If onComplete never comes, as
   // when the definition can't be fetched, show it anyway so its error is seen
   const [swaggerIsReady, setSwaggerIsReady] = useState(false);
+  // TEMPORARY (OCD-5614): the skeleton preview can keep the skeleton on after
+  // Swagger UI is done, or draw it over Swagger UI, which stays mounted
+  const preview = useSkeletonPreview();
+  const showSwaggerSkeleton = !swaggerIsReady || preview === 'skeleton';
+  const isSwaggerOverlay = swaggerIsReady && preview === 'overlay';
 
   useEffect(() => {
     const timeout = setTimeout(() => setSwaggerIsReady(true), 10000);
@@ -393,8 +412,8 @@ function ChplResourcesApi() {
               </AnalyticsContext.Provider>
             </Box>
           </Box>
-          { !swaggerIsReady && <ChplApiSwaggerLoading /> }
-          <Card sx={[styles.fullWidth, !swaggerIsReady && styles.hidden]}>
+          { showSwaggerSkeleton && <ChplApiSwaggerLoading /> }
+          <Card sx={[styles.fullWidth, showSwaggerSkeleton && styles.hidden, isSwaggerOverlay && styles.overlayHost]}>
             <CardContent sx={styles.swaggerCardContent}>
               <SwaggerUI
                 url={url}
@@ -403,6 +422,12 @@ function ChplResourcesApi() {
                 onComplete={() => setSwaggerIsReady(true)}
               />
             </CardContent>
+            { isSwaggerOverlay
+              && (
+                <Box sx={styles.overlay} aria-hidden="true">
+                  <ChplApiSwaggerLoading />
+                </Box>
+              )}
           </Card>
         </Box>
       </ChplPageBody>

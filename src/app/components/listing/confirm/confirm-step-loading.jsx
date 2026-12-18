@@ -1,13 +1,25 @@
 import React from 'react';
-import { Box, Container } from '@mui/material';
-import Skeleton from '@mui/material/Skeleton';
-import { bool, number, string } from 'prop-types';
+import {
+  Box,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  Container,
+  Divider,
+  MenuItem,
+  Skeleton,
+  Typography,
+} from '@mui/material';
+import AddCircleIcon from '@mui/icons-material/AddCircle';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import CompareArrowsIcon from '@mui/icons-material/CompareArrows';
+import { bool, oneOf, string } from 'prop-types';
 
-import { ChplSkeletonCard } from 'components/util';
-import { palette, utilStyles } from 'themes';
+import { ChplTextField } from 'components/util';
+import { utilStyles } from 'themes';
 
-// Same layout as the Developer, Product and Version steps: the use-existing and
-// create choices side by side, a divider, then the card for the chosen one
+// The same layout and choice card styles as the Developer, Product and Version steps
 const loadingStyles = {
   stepConfirm: {
     display: 'grid',
@@ -20,71 +32,180 @@ const loadingStyles = {
     display: 'grid',
     gridTemplateColumns: '1fr auto 1fr',
     alignItems: 'self-start',
+    textAlign: 'center',
     gap: '32px',
   },
-  choice: {
-    borderRadius: '4px',
+  buttonCard: {
+    padding: '32px',
+    display: 'flex',
+    alignItems: 'center',
+    flexDirection: 'column',
+    backgroundColor: '#f5f9fd',
+    whiteSpace: 'pre-wrap',
+  },
+  buttonCardFocused: {
+    boxShadow: '0px 0px 16px 4px #337ab750',
+    fontWeight: '600',
+    backgroundColor: '#ffffff',
+  },
+  buttonContent: {
+    display: 'flex',
+    alignItems: 'center',
+    flexDirection: 'column',
+    whiteSpace: 'pre-wrap',
+  },
+  extraLargeIcons: {
+    marginBottom: '8px',
+    fontSize: '2em',
   },
   orContainer: {
     display: 'flex',
     flexDirection: 'column',
-    alignItems: 'center',
     gap: '4px',
     paddingTop: '32px',
   },
-  divider: {
-    borderTop: `1px solid ${palette.skeletonBorder}`,
+  selectSpacing: {
+    marginBottom: '16px',
   },
-  header: {
-    padding: '16px',
-  },
-  body: {
+  form: {
     display: 'flex',
     flexDirection: 'column',
     gap: '16px',
-    padding: '16px',
   },
   field: {
     borderRadius: '4px',
   },
 };
 
+const text = {
+  developer: {
+    choose: 'Choose A Developer To Use',
+    create: 'Create a developer',
+    createTitle: 'Create A New Developer',
+    existingTitle: 'Existing Developers',
+    select: 'Select a Developer',
+  },
+  product: {
+    choose: 'Choose A Product To Use',
+    create: 'Create a Product',
+    createTitle: 'Create A New Product',
+    existingTitle: 'Select An Existing Product',
+    select: 'Select a Product',
+    field: 'Product Name',
+  },
+  version: {
+    choose: 'Choose A Version To Use',
+    create: 'Create A Version',
+    createTitle: 'Create A New Version',
+    existingTitle: 'Existing Versions',
+    select: 'Select a Version',
+    field: 'Version',
+  },
+};
+
+// The Developer create form has 10 inputs across its address and contact
+// sub-forms, so it stays as shapes rather than a disabled copy of them
+const DEVELOPER_FORM_FIELDS = 10;
+
 // Skeleton for one step of the confirm wizard while the developers, products or
-// versions it offers are loading. `fields` is the number of inputs in the card
-// below the choices: one for a select, more for a create form. Set `announce`
-// false when an enclosing skeleton already reports the loading status.
+// versions it offers are loading: its real choices, card title and inputs,
+// disabled. Set `announce` false when an enclosing skeleton already reports the
+// loading status.
 function ChplConfirmStepLoading({
   announce = true,
-  fields = 1,
+  entity,
+  isCreating = false,
   label = 'Loading',
 }) {
+  const words = text[entity];
+
+  const renderCard = () => {
+    if (isCreating) {
+      return (
+        <Card>
+          <CardHeader title={words.createTitle} />
+          <CardContent>
+            { entity === 'developer'
+              ? (
+                <Box sx={loadingStyles.form} aria-hidden="true">
+                  {[...Array(DEVELOPER_FORM_FIELDS)].map((_field, idx) => (
+                    // eslint-disable-next-line react/no-array-index-key
+                    <Skeleton key={idx} variant="rectangular" height="40px" sx={loadingStyles.field} />
+                  ))}
+                </Box>
+              ) : (
+                <ChplTextField id={`${entity}-loading`} label={words.field} value="" disabled />
+              )}
+          </CardContent>
+        </Card>
+      );
+    }
+    return (
+      <Card>
+        <CardHeader title={words.existingTitle} />
+        <CardContent>
+          <ChplTextField
+            select
+            id={`selected-${entity}-loading`}
+            label={words.select}
+            required
+            value=""
+            disabled
+            sx={entity === 'developer' ? loadingStyles.selectSpacing : undefined}
+          >
+            <MenuItem value="" />
+          </ChplTextField>
+          { entity === 'developer'
+            && (
+              <Button variant="contained" color="secondary" disabled>
+                Compare with uploaded information
+                <CompareArrowsIcon sx={utilStyles.iconSpacing} />
+              </Button>
+            )}
+        </CardContent>
+      </Card>
+    );
+  };
+
   return (
-    <Box role={announce ? 'status' : undefined} aria-live={announce ? 'polite' : undefined}>
+    <Box>
       { announce
         && (
-          <Box component="span" sx={utilStyles.visuallyHidden}>{ label }</Box>
+          <Box component="span" sx={utilStyles.visuallyHidden} role="status" aria-live="polite">{ label }</Box>
         )}
-      <Container maxWidth="md" aria-hidden="true">
+      <Container maxWidth="md">
         <Box sx={loadingStyles.stepConfirm}>
           <Box sx={loadingStyles.stepSubContainer}>
-            <Skeleton variant="rectangular" height="124px" sx={loadingStyles.choice} />
+            <Button
+              variant="outlined"
+              fullWidth
+              disabled
+              sx={[loadingStyles.buttonCard, !isCreating && loadingStyles.buttonCardFocused]}
+            >
+              <Box component="span" sx={loadingStyles.buttonContent}>
+                <CheckCircleIcon color="primary" sx={loadingStyles.extraLargeIcons} />
+                { words.choose }
+              </Box>
+            </Button>
             <Box sx={loadingStyles.orContainer}>
-              <Skeleton variant="text" width="24px" height="24px" />
+              <Divider />
+              <Typography>OR</Typography>
+              <Divider />
             </Box>
-            <Skeleton variant="rectangular" height="124px" sx={loadingStyles.choice} />
+            <Button
+              variant="outlined"
+              fullWidth
+              disabled
+              sx={[loadingStyles.buttonCard, isCreating && loadingStyles.buttonCardFocused]}
+            >
+              <Box component="span" sx={loadingStyles.buttonContent}>
+                <AddCircleIcon color="primary" sx={loadingStyles.extraLargeIcons} />
+                { words.create }
+              </Box>
+            </Button>
           </Box>
-          <Box sx={loadingStyles.divider} />
-          <ChplSkeletonCard>
-            <Box sx={loadingStyles.header}>
-              <Skeleton variant="text" width="35%" height="32px" />
-            </Box>
-            <Box sx={loadingStyles.body}>
-              {[...Array(fields)].map((_field, idx) => (
-                // eslint-disable-next-line react/no-array-index-key
-                <Skeleton key={idx} variant="rectangular" height="56px" sx={loadingStyles.field} />
-              ))}
-            </Box>
-          </ChplSkeletonCard>
+          <Divider />
+          { renderCard() }
         </Box>
       </Container>
     </Box>
@@ -95,6 +216,7 @@ export default ChplConfirmStepLoading;
 
 ChplConfirmStepLoading.propTypes = {
   announce: bool,
-  fields: number,
+  entity: oneOf(['developer', 'product', 'version']).isRequired,
+  isCreating: bool,
   label: string,
 };

@@ -15,6 +15,7 @@ jest.mock('api/developer', () => ({
 }));
 jest.mock('components/action-bar', () => ({
   ChplActionBar: () => null,
+  ChplActionBarLoading: () => null,
   useActionBar: () => {},
 }));
 
@@ -32,13 +33,38 @@ const renderPage = () => render(
 );
 
 describe('joining developers', () => {
-  it('shows a skeleton of the selector and instructions, and neither of them, while the developers load', () => {
+  it('announces only that the developers are loading', () => {
     useFetchDevelopers.mockReturnValue({ data: undefined, isLoading: true });
     renderPage();
 
+    expect(screen.getAllByRole('status')).toHaveLength(1);
     expect(screen.getByRole('status')).toHaveTextContent('Loading developers');
-    expect(screen.queryByText('Select Developers joining Retained Developer')).not.toBeInTheDocument();
-    expect(screen.queryByText('Instructions')).not.toBeInTheDocument();
+  });
+
+  it('shows the real titles, a disabled selector, the table headers and the whole instructions card while the developers load', () => {
+    useFetchDevelopers.mockReturnValue({ data: undefined, isLoading: true });
+    renderPage();
+
+    expect(screen.getByText('Select Developers joining Retained Developer', { selector: '.MuiCardHeader-title' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Select Developers joining Retained Developer')).toBeDisabled();
+    ['Code', 'Name', 'Status'].forEach((header) => expect(screen.getByText(header)).toBeInTheDocument());
+    expect(screen.getByText('Developers joining Retained Developer')).toBeInTheDocument();
+    expect(screen.getByText('Instructions')).toBeInTheDocument();
+    expect(screen.getByText(/this action cannot be undone/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Add/ })).not.toBeInTheDocument();
+  });
+
+  it('shows a shape in place of the name if the retained developer is missing', () => {
+    useFetchDevelopers.mockReturnValue({ data: undefined, isLoading: true });
+    render(
+      <DeveloperContext.Provider value={{ developer: undefined }}>
+        <ChplJoinDevelopers dispatch={() => {}} />
+      </DeveloperContext.Provider>,
+    );
+
+    expect(screen.getByText('Instructions')).toBeInTheDocument();
+    expect(screen.queryByText(/Retained Developer/)).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Select Developers joining')).toBeDisabled();
   });
 
   it('shows the selector, without the retained developer, once they have loaded', () => {

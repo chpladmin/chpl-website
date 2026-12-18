@@ -6,6 +6,7 @@ import {
   CardHeader,
   List,
   ListItem,
+  Skeleton,
   Typography,
 } from '@mui/material';
 import { useSelector } from 'react-redux';
@@ -40,6 +41,27 @@ const getRelatives = (source, user, isParent, listings) => listings.map((listing
       )}
   </ListItem>
 ));
+
+// Laid out as for a listing without ICS relatives, so there's no family diagram
+function ChplAdditionalInformationLoading() {
+  return (
+    <Box gap="8px" display="flex" flexDirection="column">
+      <Card>
+        <CardHeader title="Certification History" />
+        <CardContent>
+          <Typography variant="subtitle1">Inherited Certified Status (ICS):</Typography>
+          <Skeleton variant="text" width="64px" height="24px" />
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader title="Estimated Number of Promoting Interoperability Users" />
+        <CardContent>
+          <Skeleton variant="text" width="45%" height="24px" />
+        </CardContent>
+      </Card>
+    </Box>
+  );
+}
 
 function ChplAdditionalInformation({ isConfirming = false, listing }) {
   const [currentPi, setCurrentPi] = useState(undefined);
@@ -173,6 +195,7 @@ function ChplAdditionalInformation({ isConfirming = false, listing }) {
 }
 
 export default ChplAdditionalInformation;
+export { ChplAdditionalInformationLoading };
 
 ChplAdditionalInformation.propTypes = {
   isConfirming: bool,

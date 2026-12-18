@@ -15,6 +15,8 @@ jest.mock('api/subscriptions', () => ({
   useFetchAllSubscriptions: jest.fn(),
   usePostGetDeliveredNotifications: () => ({ mutate: jest.fn() }),
 }));
+// Stand-ins for real components, which declare their own prop types
+/* eslint-disable react/prop-types */
 jest.mock('components/filter', () => ({
   ChplFilterLayout: ({ children }) => <div>{children}</div>,
   ChplFilterSearchBar: () => null,
@@ -34,9 +36,14 @@ jest.mock('components/util', () => ({
       {children}
     </div>
   ),
+  ChplSkeletonGate: ({ children, isLoading, skeleton }) => {
+    if (isLoading) { return skeleton; }
+    return typeof children === 'function' ? children() : children;
+  },
   ChplSortControls: () => <span>sort controls</span>,
   useResultsUpdating: () => false,
 }));
+/* eslint-enable react/prop-types */
 
 const subscription = {
   subscriberId: 1,

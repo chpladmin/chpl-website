@@ -12,12 +12,13 @@ import { usePageState } from 'components/page-state';
 import {
   ChplLink,
   ChplLoadingCards,
-  ChplPagination,
   ChplPageBody,
   ChplPageHeader,
+  ChplPagination,
   ChplResultsUpdating,
   ChplSearchResultCard,
   ChplSearchResultControls,
+  ChplSkeletonGate,
   ChplSortControls,
   useResultsUpdating,
 } from 'components/util';
@@ -323,47 +324,50 @@ function ChplRealWorldTestingSearchView() {
       <ChplPageBody>
         <ChplFilterSearchBar sticky />
         <ChplFilterLayout>
-          { isLoading && (<ChplLoadingCards fieldGroups={[3, 3, hti5ErdIsOn ? [{ flex: '1 1 100%' }] : [{ flex: '1 1 100%' }, { flex: '1 1 100%' }]]} />)}
-          { !isLoading
-          && (
-            <>
-              <ChplSearchResultControls
-                recordCount={recordCount}
-                pageStart={pageStart}
-                pageEnd={pageEnd}
-              >
-                <ChplSortControls
-                  sortOptions={sortOptions}
-                  orderBy={orderBy}
-                  order={sortDescending ? 'desc' : 'asc'}
-                  onSort={handleSort}
-                  isUpdating={isUpdating}
-                />
-                <ChplDownloadListings
-                  listings={listings}
-                  toggled={toggledCsvDefaults}
-                />
-              </ChplSearchResultControls>
-              <ChplResultsUpdating isUpdating={isUpdating}>
-                { listings.length > 0
-                && (
-                  <>
-                    <Box>
-                      {listings.map((item) => buildSearchResultCard(item))}
-                    </Box>
-                    <ChplPagination
-                      count={recordCount}
-                      page={pageNumber}
-                      rowsPerPage={pageSize}
-                      rowsPerPageOptions={[25, 50, 100]}
-                      setPage={setPageNumber}
-                      setRowsPerPage={setPageSize}
-                    />
-                  </>
-                )}
-              </ChplResultsUpdating>
-            </>
-          )}
+          <ChplSkeletonGate
+            isLoading={isLoading}
+            skeleton={<ChplLoadingCards fieldGroups={[3, 3, hti5ErdIsOn ? [{ flex: '1 1 100%' }] : [{ flex: '1 1 100%' }, { flex: '1 1 100%' }]]} />}
+          >
+            { () => (
+              <>
+                <ChplSearchResultControls
+                  recordCount={recordCount}
+                  pageStart={pageStart}
+                  pageEnd={pageEnd}
+                >
+                  <ChplSortControls
+                    sortOptions={sortOptions}
+                    orderBy={orderBy}
+                    order={sortDescending ? 'desc' : 'asc'}
+                    onSort={handleSort}
+                    isUpdating={isUpdating}
+                  />
+                  <ChplDownloadListings
+                    listings={listings}
+                    toggled={toggledCsvDefaults}
+                  />
+                </ChplSearchResultControls>
+                <ChplResultsUpdating isUpdating={isUpdating}>
+                  { listings.length > 0
+                  && (
+                    <>
+                      <Box>
+                        {listings.map((item) => buildSearchResultCard(item))}
+                      </Box>
+                      <ChplPagination
+                        count={recordCount}
+                        page={pageNumber}
+                        rowsPerPage={pageSize}
+                        rowsPerPageOptions={[25, 50, 100]}
+                        setPage={setPageNumber}
+                        setRowsPerPage={setPageSize}
+                      />
+                    </>
+                  )}
+                </ChplResultsUpdating>
+              </>
+            )}
+          </ChplSkeletonGate>
         </ChplFilterLayout>
       </ChplPageBody>
     </>

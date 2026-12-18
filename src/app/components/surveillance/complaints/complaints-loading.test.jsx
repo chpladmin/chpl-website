@@ -119,8 +119,33 @@ describe('the complaint form', () => {
     useFetchComplainantTypes.mockReturnValue(loading);
     renderWith(<ChplComplaintEdit complaint={complaint} dispatch={jest.fn()} />);
 
-    expect(screen.getByRole('status')).toHaveTextContent('Loading complaint form');
-    expect(screen.queryByText('Edit Complaint')).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(/^Loading complaint form$/);
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  });
+
+  it('shows the real title, ONC-ACB, headings and switches of an existing complaint in the skeleton', () => {
+    useFetchComplainantTypes.mockReturnValue(loading);
+    renderWith(<ChplComplaintEdit complaint={{ ...complaint, developerContacted: true }} dispatch={jest.fn()} />);
+
+    expect(screen.getByText('Edit Complaint')).toBeInTheDocument();
+    expect(screen.getByText('ACB-1')).toBeInTheDocument();
+    expect(screen.getByText(/ONC-ACB:\s*Drummond Group/)).toBeInTheDocument();
+    ['General Info', 'Summary and Actions', 'Review Info', 'Parties Contacted']
+      .forEach((heading) => expect(screen.getByText(heading)).toBeInTheDocument());
+    expect(screen.getByRole('checkbox', { name: 'Complainant Contacted' })).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Developer Contacted' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'ONC-ATL Contacted' })).toBeDisabled();
+    expect(screen.getByRole('checkbox', { name: 'Informed ONC per \u00a7170.523(s)' })).toBeDisabled();
+  });
+
+  it('shows "Create Complaint", with no complaint ID and a shape for the ONC-ACB, for a new complaint', () => {
+    useFetchComplainantTypes.mockReturnValue(loading);
+    const { container } = renderWith(<ChplComplaintEdit complaint={{}} dispatch={jest.fn()} />);
+
+    expect(screen.getByText('Create Complaint')).toBeInTheDocument();
+    expect(container.querySelector('.MuiCardHeader-subheader')).toBeNull();
+    expect(screen.queryByText(/ONC-ACB:/)).not.toBeInTheDocument();
+    screen.getAllByRole('checkbox').forEach((toggle) => expect(toggle).not.toBeChecked());
   });
 
   it('still shows the form once they have loaded', () => {

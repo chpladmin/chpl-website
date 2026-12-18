@@ -55,12 +55,14 @@ describe('the ONC organizations page', () => {
   });
 
   describe('while the organizations load', () => {
-    it('shows ONC staff a skeleton of the menu, without the real menu or maintenance card', () => {
+    it('shows ONC staff a skeleton of the menu, with nothing to press in it, beside the real maintenance card', () => {
       renderPage();
 
-      expect(screen.getByRole('status')).toHaveTextContent('Loading ONC-ACBs');
+      expect(screen.getByRole('status')).toHaveTextContent(/^Loading ONC-ACBs$/);
       expect(menuNames()).toEqual([]);
-      expect(screen.queryByText('ONC Organization maintenance')).not.toBeInTheDocument();
+      expect(screen.getByText('ONC Organization maintenance')).toBeInTheDocument();
+      expect(screen.getAllByRole('button')).toHaveLength(1);
+      expect(screen.getByRole('button', { name: 'Create' })).toBeDisabled();
     });
 
     it('names ONC-ATLs on the ONC-ATL page', () => {
@@ -69,11 +71,30 @@ describe('the ONC organizations page', () => {
       expect(screen.getByRole('status')).toHaveTextContent('Loading ONC-ATLs');
     });
 
-    it('shows an ONC-ACB user the shape of their own organization', () => {
+    it('shows an ONC-ACB user the shape of their own organization, with its real labels', () => {
       renderPage({ user: acbUser });
 
-      expect(screen.getByRole('status')).toHaveTextContent('Loading ONC-ACBs');
+      expect(screen.getByRole('status')).toHaveTextContent(/^Loading ONC-ACBs$/);
       expect(screen.queryByTestId('organization')).not.toBeInTheDocument();
+      ['Website', 'Organization code', 'Retired', 'Address']
+        .forEach((label) => expect(screen.getByText(label)).toBeInTheDocument());
+      expect(screen.queryByText('Retirement Date')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Edit organization information' })).toBeDisabled();
+      expect(screen.queryByRole('button', { name: 'Open History' })).not.toBeInTheDocument();
+      expect(document.querySelector('.MuiCardHeader-title .MuiSkeleton-rectangular')).not.toBeNull();
+    });
+
+    it('shows an ONC-ACB user the Manage Users card skeleton, with its real title, under their organization', () => {
+      renderPage({ user: acbUser });
+
+      expect(screen.getAllByRole('status')).toHaveLength(1);
+      expect(screen.getByText('Manage Users')).toBeInTheDocument();
+    });
+
+    it('shows no users card skeleton on the ONC-ATL page', () => {
+      renderPage({ orgType: 'atl', user: acbUser });
+
+      expect(screen.queryByText('Manage Users')).not.toBeInTheDocument();
     });
   });
 

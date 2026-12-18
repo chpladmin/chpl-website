@@ -4,7 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { bool, object } from 'prop-types';
 import { Provider } from 'react-redux';
 
-import ChplActionBar from './action-bar';
+import ChplActionBar, { ChplActionBarLoading } from './action-bar';
 import actionBarReducer, { initialState, resetActionBar, setActionBar } from './actionBar.slice';
 import useActionBar from './use-action-bar';
 
@@ -139,5 +139,19 @@ describe('useActionBar', () => {
     store.dispatch(setActionBar({ canEdit: true }));
     renderWith(<Owner config={{ canDelete: true }} enabled={false} />, { store });
     expect(store.getState().actionBar).toEqual({ ...initialState, canEdit: true });
+  });
+});
+
+describe('the action bar skeleton', () => {
+  it('draws one shape per button, and nothing to press', () => {
+    const { container } = render(<ChplActionBarLoading buttons={3} />);
+    expect(container.querySelectorAll('.MuiSkeleton-root')).toHaveLength(3);
+    expect(screen.queryAllByRole('button', { hidden: true })).toEqual([]);
+    expect(container.querySelectorAll('.MuiSkeleton-circular')).toHaveLength(0);
+  });
+
+  it('adds the error and warning toggles when asked', () => {
+    const { container } = render(<ChplActionBarLoading buttons={3} messageToggles />);
+    expect(container.querySelectorAll('.MuiSkeleton-circular')).toHaveLength(2);
   });
 });

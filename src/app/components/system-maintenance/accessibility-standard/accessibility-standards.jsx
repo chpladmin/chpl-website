@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Button,
   Card,
   CardContent,
   CardHeader,
@@ -19,6 +18,7 @@ import {
   usePutAccessibilityStandard,
 } from 'api/standards';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
+import { ChplSkeletonGate } from 'components/util';
 import { cardSx } from 'components/util/results-styles';
 
 function ChplAccessibilityStandards() {
@@ -31,14 +31,13 @@ function ChplAccessibilityStandards() {
   const [accessibilityStandards, setAccessibilityStandards] = useState([]);
   const [errors, setErrors] = useState([]);
   const [isProcessing, setIsProcessing] = useState(false);
-  let handleDispatch;
 
   useEffect(() => {
     if (isLoading || !isSuccess) { return; }
     setAccessibilityStandards(data);
   }, [data, isLoading, isSuccess]);
 
-  handleDispatch = ({ action, payload }) => {
+  const handleDispatch = ({ action, payload }) => {
     switch (action) {
       case 'cancel':
         setActiveAccessibilityStandard(undefined);
@@ -124,37 +123,42 @@ function ChplAccessibilityStandards() {
     );
   }
 
-  if (isLoading) {
-    return (
-      <ChplSystemMaintenanceLoading
-        editable
-        label="Loading accessibility standards"
-      />
-    );
-  }
-
   return (
-    <Card sx={cardSx}>
-      <CardHeader
-        style={{ paddingLeft: '16px' }}
-        title={(
-          <>
-            Accessibility Standards
-            <AccessibilityNewOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
-          </>
-)}
-      />
-      <CardContent sx={cardSx}>
-        { (deleteAccessibilityStandard.isLoading || postAccessibilityStandard.isLoading || putAccessibilityStandard.isLoading)
-          && (
-            <CircularProgress />
-          )}
-        <ChplAccessibilityStandardsView
-          accessibilityStandards={accessibilityStandards}
-          dispatch={handleDispatch}
+    <ChplSkeletonGate
+      isLoading={isLoading}
+      skeleton={(
+        <ChplSystemMaintenanceLoading
+          editable
+          icon={AccessibilityNewOutlinedIcon}
+          label="Loading accessibility standards"
+          title="Accessibility Standards"
         />
-      </CardContent>
-    </Card>
+      )}
+    >
+      { () => (
+        <Card sx={cardSx}>
+          <CardHeader
+            style={{ paddingLeft: '16px' }}
+            title={(
+              <>
+                Accessibility Standards
+                <AccessibilityNewOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
+              </>
+    )}
+          />
+          <CardContent sx={cardSx}>
+            { (deleteAccessibilityStandard.isLoading || postAccessibilityStandard.isLoading || putAccessibilityStandard.isLoading)
+              && (
+                <CircularProgress />
+              )}
+            <ChplAccessibilityStandardsView
+              accessibilityStandards={accessibilityStandards}
+              dispatch={handleDispatch}
+            />
+          </CardContent>
+        </Card>
+      )}
+    </ChplSkeletonGate>
   );
 }
 

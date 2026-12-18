@@ -17,7 +17,11 @@ jest.mock('api/listing', () => ({
 }));
 // The rest of the page is covered elsewhere; only the favorite toggle in the header is under test
 jest.mock('components/action-widget/action-button', () => () => null);
-jest.mock('components/listing/listing-view', () => () => null);
+jest.mock('components/listing/listing-view', () => ({
+  __esModule: true,
+  default: () => null,
+  ChplListingViewLoading: () => null,
+}));
 jest.mock('./history/listing-history', () => () => null);
 
 const listing = {

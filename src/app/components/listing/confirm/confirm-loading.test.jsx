@@ -1,10 +1,11 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 
 import ChplCompareUploadedAndSystemDevelopers from './compare-uploaded-and-system-developers';
 import ChplConfirmDeveloper from './confirm-developer';
 import ChplConfirmListings from './confirm-listings';
 import ChplConfirmProduct from './confirm-product';
+import ChplConfirmStepLoading from './confirm-step-loading';
 
 import { useFetchDevelopers } from 'api/developer';
 import {
@@ -63,8 +64,18 @@ describe('the queue of listings to confirm', () => {
   it('shows the skeleton, not "No products currently in queue", while the queue loads', () => {
     useFetchPendingListings.mockReturnValue(query({ isLoading: true }));
     render(<ChplConfirmListings onProcess={jest.fn()} />);
-    expect(screen.getByRole('status')).toHaveTextContent('Loading products in the process of upload');
+    expect(screen.getByRole('status')).toHaveTextContent(/^Loading products in the process of upload$/);
     expect(screen.queryByText('No products currently in queue')).not.toBeInTheDocument();
+  });
+
+  it('shows the real page header, Reject selected button and column headers in the skeleton', () => {
+    useFetchPendingListings.mockReturnValue(query({ isLoading: true }));
+    render(<ChplConfirmListings onProcess={jest.fn()} />);
+    expect(screen.getByRole('heading', { name: 'View Products in the process of upload' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reject selected' })).toBeDisabled();
+    ['CHPL Product Number', 'Developer', 'Product', 'Version', 'Certification Date', 'Status']
+      .forEach((header) => expect(screen.getByRole('columnheader', { name: header })).toBeInTheDocument());
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   });
 
   it('still says the queue is empty once it loads with nothing in it', () => {
@@ -142,7 +153,18 @@ describe('comparing the uploaded developer', () => {
   it('shows the skeleton while the uploaded developer loads', () => {
     useFetchUploadedDeveloper.mockReturnValue(query({ isLoading: true }));
     render(<ChplCompareUploadedAndSystemDevelopers listing={listing} dispatch={jest.fn()} />);
-    expect(screen.getByRole('status')).toHaveTextContent('Loading uploaded developer');
+    expect(screen.getByRole('status')).toHaveTextContent(/^Loading uploaded developer$/);
+  });
+
+  it('shows the real card, headers and field names in the skeleton, with the close button disabled', () => {
+    useFetchUploadedDeveloper.mockReturnValue(query({ isLoading: true }));
+    render(<ChplCompareUploadedAndSystemDevelopers listing={listing} dispatch={jest.fn()} />);
+    expect(screen.getByText('Compare Information')).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Existing Developer' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Uploaded Developer' })).toBeInTheDocument();
+    ['Developer Name', 'Website', 'Self-Developer', 'Line 1', 'Line 2', 'City', 'State', 'Zip', 'Country', 'Contact', 'Title', 'Email', 'Phone']
+      .forEach((label) => expect(screen.getByRole('cell', { name: label })).toBeInTheDocument());
+    expect(screen.getByRole('button', { name: 'Close the comparison' })).toBeDisabled();
   });
 
   it('shows the comparison once it arrives', () => {
@@ -150,5 +172,82 @@ describe('comparing the uploaded developer', () => {
     render(<ChplCompareUploadedAndSystemDevelopers listing={listing} dispatch={jest.fn()} />);
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(screen.getByText('Uploaded Name')).toBeInTheDocument();
+  });
+
+  it('shows each pair of values and highlights only the rows that differ', () => {
+    const system = {
+      name: 'Same Name',
+      website: 'https://existing.example',
+      selfDeveloper: true,
+      address: { line1: '1 Main St', city: 'Springfield' },
+      contact: { fullName: 'Contact Person', email: 'same@example.com' },
+    };
+    const uploaded = {
+      name: 'Same Name',
+      website: 'https://uploaded.example',
+      selfDeveloper: null,
+      address: { line1: '1 Main St', city: 'Shelbyville' },
+      contact: { fullName: 'Contact Person', email: 'same@example.com' },
+    };
+    useFetchUploadedDeveloper.mockReturnValue(query({ data: uploaded, isSuccess: true }));
+    render(<ChplCompareUploadedAndSystemDevelopers listing={{ id: 1, developer: system }} dispatch={jest.fn()} />);
+    const row = (label) => screen.getByRole('cell', { name: label }).closest('tr');
+    expect(row('Developer Name')).toHaveTextContent(/^Developer NameSame NameSame Name$/);
+    expect(row('Self-Developer')).toHaveTextContent(/^Self-DeveloperYes$/);
+    ['Developer Name', 'Line 1', 'Line 2', 'Contact', 'Email'].forEach((label) => {
+      expect(row(label)).not.toHaveStyle({ backgroundColor: '#e6ea0b20' });
+    });
+    ['Website', 'Self-Developer', 'City'].forEach((label) => {
+      expect(row(label)).toHaveStyle({ backgroundColor: '#e6ea0b20' });
+    });
+  });
+
+  it('closes the comparison from its close button', () => {
+    const dispatch = jest.fn();
+    useFetchUploadedDeveloper.mockReturnValue(query({ data: { name: 'Uploaded Name' }, isSuccess: true }));
+    render(<ChplCompareUploadedAndSystemDevelopers listing={listing} dispatch={dispatch} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Close the comparison' }));
+    expect(dispatch).toHaveBeenCalled();
+  });
+});
+
+describe('the skeleton of a confirm step', () => {
+  it('shows the real choices, card title and inputs, all disabled', () => {
+    render(<ChplConfirmStepLoading entity="developer" label="Loading developers" />);
+    expect(screen.getByRole('status')).toHaveTextContent(/^Loading developers$/);
+    expect(screen.getByRole('button', { name: 'Choose A Developer To Use' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Create a developer' })).toBeDisabled();
+    expect(screen.getByText('Existing Developers')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Compare with uploaded information/ })).toBeDisabled();
+  });
+
+  it('keeps the Developer create form as shapes', () => {
+    render(<ChplConfirmStepLoading entity="developer" isCreating />);
+    expect(screen.getByText('Create A New Developer')).toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  });
+
+  it('shows the one-field create form of the Product step, disabled', () => {
+    render(<ChplConfirmStepLoading entity="product" isCreating announce={false} />);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.getByText('Create A New Product')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Product Name' })).toBeDisabled();
+  });
+
+  it('uses the Version step\'s own wording', () => {
+    render(<ChplConfirmStepLoading entity="version" />);
+    expect(screen.getByText('Choose A Version To Use')).toBeInTheDocument();
+    expect(screen.getByText('Create A Version')).toBeInTheDocument();
+    expect(screen.getByText('Existing Versions')).toBeInTheDocument();
+  });
+
+  it('draws the disabled select without a console error', () => {
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      render(<ChplConfirmStepLoading entity="developer" />);
+      expect(consoleError).not.toHaveBeenCalled();
+    } finally {
+      consoleError.mockRestore();
+    }
   });
 });

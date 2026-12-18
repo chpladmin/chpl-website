@@ -13,7 +13,6 @@ import {
   CardHeader,
   List,
   ListItem,
-  Skeleton,
   Table,
   TableBody,
   TableCell,
@@ -207,10 +206,10 @@ function ChplIcsFamily(props) {
     );
   }
 
+  // No skeleton: the listing page's skeleton assumes a listing without ICS
+  // relationships, so the diagram simply appears once it's ready
   if (!isShowingDiagram) {
-    return (
-      <Skeleton variant="rectangular" height="475px" style={{ borderRadius: 4 }} />
-    );
+    return null;
   }
 
   return (

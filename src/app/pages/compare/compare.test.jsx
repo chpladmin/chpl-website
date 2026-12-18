@@ -187,7 +187,32 @@ describe('the compare page when a product id is invalid', () => {
 describe('the compare skeleton', () => {
   it('announces that the products are loading', () => {
     render(<ChplCompareLoading products={3} />);
-    expect(screen.getByRole('status')).toHaveTextContent('Loading products to compare');
+    expect(screen.getByRole('status')).toHaveTextContent(/^Loading products to compare$/);
+  });
+
+  it('shows the real page header, with the number of products asked for', () => {
+    render(<ChplCompareLoading products={3} />);
+    expect(screen.getByRole('heading', { name: 'Compare Products' })).toBeInTheDocument();
+    expect(screen.getByText(/^3 Products Selected \| For the best experience/)).toBeInTheDocument();
+  });
+
+  it('shows the real labels of the fixed rows, and shapes for the criterion and CQM names', () => {
+    const { container } = render(<ChplCompareLoading products={2} />);
+    const labels = [...container.querySelectorAll('tbody tr')].map((row) => row.querySelector('td').textContent);
+    expect(labels).toEqual([
+      'Developer',
+      'Version',
+      'Certification Status',
+      'Certifying Body',
+      'Certification Date',
+      'Inactive/Decertified Date',
+      'CHPL Product NumberManage CMS ID Creator',
+      'Number of Open Non-Conformities',
+      'Certification Criteria',
+      '', '', '',
+      'Clinical Quality Measures',
+      '', '',
+    ]);
   });
 
   it('draws the data item column and one column per product', () => {
@@ -205,9 +230,8 @@ describe('the compare skeleton', () => {
     expect(headerCells(container)).toHaveLength(1 + 1);
   });
 
-  it('frames the table in a skeleton card, not a real one', () => {
+  it('frames the table in a real card', () => {
     const { container } = render(<ChplCompareLoading products={2} />);
-    expect(container.querySelector('.MuiCard-root')).toBeNull();
-    expect(container.querySelector('table')).not.toBeNull();
+    expect(container.querySelector('.MuiCard-root table')).not.toBeNull();
   });
 });

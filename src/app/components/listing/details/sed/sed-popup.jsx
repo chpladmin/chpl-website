@@ -6,7 +6,7 @@ import InfoIcon from '@mui/icons-material/Info';
 import { number } from 'prop-types';
 
 import { useFetchListing } from 'api/listing';
-import { ChplDialogTitle, ChplLoadingSection } from 'components/util';
+import { ChplDialogTitle, ChplLoadingSection, ChplSkeletonGate } from 'components/util';
 import ChplSed from 'components/listing/details/sed/sed';
 import { eventTrack } from 'services/analytics.service';
 import { ListingContext, useAnalyticsContext } from 'shared/contexts';
@@ -77,18 +77,15 @@ function ChplSedPopup({ id }) {
           SED Details
         </ChplDialogTitle>
         <DialogContent dividers>
-          { listing
-            && (
+          <ChplSkeletonGate isLoading={!listing} skeleton={<ChplLoadingSection title={false} rows={8} />}>
+            { () => (
               <ListingContext.Provider value={listingState}>
                 <ChplSed
                   listing={listing}
                 />
               </ListingContext.Provider>
             )}
-          { !listing
-            && (
-              <ChplLoadingSection title={false} rows={8} />
-            )}
+          </ChplSkeletonGate>
         </DialogContent>
       </Dialog>
     </>

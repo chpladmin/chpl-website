@@ -14,6 +14,7 @@ import {
   ChplPageHeader,
   ChplPowerBiReport,
   ChplSkeletonCard,
+  ChplSkeletonGate,
 } from 'components/util';
 import { eventTrack } from 'services/analytics.service';
 import { compareStrings } from 'services/sort.service';
@@ -89,18 +90,16 @@ const styles = {
   },
 };
 
-// While the report list loads, the menu and the tiles are the only parts that
-// wait on it. The header and the introduction's text are real from the start
+// While the report list loads, the report buttons and the tiles are the only
+// parts that wait on it. The header, the menu's Charts button and the
+// introduction's text are real from the start
 const loadingStyles = {
   menu: {
     width: '350px',
     maxWidth: '100%',
   },
-  menuContent: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '4px',
-    padding: '16px',
+  menuRow: {
+    pointerEvents: 'none',
   },
   tile: {
     width: '48%',
@@ -108,36 +107,59 @@ const loadingStyles = {
       width: '100%',
     },
   },
+  // Same padding as a tile's CardContent, with its title centred
   tileContent: {
     display: 'flex',
-    flexDirection: 'column',
-    gap: theme.spacing(1),
+    justifyContent: 'center',
     padding: '32px',
   },
 };
 
-const menuWidths = ['40%', '75%', '65%', '80%', '70%', '60%', '75%'];
-const tileWidths = ['70%', '55%', '65%', '60%', '75%', '50%'];
+const menuWidths = ['75%', '65%', '80%', '70%', '60%', '75%'];
+const tileWidths = ['50%', '40%', '45%', '55%', '40%', '50%'];
 
-// The report menu card, with a line for each report's button
+// The real menu card and its Charts button, with a shape for each report's button
 function ChplChartsMenuLoading() {
   return (
-    <ChplSkeletonCard sx={loadingStyles.menu}>
-      <Box sx={loadingStyles.menuContent} aria-hidden="true">
-        { menuWidths.map((width) => (
-          <Skeleton key={width} variant="text" width={width} height="36px" />
-        ))}
-      </Box>
-    </ChplSkeletonCard>
+    <Card sx={[styles.stickyCard, loadingStyles.menu]}>
+      <CardContent>
+        <Box sx={styles.cardButtons}>
+          <Button
+            color="primary"
+            sx={[styles.menuButton, styles.activeMenuButton]}
+            fullWidth
+            variant="text"
+          >
+            Charts
+          </Button>
+          { menuWidths.map((width, idx) => (
+            <Button
+              // eslint-disable-next-line react/no-array-index-key
+              key={idx}
+              component="div"
+              role="presentation"
+              tabIndex={-1}
+              disabled
+              disableRipple
+              fullWidth
+              variant="text"
+              sx={[styles.menuButton, loadingStyles.menuRow]}
+            >
+              <Skeleton variant="text" width={width} aria-hidden="true" />
+            </Button>
+          ))}
+        </Box>
+      </CardContent>
+    </Card>
   );
 }
 
-// The introduction's report tiles, each a card with its icon and title
+// The introduction's report tiles, each a card with its title centred
 function ChplChartsTilesLoading() {
-  return tileWidths.map((width) => (
-    <ChplSkeletonCard key={width} sx={loadingStyles.tile}>
+  return tileWidths.map((width, idx) => (
+    // eslint-disable-next-line react/no-array-index-key
+    <ChplSkeletonCard key={idx} sx={loadingStyles.tile}>
       <Box sx={loadingStyles.tileContent} aria-hidden="true">
-        <Skeleton variant="circular" width="40px" height="40px" />
         <Skeleton variant="text" width={width} height="24px" />
       </Box>
     </ChplSkeletonCard>
@@ -174,8 +196,7 @@ function ChplCharts() {
           )}
         <Box display="flex" alignItems="flex-start" flexDirection="row" gap="32px" width="100%">
           <Box maxWidth="350px">
-            { isLoading && <ChplChartsMenuLoading /> }
-            { !isLoading && (
+            <ChplSkeletonGate isLoading={isLoading} skeleton={<ChplChartsMenuLoading />}>
               <Card sx={styles.stickyCard}>
                 <CardContent>
                   <Box sx={styles.cardButtons}>
@@ -206,7 +227,7 @@ function ChplCharts() {
                   </Box>
                 </CardContent>
               </Card>
-            )}
+            </ChplSkeletonGate>
           </Box>
           <Box width="100%">
             { !activeReport && (
@@ -218,21 +239,29 @@ function ChplCharts() {
                   <Typography gutterBottom>
                     A dynamic reporting suite powered by PowerBI, providing detailed insights and analytics derived from CHPL data. This tool offers interactive reports with robust click-through capabilities, allowing users to explore and analyze data seamlessly. Each report is designed to be user-friendly, enabling in-depth exploration of key metrics and trends, with the flexibility to dive deeper into the numbers that matter most.
                   </Typography>
-                  <Box mt={8} mb={4} display="flex" flexDirection="row" flexWrap="wrap" gap="32px">
-                    { isLoading && <ChplChartsTilesLoading /> }
-                    {reportMetadata && reportMetadata.map((report) => (
-                      <Card
-                        key={report.title}
-                        sx={styles.card}
-                        onClick={() => handleReportChange(report.title)}
-                      >
-                        <CardContent sx={styles.cardContent}>
-                          {report.icon}
-                          <Typography>{ report.title }</Typography>
-                        </CardContent>
-                      </Card>
-                    ))}
-                  </Box>
+                  <ChplSkeletonGate
+                    isLoading={isLoading}
+                    skeleton={(
+                      <Box mt={8} mb={4} display="flex" flexDirection="row" flexWrap="wrap" gap="32px">
+                        <ChplChartsTilesLoading />
+                      </Box>
+                    )}
+                  >
+                    <Box mt={8} mb={4} display="flex" flexDirection="row" flexWrap="wrap" gap="32px">
+                      {reportMetadata && reportMetadata.map((report) => (
+                        <Card
+                          key={report.title}
+                          sx={styles.card}
+                          onClick={() => handleReportChange(report.title)}
+                        >
+                          <CardContent sx={styles.cardContent}>
+                            {report.icon}
+                            <Typography>{ report.title }</Typography>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </Box>
+                  </ChplSkeletonGate>
                 </CardContent>
               </Card>
             )}

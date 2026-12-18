@@ -1,14 +1,13 @@
-const webpack = require('webpack');
 const path = require('path');
+
+const webpack = require('webpack');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 
-module.exports = (env) => {
-  if (!env) {
-    env = {};
-  }
-  if (!env.NODE_ENV) {
-    env.NODE_ENV = 'development'; // default to development if not provided
-  }
+module.exports = (envArg) => {
+  const env = {
+    ...envArg,
+    NODE_ENV: envArg?.NODE_ENV || 'development',
+  };
   const config = {
     mode: env.NODE_ENV,
     resolve: {
@@ -192,6 +191,21 @@ module.exports = (env) => {
         pathRewrite: { '^/rest': '' },
       }],
     };
+    // TEMPORARY (OCD-5614): `yarn start --env skeletonPreview` turns on the
+    // skeleton preview. The container's entrypoint writes env-config.js; the dev
+    // server has no such file, so it answers for it here
+    if (env.skeletonPreview) {
+      config.devServer.setupMiddlewares = (middlewares) => {
+        middlewares.unshift({
+          name: 'chpl-skeleton-preview-env',
+          path: '/env-config.js',
+          middleware: (req, res) => {
+            res.type('application/javascript').send('window.__env = window.__env || {};\nwindow.__env.SKELETON_PREVIEW = true;\n');
+          },
+        });
+        return middlewares;
+      };
+    }
   }
   return config;
 };

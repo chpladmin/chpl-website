@@ -10,6 +10,7 @@ import {
 } from 'prop-types';
 
 import ChplSkeletonCard from './chpl-skeleton-card';
+import { useSkeletonPreview } from './skeleton-preview';
 
 import { utilStyles } from 'themes';
 
@@ -30,6 +31,11 @@ const styles = {
   hidden: {
     visibility: 'hidden',
   },
+  // TEMPORARY (OCD-5614): the skeleton preview's overlay, as ChplSkeletonGate draws it
+  overlay: {
+    opacity: 0.5,
+    pointerEvents: 'none',
+  },
 };
 
 // A PowerBI report, held behind a skeleton until its iframe loads. The report
@@ -46,6 +52,13 @@ function ChplPowerBiReport({
   url,
 }) {
   const [isLoaded, setIsLoaded] = useState(false);
+  // TEMPORARY (OCD-5614): the skeleton preview can keep the skeleton on after
+  // the report loads, or draw it over the report. The iframe stays mounted
+  // either way, so it still loads
+  const preview = useSkeletonPreview();
+  const isOverlay = isLoaded && preview === 'overlay';
+  const showSkeleton = !isLoaded || preview !== 'off';
+  const hideReport = !isLoaded || preview === 'skeleton';
 
   useEffect(() => {
     setIsLoaded(false);
@@ -55,7 +68,13 @@ function ChplPowerBiReport({
 
   return (
     <Box sx={styles.container}>
-      { !isLoaded
+      { showSkeleton && isOverlay
+        && (
+          <Box sx={[styles.skeleton, styles.overlay]} aria-hidden="true">
+            <ChplSkeletonCard sx={styles.fill} />
+          </Box>
+        )}
+      { showSkeleton && !isOverlay
         && (
           <Box sx={styles.skeleton} role={announce ? 'status' : undefined} aria-live={announce ? 'polite' : undefined}>
             { announce
@@ -70,7 +89,7 @@ function ChplPowerBiReport({
       <Box
         component="iframe"
         title={title}
-        sx={[...(Array.isArray(sx) ? sx : [sx]), !isLoaded && styles.hidden]}
+        sx={[...(Array.isArray(sx) ? sx : [sx]), hideReport && styles.hidden]}
         height={height}
         src={url}
         onLoad={() => setIsLoaded(true)}

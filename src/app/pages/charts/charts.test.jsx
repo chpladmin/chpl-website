@@ -20,13 +20,16 @@ jest.mock('shared/contexts', () => ({
 const report = { title: 'Listing Counts', height: 800, url: 'https://example.com/listing-counts' };
 
 describe('the charts page', () => {
-  it('shows the real header and introduction while the reports load, with skeletons for the reports', () => {
+  it('shows the real header, introduction and Charts button while the reports load, with shapes for the reports', () => {
     useFetchReportMetadata.mockReturnValue({ data: undefined, isLoading: true, isSuccess: false });
     render(<ChplCharts />);
+    expect(screen.getAllByRole('status')).toHaveLength(1);
     expect(screen.getByRole('status')).toHaveTextContent('Loading charts');
     expect(screen.getByRole('heading', { name: 'Charts' })).toBeInTheDocument();
     expect(screen.getByText('CHPL Charts')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Charts' })).not.toBeInTheDocument();
+    // The report rows are shapes, not buttons
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Charts' })).toBeInTheDocument();
   });
 
   it('shows the report menu and tiles once the reports arrive', () => {

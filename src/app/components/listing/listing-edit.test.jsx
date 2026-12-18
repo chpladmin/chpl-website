@@ -109,12 +109,14 @@ describe('the listing edit form', () => {
   });
 
   describe('while its options load', () => {
-    it('shows a skeleton of the form, and none of the form itself', () => {
+    it('shows a skeleton of the form with its real title and labels, and none of the form itself', () => {
       useFetchAtls.mockReturnValue({ data: undefined, isLoading: true, isSuccess: false });
       renderView();
 
-      expect(screen.getByRole('status')).toHaveTextContent('Loading listing edit form');
-      expect(screen.queryByText('Edit Listing')).not.toBeInTheDocument();
+      expect(screen.getByRole('status')).toHaveTextContent(/^Loading listing edit form$/);
+      expect(screen.getByText('Edit Listing')).toBeInTheDocument();
+      expect(screen.getByText('Product Code')).toBeInTheDocument();
+      expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     });
 
     it('shows the form once they have loaded', () => {

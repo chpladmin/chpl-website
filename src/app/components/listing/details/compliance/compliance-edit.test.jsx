@@ -58,12 +58,14 @@ describe('the listing compliance edit forms', () => {
   });
 
   describe('surveillance', () => {
-    it('shows a skeleton, and none of the form, while its types load', () => {
+    it('shows a skeleton with the real card title and labels, and none of the form, while its types load', () => {
       useFetchSurveillanceTypes.mockReturnValue(loading);
       renderSurveillance();
 
       expect(screen.getByRole('status')).toHaveTextContent('Loading surveillance activity');
-      expect(screen.queryByText('Initiate Surveillance Activity')).not.toBeInTheDocument();
+      expect(screen.getByText('Initiate Surveillance Activity')).toBeInTheDocument();
+      expect(screen.getByText('Start Date')).toBeInTheDocument();
+      expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     });
 
     it('shows the form once they have loaded, even when there are none', () => {
@@ -92,12 +94,14 @@ describe('the listing compliance edit forms', () => {
   });
 
   describe('a non-conformity', () => {
-    it('shows a skeleton, and none of the form, while its types load', () => {
+    it('shows a skeleton with the real card title and labels, and none of the form, while its types load', () => {
       useFetchNonConformityTypes.mockReturnValue(loading);
       render(<ChplNonConformityEdit nonConformity={{}} {...childProps} />); // eslint-disable-line react/jsx-props-no-spreading
 
-      expect(screen.getByRole('status')).toHaveTextContent('Loading non-conformity');
-      expect(screen.queryByText('Non-Conformity')).not.toBeInTheDocument();
+      expect(screen.getByRole('status')).toHaveTextContent(/^Loading non-conformity$/);
+      expect(screen.getByText('Non-Conformity')).toBeInTheDocument();
+      expect(screen.getByText('Summary')).toBeInTheDocument();
+      expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     });
 
     it('shows the form once they have loaded, even when there are none', () => {

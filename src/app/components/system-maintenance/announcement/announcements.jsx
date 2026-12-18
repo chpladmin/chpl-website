@@ -1,5 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { useSnackbar } from 'notistack';
+import AnnouncementOutlinedIcon from '@mui/icons-material/AnnouncementOutlined';
 
 import ChplAnnouncementsView from './announcements-view';
 
@@ -10,6 +11,7 @@ import {
   usePutAnnouncement,
 } from 'api/announcements';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
+import { ChplSkeletonGate } from 'components/util';
 import { UserContext } from 'shared/contexts';
 
 function ChplAnnouncements() {
@@ -67,21 +69,26 @@ function ChplAnnouncements() {
     }
   };
 
-  if (isLoading) {
-    return (
-      <ChplSystemMaintenanceLoading
-        editable
-        fieldGroups={[[{ flex: '1 1 100%', lines: 2 }], 3]}
-        label="Loading announcements"
-      />
-    );
-  }
-
   return (
-    <ChplAnnouncementsView
-      announcements={announcements}
-      dispatch={handleDispatch}
-    />
+    <ChplSkeletonGate
+      isLoading={isLoading}
+      skeleton={(
+        <ChplSystemMaintenanceLoading
+          editable
+          fieldGroups={[[{ flex: '1 1 100%', lines: 2 }], 3]}
+          icon={AnnouncementOutlinedIcon}
+          label="Loading announcements"
+          title="Announcements"
+        />
+      )}
+    >
+      { () => (
+        <ChplAnnouncementsView
+          announcements={announcements}
+          dispatch={handleDispatch}
+        />
+      )}
+    </ChplSkeletonGate>
   );
 }
 

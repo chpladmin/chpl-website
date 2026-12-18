@@ -25,10 +25,9 @@ import { useFetchListing } from 'api/listing';
 import ChplBrowserComparedWidget from 'components/browser/browser-compared-widget';
 import {
   ChplLink,
-  ChplLoadingPage,
   ChplPageBody,
   ChplPageHeader,
-  ChplSkeletonCard,
+  ChplSkeletonGate,
   ChplTooltip,
 } from 'components/util';
 import CmsButton from 'components/cms-widget/cms-button';
@@ -76,27 +75,13 @@ const styles = {
   },
 };
 
-// The compare table, built on the same small MUI Table as the real one so its
-// cells have the same padding and the rows the same heights. Its dividers are in
-// the skeleton grey, as on the other skeletons
 const loadingStyles = {
-  table: {
-    '& .MuiTableCell-root': {
-      borderBottom: `1px solid ${palette.skeletonBorder}`,
-    },
-    // nothing to point at yet, so no theme hover highlight
-    '& .MuiTableRow-root:hover': {
-      backgroundColor: 'transparent',
-    },
-  },
-  // The real table's sticky column of data items, and its product header cells
+  // The shapes in the product columns take no width of their own, so without a
+  // set width the label column would stretch to fit each label on one line. The
+  // loaded table's product names and values keep it at about this width
   itemColumn: {
+    ...styles.stickyColumn,
     width: '200px',
-    maxWidth: '200px',
-  },
-  headerColumnContent: {
-    padding: '16px',
-    minWidth: '150px',
   },
   stack: {
     display: 'flex',
@@ -106,21 +91,38 @@ const loadingStyles = {
   },
 };
 
-// The rows in the order the page has them. `item` is the widths of the lines the
-// data item's name wraps to in its 200px column, and `value` what each product shows
+const renderSubtitle = (count) => (
+  <>
+    { count }
+    {' '}
+    Products Selected | For the best experience, we suggest comparing up to four products at a time. If you want to compare more than four products, you can still do so! Just remember to scroll horizontally on the page to access all the products you&apos;ve added. While you have the flexibility to compare more items; we encourage you to focus on the most relevant products for your needs.
+  </>
+);
+
+const productNumberLabel = (
+  <>
+    CHPL Product Number
+    <br />
+    <Typography variant="body2">Manage CMS ID Creator</Typography>
+  </>
+);
+
+// The rows in the order the page has them. A fixed row has its real `label`;
+// a criterion or CQM row has `item`, the widths of the lines its name wraps to
+// in the 200px column. `value` is what each product shows
 const rows = [
-  { item: ['55%'], value: 'text' }, // Developer
-  { item: ['45%'], value: 'text' }, // Version
-  { item: ['90%'], value: 'text' }, // Certification Status
-  { item: ['75%'], value: 'text' }, // Certifying Body
-  { item: ['85%'], value: 'text' }, // Certification Date
-  { item: ['95%', '40%'], value: 'text' }, // Inactive/Decertified Date
-  { item: ['95%', '80%'], value: 'productNumber' }, // CHPL Product Number, Manage CMS ID Creator
-  { item: ['95%', '60%'], value: 'text' }, // Number of Open Non-Conformities
-  { item: ['90%'], value: 'text' }, // Certification Criteria
-  ...[...Array(3)].map(() => ({ item: ['100%', '95%', '50%'], value: 'icon' })), // each criterion: number and title
-  { item: ['95%', '45%'], value: 'text' }, // Clinical Quality Measures
-  ...[...Array(2)].map(() => ({ item: ['100%', '90%', '40%'], value: 'icon' })), // each CQM: id and title
+  { label: 'Developer', value: 'text' },
+  { label: 'Version', value: 'text' },
+  { label: 'Certification Status', value: 'text' },
+  { label: 'Certifying Body', value: 'text' },
+  { label: 'Certification Date', value: 'text' },
+  { label: 'Inactive/Decertified Date', value: 'text' },
+  { label: productNumberLabel, value: 'productNumber' },
+  { label: 'Number of Open Non-Conformities', value: 'text' },
+  { label: 'Certification Criteria', value: 'text' },
+  ...[...Array(3)].map(() => ({ item: ['100%', '95%', '50%'], value: 'icon' })),
+  { label: 'Clinical Quality Measures', value: 'text' },
+  ...[...Array(2)].map(() => ({ item: ['100%', '90%', '40%'], value: 'icon' })),
 ];
 
 const valueWidths = ['70%', '50%', '80%', '60%'];
@@ -145,48 +147,57 @@ const renderSkeletonValue = (value, key) => {
 // A product's header while it loads
 const renderSkeletonHeader = () => <Skeleton variant="text" width="60%" height="24px" />;
 
+// Skeleton for the page until the first product loads: the real header, card
+// and data item labels, with shapes for the product names, values, and the
+// criterion and CQM names
 function ChplCompareLoading({ products }) {
   const columns = Math.max(products, 1);
 
   return (
-    <ChplLoadingPage label="Loading products to compare" subtitle={2}>
-      <ChplSkeletonCard>
-        <TableContainer>
-          <Table size="small" sx={loadingStyles.table}>
-            <TableHead>
-              <TableRow>
-                <TableCell sx={loadingStyles.itemColumn} />
-                {[...Array(columns)].map((_product, idx) => (
-                  // eslint-disable-next-line react/no-array-index-key
-                  <TableCell key={idx} sx={loadingStyles.headerColumnContent}>
-                    { renderSkeletonHeader() }
-                  </TableCell>
-                ))}
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {rows.map((row, rowIdx) => (
-                // eslint-disable-next-line react/no-array-index-key
-                <TableRow key={rowIdx}>
-                  <TableCell sx={loadingStyles.itemColumn}>
-                    {row.item.map((width, lineIdx) => (
-                      // eslint-disable-next-line react/no-array-index-key
-                      <Skeleton key={lineIdx} variant="text" width={width} height="20px" />
-                    ))}
-                  </TableCell>
-                  {[...Array(columns)].map((_product, colIdx) => (
+    <>
+      <ChplPageHeader text="Compare Products" subtitle={renderSubtitle(products)} />
+      <ChplPageBody>
+        <Box component="span" sx={utilStyles.visuallyHidden} role="status" aria-live="polite">Loading products to compare</Box>
+        <Card>
+          <TableContainer sx={styles.Table}>
+            <Table size="small">
+              <TableHead>
+                <TableRow hover={false} sx={styles.headerRow}>
+                  <TableCell sx={loadingStyles.itemColumn}><Box component="span" sx={utilStyles.srOnly}>Data item</Box></TableCell>
+                  {[...Array(columns)].map((_product, idx) => (
                     // eslint-disable-next-line react/no-array-index-key
-                    <TableCell key={colIdx}>
-                      { renderSkeletonValue(row.value, rowIdx + colIdx) }
+                    <TableCell key={idx} sx={styles.headerColumnContent}>
+                      { renderSkeletonHeader() }
                     </TableCell>
                   ))}
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
-      </ChplSkeletonCard>
-    </ChplLoadingPage>
+              </TableHead>
+              <TableBody>
+                {rows.map((row, rowIdx) => (
+                  // eslint-disable-next-line react/no-array-index-key
+                  <TableRow key={rowIdx}>
+                    <TableCell sx={loadingStyles.itemColumn}>
+                      { row.label
+                        ? <strong>{ row.label }</strong>
+                        : row.item.map((width, lineIdx) => (
+                          // eslint-disable-next-line react/no-array-index-key
+                          <Skeleton key={lineIdx} variant="text" width={width} height="20px" />
+                        ))}
+                    </TableCell>
+                    {[...Array(columns)].map((_product, colIdx) => (
+                      // eslint-disable-next-line react/no-array-index-key
+                      <TableCell key={colIdx}>
+                        { renderSkeletonValue(row.value, rowIdx + colIdx) }
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </Card>
+      </ChplPageBody>
+    </>
   );
 }
 
@@ -406,21 +417,11 @@ function ChplComparePage({ ids }) {
   // The full-page skeleton is only for the first load, before anything has
   // settled. Once a product has loaded or failed, the table itself carries
   // the remaining skeleton and not-found columns
-  if (listings.length === 0 && failedIds.length === 0) {
-    return <ChplCompareLoading products={ids.split('&').length} />;
-  }
-
-  return (
+  const renderCompare = () => (
     <>
       <ChplPageHeader
         text="Compare Products"
-        subtitle={(
-          <>
-            { listings.length }
-            {' '}
-            Products Selected | For the best experience, we suggest comparing up to four products at a time. If you want to compare more than four products, you can still do so! Just remember to scroll horizontally on the page to access all the products you&apos;ve added. While you have the flexibility to compare more items; we encourage you to focus on the most relevant products for your needs.
-          </>
-        )}
+        subtitle={renderSubtitle(listings.length)}
       />
       <ChplPageBody>
         <Card>
@@ -485,30 +486,24 @@ function ChplComparePage({ ids }) {
                 { makeRow('Certifying Body', (listing) => listing.certifyingBody.name) }
                 { makeRow('Certification Date', (listing) => getDisplayDateFormat(listing.certificationDay)) }
                 { makeRow('Inactive/Decertified Date', (listing) => getDisplayDateFormat(listing.decertificationDay)) }
-                { makeRow(
-                  <>
-                    CHPL Product Number
-                    <br />
-                    <Typography variant="body2">Manage CMS ID Creator</Typography>
-                  </>, (listing) => (
-                    <Box display="flex" alignItems="flex-start" flexDirection="column" justifyContent="space-between" gap="8px">
-                      <ChplLink
-                        href={`#/listing/${listing.id}`}
-                        text={listing.chplProductNumber}
-                        analytics={{
-                          ...analytics,
-                          event: 'Navigate to Listing Details Page',
-                          label: listing.chplProductNumber,
-                          aggregationName: listing.product.name,
-                        }}
-                        external={false}
-                        router={{ sref: 'listing', params: { id: listing.id } }}
-                      />
-                      <CmsButton listing={listing} size="small" />
-                    </Box>
-                  ),
-                  'productNumber',
-                )}
+                { makeRow(productNumberLabel, (listing) => (
+                  <Box display="flex" alignItems="flex-start" flexDirection="column" justifyContent="space-between" gap="8px">
+                    <ChplLink
+                      href={`#/listing/${listing.id}`}
+                      text={listing.chplProductNumber}
+                      analytics={{
+                        ...analytics,
+                        event: 'Navigate to Listing Details Page',
+                        label: listing.chplProductNumber,
+                        aggregationName: listing.product.name,
+                      }}
+                      external={false}
+                      router={{ sref: 'listing', params: { id: listing.id } }}
+                    />
+                    <CmsButton listing={listing} size="small" />
+                  </Box>
+                ),
+                'productNumber')}
                 { makeRow('Number of Open Non-Conformities', (listing) => listing.countOpenNonconformities) }
                 { makeRow('Certification Criteria', (listing) => `${listing.countCerts} met`) }
                 { criteria.map(makeCriterionRow) }
@@ -520,6 +515,15 @@ function ChplComparePage({ ids }) {
         </Card>
       </ChplPageBody>
     </>
+  );
+
+  return (
+    <ChplSkeletonGate
+      isLoading={listings.length === 0 && failedIds.length === 0}
+      skeleton={<ChplCompareLoading products={ids.split('&').length} />}
+    >
+      { renderCompare }
+    </ChplSkeletonGate>
   );
 }
 

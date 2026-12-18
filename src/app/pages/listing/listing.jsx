@@ -22,7 +22,7 @@ import ChplBrowserViewedWidget from 'components/browser/browser-viewed-widget';
 import { toggleFavorite as toggleFavoriteListing } from 'components/browser/browserInfo.slice';
 import ChplSurveillanceEdit from 'components/listing/details/compliance/surveillance-edit';
 import ChplListingView from 'components/listing/listing-view';
-import { ChplPageBody, ChplPageHeader } from 'components/util';
+import { ChplPageBody, ChplPageHeader, ChplSkeletonGate } from 'components/util';
 import ChplTooltip from 'components/util/chpl-tooltip';
 import { eventTrack } from 'services/analytics.service';
 import {
@@ -138,140 +138,145 @@ function ChplListingPage({ id }) {
 
   const toggleFavorite = () => dispatch(toggleFavoriteListing(listing));
 
-  if (isLoading || !isSuccess || !listing) {
-    return (
-      <ChplListingLoading />
-    );
-  }
+  const renderListing = () => {
+    const listingState = {
+      listing,
+      setListing,
+    };
 
-  const listingState = {
-    listing,
-    setListing,
-  };
+    analyticsData = {
+      analytics: {
+        ...analytics,
+        category: 'Listing Details',
+        label: listing.chplProductNumber,
+        aggregationName: listing.product.name,
+      },
+    };
 
-  analyticsData = {
-    analytics: {
-      ...analytics,
-      category: 'Listing Details',
-      label: listing.chplProductNumber,
-      aggregationName: listing.product.name,
-    },
-  };
-
-  if (activeSurveillance) {
-    return (
-      <AnalyticsContext.Provider value={analyticsData}>
-        <ListingContext.Provider value={listingState}>
-          <ChplSurveillanceEdit
-            surveillance={activeSurveillance}
-            dispatch={handleDispatch}
-          />
-        </ListingContext.Provider>
-      </AnalyticsContext.Provider>
-    );
-  }
-
-  if (isEditing) {
-    return (
-      <AnalyticsContext.Provider value={analyticsData}>
-        <ListingContext.Provider value={listingState}>
-          <ChplListingEdit
-            dispatch={handleDispatch}
-          />
-        </ListingContext.Provider>
-      </AnalyticsContext.Provider>
-    );
-  }
-
-  return (
-    <AnalyticsContext.Provider value={analyticsData}>
-      <ChplBrowserViewedWidget
-        listing={listing}
-      />
-      <ChplPageHeader
-        text={listing.product.name}
-        titleAdornment={(
-          <Box sx={styles.favoriteContainer}>
-            <ChplTooltip
-              title={isFavorited ? 'Remove from favorites' : 'Add to favorites'}
-              placement="top"
-            >
-              <IconButton
-                onClick={toggleFavorite}
-                style={{ color: '#e3bf00' }}
-                aria-label={isFavorited ? 'Unfavorite' : 'Favorite'}
-                size="large"
-              >
-                {isFavorited ? <Star /> : <StarOutline />}
-              </IconButton>
-            </ChplTooltip>
-            <Fade in={isFavorited} timeout={{ enter: 500, exit: 500 }}>
-              <Typography variant="body1">
-                {isFavorited ? 'This listing is in your favorites!' : ''}
-              </Typography>
-            </Fade>
-          </Box>
-        )}
-        actions={(
-          <ChplActionButton
-            listing={listing}
-            horizontal
-          >
-            { canEdit()
-              && (
-                <Button
-                  endIcon={<Edit />}
-                  size="small"
-                  variant="contained"
-                  color="primary"
-                  onClick={edit}
-                >
-                  Edit
-                </Button>
-              )}
-            <ChplListingHistory
-              listing={listing}
-            />
-            { hasAnyRole(['chpl-admin']) && listing.id >= 10912
-              && (
-                <Button
-                  color="secondary"
-                  variant="contained"
-                  size="small"
-                  id={`download-original-csv-${listing.id}`}
-                  onClick={downloadOriginalCsv}
-                  endIcon={<CloudDownloadOutlinedIcon />}
-                >
-                  Original CSV
-                </Button>
-              )}
-            { canGetCurrentCsv()
-              && (
-                <Button
-                  color="secondary"
-                  variant="contained"
-                  size="small"
-                  id={`download-current-csv-${listing.id}`}
-                  onClick={downloadCurrentCsv}
-                  endIcon={<CloudDownloadOutlinedIcon />}
-                >
-                  Current CSV
-                </Button>
-              )}
-          </ChplActionButton>
-        )}
-      />
-      <ChplPageBody>
-        <Box sx={styles.container}>
+    if (activeSurveillance) {
+      return (
+        <AnalyticsContext.Provider value={analyticsData}>
           <ListingContext.Provider value={listingState}>
-            <ChplListingView
-              listing={listing}
+            <ChplSurveillanceEdit
+              surveillance={activeSurveillance}
               dispatch={handleDispatch}
             />
           </ListingContext.Provider>
-        </Box>
-      </ChplPageBody>
-    </AnalyticsContext.Provider>
+        </AnalyticsContext.Provider>
+      );
+    }
+
+    if (isEditing) {
+      return (
+        <AnalyticsContext.Provider value={analyticsData}>
+          <ListingContext.Provider value={listingState}>
+            <ChplListingEdit
+              dispatch={handleDispatch}
+            />
+          </ListingContext.Provider>
+        </AnalyticsContext.Provider>
+      );
+    }
+
+    return (
+      <AnalyticsContext.Provider value={analyticsData}>
+        <ChplBrowserViewedWidget
+          listing={listing}
+        />
+        <ChplPageHeader
+          text={listing.product.name}
+          titleAdornment={(
+            <Box sx={styles.favoriteContainer}>
+              <ChplTooltip
+                title={isFavorited ? 'Remove from favorites' : 'Add to favorites'}
+                placement="top"
+              >
+                <IconButton
+                  onClick={toggleFavorite}
+                  style={{ color: '#e3bf00' }}
+                  aria-label={isFavorited ? 'Unfavorite' : 'Favorite'}
+                  size="large"
+                >
+                  {isFavorited ? <Star /> : <StarOutline />}
+                </IconButton>
+              </ChplTooltip>
+              <Fade in={isFavorited} timeout={{ enter: 500, exit: 500 }}>
+                <Typography variant="body1">
+                  {isFavorited ? 'This listing is in your favorites!' : ''}
+                </Typography>
+              </Fade>
+            </Box>
+          )}
+          actions={(
+            <ChplActionButton
+              listing={listing}
+              horizontal
+            >
+              { canEdit()
+                && (
+                  <Button
+                    endIcon={<Edit />}
+                    size="small"
+                    variant="contained"
+                    color="primary"
+                    onClick={edit}
+                  >
+                    Edit
+                  </Button>
+                )}
+              <ChplListingHistory
+                listing={listing}
+              />
+              { hasAnyRole(['chpl-admin']) && listing.id >= 10912
+                && (
+                  <Button
+                    color="secondary"
+                    variant="contained"
+                    size="small"
+                    id={`download-original-csv-${listing.id}`}
+                    onClick={downloadOriginalCsv}
+                    endIcon={<CloudDownloadOutlinedIcon />}
+                  >
+                    Original CSV
+                  </Button>
+                )}
+              { canGetCurrentCsv()
+                && (
+                  <Button
+                    color="secondary"
+                    variant="contained"
+                    size="small"
+                    id={`download-current-csv-${listing.id}`}
+                    onClick={downloadCurrentCsv}
+                    endIcon={<CloudDownloadOutlinedIcon />}
+                  >
+                    Current CSV
+                  </Button>
+                )}
+            </ChplActionButton>
+          )}
+        />
+        <ChplPageBody>
+          <Box sx={styles.container}>
+            <ListingContext.Provider value={listingState}>
+              <ChplListingView
+                listing={listing}
+                dispatch={handleDispatch}
+              />
+            </ListingContext.Provider>
+          </Box>
+        </ChplPageBody>
+      </AnalyticsContext.Provider>
+    );
+  };
+
+  return (
+    <ChplSkeletonGate
+      isLoading={isLoading || !isSuccess || !listing}
+      skeleton={<ChplListingLoading />}
+    >
+      { renderListing }
+    </ChplSkeletonGate>
   );
 }
 

@@ -5,7 +5,12 @@ import router from './router';
 import SkipLink from './views/skip-link';
 
 import AppWrapper from 'app-wrapper';
-import { ChplLoadingSpinner, ChplRouteLoading } from 'components/util';
+import {
+  ChplLoadingSpinner,
+  ChplRouteLoading,
+  ChplSkeletonPreviewFab,
+  SkeletonPreviewProvider,
+} from 'components/util';
 
 // The application root. <UIRouter> starts the router; UIView renders the
 // active state.
@@ -27,19 +32,24 @@ function AppRoot() {
       <>
         <SkipLink />
         <ChplRouteLoading />
-        <AppWrapper>
-          {/*
-            Route components are React.lazy, so each page is its own chunk.
-            The chunk resolves after the transition completes, which is after
-            ChplRouteLoading has hidden its overlay - without a fallback here
-            the content area would flash empty. The chrome above stays mounted
-            throughout, so only the content region shows the spinner. One
-            boundary covers every nested UIView too.
-          */}
-          <Suspense fallback={<ChplLoadingSpinner />}>
-            <UIView />
-          </Suspense>
-        </AppWrapper>
+        {/* TEMPORARY (OCD-5614): the skeleton preview. It sits outside AppWrapper so
+            the skeletons in the page chrome, such as the CMS ID widget, see it too */}
+        <SkeletonPreviewProvider>
+          <AppWrapper>
+            {/*
+              Route components are React.lazy, so each page is its own chunk.
+              The chunk resolves after the transition completes, which is after
+              ChplRouteLoading has hidden its overlay - without a fallback here
+              the content area would flash empty. The chrome above stays mounted
+              throughout, so only the content region shows the spinner. One
+              boundary covers every nested UIView too.
+            */}
+            <Suspense fallback={<ChplLoadingSpinner />}>
+              <UIView />
+            </Suspense>
+            <ChplSkeletonPreviewFab />
+          </AppWrapper>
+        </SkeletonPreviewProvider>
       </>
     </UIRouter>
   );

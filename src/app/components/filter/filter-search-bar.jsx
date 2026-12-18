@@ -68,6 +68,38 @@ const getStuckStyles = (fadeBackground) => ({
   },
 });
 
+// The same layout as the search bar, in a skeleton frame instead of its grey box.
+// Set `announce` false when an enclosing skeleton already reports the loading
+// status to assistive technology
+function ChplFilterSearchBarLoading({
+  announce = true,
+  hideAdvancedSearch = false,
+  hideSearchTerm = false,
+  showQuickFilters = false,
+}) {
+  return (
+    <ChplSkeletonCard sx={[styles.searchContainer]}>
+      { announce
+        && <Box component="span" sx={utilStyles.visuallyHidden} role="status" aria-live="polite">Loading search</Box>}
+      { !hideSearchTerm
+        && (
+          <Skeleton variant="rounded" height="48px" aria-hidden="true" />
+        )}
+      <Box sx={styles.searchButtonContainer} aria-hidden="true">
+        <Skeleton variant="rounded" width="96px" height="40px" />
+        { !hideAdvancedSearch
+          && (
+            <Skeleton variant="rounded" width="96px" height="40px" />
+          )}
+        { showQuickFilters
+          && (
+            <Skeleton variant="circular" width="40px" height="40px" />
+          )}
+      </Box>
+    </ChplSkeletonCard>
+  );
+}
+
 function ChplFilterSearchBar({
   fadeBackground = palette.backgroundPage,
   hideAdvancedSearch = false,
@@ -94,29 +126,13 @@ function ChplFilterSearchBar({
     return () => observer.disconnect();
   }, [sticky]);
 
-  // The same layout as the search bar, in a skeleton frame instead of its grey box
-  const searchBarLoading = (
-    <ChplSkeletonCard sx={[styles.searchContainer]}>
-      <Box component="span" sx={utilStyles.visuallyHidden} role="status" aria-live="polite">Loading search</Box>
-      { !hideSearchTerm
-        && (
-          <Skeleton variant="rounded" height="48px" aria-hidden="true" />
-        )}
-      <Box sx={styles.searchButtonContainer} aria-hidden="true">
-        <Skeleton variant="rounded" width="96px" height="40px" />
-        { !hideAdvancedSearch
-          && (
-            <Skeleton variant="rounded" width="96px" height="40px" />
-          )}
-        { filters.some((f) => f.key === 'quickFilters')
-          && (
-            <Skeleton variant="circular" width="40px" height="40px" />
-          )}
-      </Box>
-    </ChplSkeletonCard>
-  );
-
-  const searchBar = isLoading ? searchBarLoading : (
+  const searchBar = isLoading ? (
+    <ChplFilterSearchBarLoading
+      hideAdvancedSearch={hideAdvancedSearch}
+      hideSearchTerm={hideSearchTerm}
+      showQuickFilters={filters.some((f) => f.key === 'quickFilters')}
+    />
+  ) : (
     <Box
       sx={[styles.searchContainer, sticky && styles.sticky, isStuck && getStuckStyles(fadeBackground)]}
       data-filter-search-bar="true"
@@ -156,6 +172,14 @@ function ChplFilterSearchBar({
 }
 
 export default ChplFilterSearchBar;
+export { ChplFilterSearchBarLoading };
+
+ChplFilterSearchBarLoading.propTypes = {
+  announce: bool,
+  hideAdvancedSearch: bool,
+  hideSearchTerm: bool,
+  showQuickFilters: bool,
+};
 
 ChplFilterSearchBar.propTypes = {
   fadeBackground: string,
