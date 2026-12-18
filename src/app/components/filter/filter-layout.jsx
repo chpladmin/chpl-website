@@ -72,7 +72,7 @@ const styles = {
     fontWeight: 600,
     height: '18px',
     fontSize: '0.7rem',
-    '& .MuiChip-labelSmall': {
+    '& .MuiChip-label': {
       paddingLeft: '6px',
       paddingRight: '6px',
     },

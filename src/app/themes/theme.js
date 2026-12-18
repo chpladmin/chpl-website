@@ -1,9 +1,9 @@
-import { alpha, createTheme } from '@mui/material/styles';
+import { alpha, createTheme, lighten } from '@mui/material/styles';
 
 import paletteColors from './palette';
 
 const theme = createTheme({
-  // v4's widths; v5 lowered md, lg and xl, which moved every layout switch
+// v4's widths; v5 lowered md, lg and xl, which moved every layout switch
   breakpoints: {
     values: {
       xs: 0,
@@ -24,10 +24,10 @@ const theme = createTheme({
       dark: '#00437c',
       contrastText: paletteColors.white,
     },
+    // The dark blue of the navigation bars. This is not paletteColors.secondary, the
+    // near-white that cards and menus use as a background: that one stays as it is
     secondary: {
-      light: paletteColors.secondaryLight,
-      main: paletteColors.secondary,
-      dark: paletteColors.secondaryDark,
+      main: paletteColors.navBackground,
       contrastText: paletteColors.white,
     },
     error: {
@@ -152,38 +152,52 @@ const theme = createTheme({
             backgroundColor: '#eeeeee',
           },
         },
-        // v5 applies styleOverrides after the default variant styles, so the grey in
-        // `contained` above now beats the palette background that v4 emitted later in the sheet
-        containedPrimary: {
-          backgroundColor: paletteColors.primary,
-        },
-        containedSecondary: {
-          border: `.5px solid ${paletteColors.primary}`,
-          backgroundColor: paletteColors.white,
-          fontSize: '1em',
-          color: paletteColors.primary,
-          '&:hover': {
-            backgroundColor: 'rgb(245, 249, 253, 0.9)',
-          },
-          '&: selected': {
-            backgroundColor: '#599bde',
-          },
-        },
-        containedSizeSmall: {
-          fontSize: '0.875em',
-        },
-        containedSizeLarge: {
-          fontSize: '1.125em',
-        },
+        // borderColor is set too, because MUI's own borderColor (from the button's color) is declared after the border shorthand and would win
         outlined: {
           border: `${paletteColors.black} solid 1px`,
-        },
-        // same v5 precedence flip as containedPrimary: the black border in `outlined`
-        // above now beats the palette-derived border MUI emitted later in the v4 sheet
-        outlinedPrimary: {
-          border: `1px solid ${alpha(paletteColors.primary, 0.5)}`,
+          borderColor: paletteColors.black,
         },
       },
+      // The containedPrimary, containedSecondary, containedSizeSmall, containedSizeLarge
+      // and outlinedPrimary style keys no longer exist, so each is a variant instead.
+      // Variants are applied after styleOverrides, so the grey in `contained` and the black
+      // border in `outlined` above lose to the palette styles here, as they did in v4
+      variants: [{
+        props: { variant: 'contained', color: 'primary' },
+        style: {
+          backgroundColor: paletteColors.primary,
+        },
+      }, {
+        props: { variant: 'contained', color: 'secondary' },
+        style: {
+          backgroundColor: paletteColors.navBackground,
+          '&:hover': {
+            backgroundColor: lighten(paletteColors.navBackground, 0.2),
+          },
+        },
+      }, {
+        props: { variant: 'outlined', color: 'secondary' },
+        style: {
+          border: `1px solid ${paletteColors.navBackground}`,
+          borderColor: paletteColors.navBackground,
+        },
+      }, {
+        props: { variant: 'contained', size: 'small' },
+        style: {
+          fontSize: '0.875em',
+        },
+      }, {
+        props: { variant: 'contained', size: 'large' },
+        style: {
+          fontSize: '1.125em',
+        },
+      }, {
+        props: { variant: 'outlined', color: 'primary' },
+        style: {
+          border: `1px solid ${alpha(paletteColors.primary, 0.5)}`,
+          borderColor: alpha(paletteColors.primary, 0.5),
+        },
+      }],
     },
     MuiCard: {
       styleOverrides: {
@@ -234,28 +248,30 @@ const theme = createTheme({
         root: {
           fontSize: '.8em',
         },
-        outlinedPrimary: {
-          backgroundColor: paletteColors.white,
-          fontWeight: '600',
-        },
-        deleteIcon: {
+        deleteIcon: ({ ownerState }) => ({
           width: '16px',
           height: '16px',
           color: '#bbb',
-        },
-        deleteIconOutlinedColorPrimary: {
-          color: '#bbb',
-          '&:hover, selected': {
-            color: paletteColors.error,
-          },
-        },
+          ...(ownerState.variant === 'outlined' && ownerState.color === 'primary' && {
+            '&:hover, selected': {
+              color: paletteColors.error,
+            },
+          }),
+        }),
       },
+      variants: [{
+        props: { variant: 'outlined', color: 'primary' },
+        style: {
+          backgroundColor: paletteColors.white,
+          fontWeight: '600',
+        },
+      }],
     },
     MuiCssBaseline: {
-      // element-level rules that used to come from bootstrap and index.scss
+    // element-level rules that used to come from bootstrap and index.scss
       styleOverrides: {
         html: {
-          // bootstrap's root size; every rem in the app, MUI's included, is sized against it
+        // bootstrap's root size; every rem in the app, MUI's included, is sized against it
           fontSize: '10px',
         },
         body: {
@@ -400,7 +416,7 @@ const theme = createTheme({
     },
     MuiDialog: {
       styleOverrides: {
-        // Keeps MUI's own limit, so a short window still fits the dialog with its margins
+      // Keeps MUI's own limit, so a short window still fits the dialog with its margins
         paper: {
           maxHeight: 'min(700px, calc(100% - 64px))',
         },
@@ -527,11 +543,13 @@ const theme = createTheme({
       },
     },
     MuiSelect: {
-      // A component passing its own MenuProps replaces this, so it has to set its own maxHeight
+    // A component passing its own MenuProps replaces this, so it has to set its own maxHeight
       defaultProps: {
         MenuProps: {
-          PaperProps: {
-            sx: { maxHeight: '300px' },
+          slotProps: {
+            paper: {
+              sx: { maxHeight: '300px' },
+            },
           },
         },
       },
@@ -659,7 +677,7 @@ const theme = createTheme({
     },
     MuiTableSortLabel: {
       styleOverrides: {
-        // v5 treats active as a state class, not a slot; it must be nested under root
+      // v5 treats active as a state class, not a slot; it must be nested under root
         root: {
           '&.Mui-active': {
             color: paletteColors.black,
@@ -672,7 +690,7 @@ const theme = createTheme({
     },
     MuiTimelineItem: {
       styleOverrides: {
-        // v5's overridesResolver ignores a missingOppositeContent slot; it must be nested under root
+      // v5's overridesResolver ignores a missingOppositeContent slot; it must be nested under root
         root: {
           '&.MuiTimelineItem-missingOppositeContent::before': {
             display: 'none',
@@ -682,14 +700,22 @@ const theme = createTheme({
     },
     MuiOutlinedInput: {
       styleOverrides: {
-        input: {
+      // the inputSizeSmall and inputMultiline keys no longer exist, so the input reads its own size and multiline
+        input: ({ ownerState }) => ({
           paddingTop: '18.5px',
           paddingBottom: '14px',
-        },
-        inputSizeSmall: {
-          paddingTop: '14.5px',
-          paddingBottom: '10px',
-        },
+          ...(ownerState.size === 'small' && {
+            paddingTop: '14.5px',
+            paddingBottom: '10px',
+          }),
+          // the multiline root carries the padding; without this the padding above stacks on the textarea too
+          // v5 also raised the row height from v4's 1.1876em
+          ...(ownerState.multiline && {
+            height: '256px',
+            padding: 0,
+            lineHeight: '1.1876em',
+          }),
+        }),
         // v4 let its own dense multiline padding beat this override; v5 doesn't, so restore it for small
         multiline: {
           paddingTop: '14.5px',
@@ -698,13 +724,6 @@ const theme = createTheme({
             paddingTop: '10.5px',
             paddingBottom: '10.5px',
           },
-        },
-        // the multiline root carries the padding; without this the input/inputSizeSmall padding above stacks on the textarea too
-        // v5 also raised the row height from v4's 1.1876em
-        inputMultiline: {
-          height: '256px',
-          padding: 0,
-          lineHeight: '1.1876em',
         },
       },
     },

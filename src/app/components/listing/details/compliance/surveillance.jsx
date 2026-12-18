@@ -72,7 +72,7 @@ const styles = {
   surveillanceDetailsBorder: {
     borderLeft: `2px solid ${palette.black} !important`,
   },
-  '& span.MuiTypography-root.MuiCardHeader-title.MuiTypography-h6.MuiTypography-displayBlock': {
+  '& span.MuiTypography-root.MuiCardHeader-title.MuiTypography-h6': {
     fontWeight: '300',
   },
   rotate: {
