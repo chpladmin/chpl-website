@@ -113,7 +113,13 @@ function ChplSbulWizardSection2({ dispatch, listings, selectedListings }) {
           Section 2 &mdash; Listings
         </Typography>
       </Box>
-      <Box display="flex" flexDirection="column" gap="16px">
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '16px',
+        }}
+      >
         <Card>
           <CardContent>
             <Typography gutterBottom variant="body1">

@@ -152,7 +152,13 @@ function ChplSurveillanceReporting() {
                   endIcon={<ArrowForwardIcon />}
                   sx={styles.menuItems}
                 >
-                  <Box display="flex" flexDirection="row" gap="4px">
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      flexDirection: 'row',
+                      gap: '4px',
+                    }}
+                  >
                     { acb.retired ? <Chip size="small" color="default" variant="outlined" label="Retired" /> : '' }
                     { acb.name }
                   </Box>

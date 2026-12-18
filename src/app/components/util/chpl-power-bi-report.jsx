@@ -70,11 +70,12 @@ function ChplPowerBiReport({
       <Box
         component="iframe"
         title={title}
-        sx={[...(Array.isArray(sx) ? sx : [sx]), !isLoaded && styles.hidden]}
-        height={height}
         src={url}
         onLoad={() => setIsLoaded(true)}
         allowFullScreen={allowFullScreen}
+        sx={[{
+          height,
+        }, ...(Array.isArray(sx) ? sx : [sx]), !isLoaded && styles.hidden]}
       />
     </Box>
   );

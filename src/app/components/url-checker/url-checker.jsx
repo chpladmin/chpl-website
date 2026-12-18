@@ -135,8 +135,20 @@ function ChplUrlChecker({ dispatch, showResultPopover = true, url = '' }) {
 
   return (
     <>
-      <Box display="flex" alignItems="flex-start">
-        <Box ref={fieldAnchorRef} flexGrow={1} sx={{ backgroundColor: palette.white }} borderRadius="4px">
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'flex-start',
+        }}
+      >
+        <Box
+          ref={fieldAnchorRef}
+          sx={{
+            flexGrow: 1,
+            borderRadius: '4px',
+            backgroundColor: palette.white,
+          }}
+        >
           <ChplTextField
             id="url"
             name="url"

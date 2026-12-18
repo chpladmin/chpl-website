@@ -12,21 +12,21 @@ jest.mock('api/cms', () => ({
   useFetchListings: jest.fn(),
 }));
 // Stand-ins for the search box and the chips, which send the page the same actions
-jest.mock('components/cms/search-term', () => function ChplSearchTerm({ dispatch }) {
+jest.mock('components/cms/search-term', () => (function ChplSearchTerm({ dispatch }) {
   const mockReact = jest.requireActual('react');
   return mockReact.createElement('button', {
     type: 'button',
     onClick: () => dispatch({ action: 'search', payload: ' C014E01O3PSTEAW ' }),
   }, 'Search');
-});
-jest.mock('components/cms/chips', () => function ChplChips({ cmsIds, dispatch }) {
+}));
+jest.mock('components/cms/chips', () => (function ChplChips({ cmsIds, dispatch }) {
   const mockReact = jest.requireActual('react');
   return mockReact.createElement('div', null, cmsIds.map((id) => mockReact.createElement('button', {
     key: id,
     type: 'button',
     onClick: () => dispatch({ action: 'remove', payload: id }),
   }, `Remove ${id}`)));
-});
+}));
 
 const renderPage = (cmsLookupIds = []) => {
   const store = configureStore({

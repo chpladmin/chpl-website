@@ -23,10 +23,12 @@ function ChplUpload() {
       <ChplPageHeader text="Upload your files" />
       <ChplPageBody>
         <Box
-          display="flex"
-          flexDirection="row"
-          flexWrap="wrap"
-          gap="8px"
+          sx={{
+            display: 'flex',
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            gap: '8px',
+          }}
         >
           { hasAnyRole(['chpl-admin', 'chpl-onc-acb'])
             && (

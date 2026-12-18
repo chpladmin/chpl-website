@@ -268,7 +268,10 @@ function ChplCriterionDetailsView({
                         <List>
                           { criterion.functionalitiesTested.map((ft, index) => (
                             <ListItem key={ft.id || ft.key || index} sx={ft.functionalityTested.retired ? utilStyles.removedText : undefined}>
-                              <Box width="100%">
+                              <Box sx={{
+                                width: '100%',
+                              }}
+                              >
                                 { ft.functionalityTested.retired ? 'Expired | ' : '' }
                                 { ft.functionalityTested.value
                                   && <ChplEllipsis text={ft.functionalityTested.value} maxLength={100} wordBoundaries />}
@@ -344,7 +347,10 @@ function ChplCriterionDetailsView({
                         .sort((a, b) => (a.standard.regulatoryTextCitation < b.standard.regulatoryTextCitation ? -1 : 1))
                         .map((std, index) => (
                           <ListItem key={std.id || std.key || index} sx={std.standard.retired ? utilStyles.removedText : undefined}>
-                            <Box width="100%">
+                            <Box sx={{
+                              width: '100%',
+                            }}
+                            >
                               <ChplEllipsis
                                 text={`${std.standard.retired ? 'Retired | ' : ''} ${std.standard.regulatoryTextCitation}: ${std.standard.value}`}
                                 maxLength={160}

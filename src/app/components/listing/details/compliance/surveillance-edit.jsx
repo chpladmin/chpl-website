@@ -62,7 +62,11 @@ function ChplSurveillanceEditLoading() {
         <Container sx={styles.pageHeader} maxWidth="md">
           <Skeleton variant="text" width="60%" height="56px" />
         </Container>
-        <Box pt={4} sx={styles.background}>
+        <Box
+          sx={[{
+            pt: 4,
+          }, styles.background]}
+        >
           <Container maxWidth="lg">
             <ChplLoadingSection announce={false} rows={6} variant="form" />
           </Container>
@@ -212,13 +216,31 @@ function ChplSurveillanceEdit({ surveillance, dispatch }) {
           }) }
         </Typography>
       </Container>
-      <Box pt={4} sx={styles.background}>
+      <Box
+        sx={[{
+          pt: 4,
+        }, styles.background]}
+      >
         <Container maxWidth="lg">
-          <Box display="flex" gap="16px" flexDirection="column">
+          <Box
+            sx={{
+              display: 'flex',
+              gap: '16px',
+              flexDirection: 'column',
+            }}
+          >
             <Card>
               <CardHeader title={`${surveillance.id ? 'Edit' : 'Initiate'} Surveillance Activity`} />
               <CardContent>
-                <Box display="flex" gap="8px" flexDirection="column" justifyContent="space-between" pb={2}>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    gap: '8px',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    pb: 2,
+                  }}
+                >
                   { surveillance.id
                   && (
                     <Typography gutterBottom>
@@ -227,7 +249,15 @@ function ChplSurveillanceEdit({ surveillance, dispatch }) {
                       { surveillance.friendlyId }
                     </Typography>
                   )}
-                  <Box display="flex" gap="8px" flexDirection="row" justifyContent="space-between" pb={2}>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      gap: '8px',
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                      pb: 2,
+                    }}
+                  >
                     <ChplTextField
                       type="date"
                       id="start-day"
@@ -252,7 +282,15 @@ function ChplSurveillanceEdit({ surveillance, dispatch }) {
                       helperText={formik.touched.endDay && formik.errors.endDay}
                     />
                   </Box>
-                  <Box display="flex" gap="8px" flexDirection="row" justifyContent="space-between" pb={2}>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      gap: '8px',
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                      pb: 2,
+                    }}
+                  >
                     <ChplTextField
                       select
                       id="type"

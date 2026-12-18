@@ -80,7 +80,13 @@ function ChplAnnouncementEdit(props) {
   });
 
   return (
-    <Box display="flex" flexDirection="column" gap="16px">
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '16px',
+      }}
+    >
       <ChplTextField
         id="title"
         name="title"
@@ -113,7 +119,13 @@ function ChplAnnouncementEdit(props) {
         error={formik.touched.text && !!formik.errors.text}
         helperText={formik.touched.text && formik.errors.text}
       />
-      <Box display="flex" flexDirection="row" gap="16px">
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'row',
+          gap: '16px',
+        }}
+      >
         <Box sx={styles.fullWidth}>
           <ChplTextField
             id="start-date-time"

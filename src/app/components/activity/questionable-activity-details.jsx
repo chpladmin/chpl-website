@@ -35,8 +35,22 @@ const styles = {
 const getDisplay = (title, value, fullWidth = false) => {
   if (!value) { return null; }
   return (
-    <Box width={fullWidth ? '100%' : '48%'} alignItems={fullWidth ? 'flex-start' : 'center'} gap="8px" display="flex" justifyContent="space-between">
-      <Box display="flex" flexDirection="column" width="100%">
+    <Box
+      sx={{
+        width: fullWidth ? '100%' : '48%',
+        alignItems: fullWidth ? 'flex-start' : 'center',
+        gap: '8px',
+        display: 'flex',
+        justifyContent: 'space-between',
+      }}
+    >
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          width: '100%',
+        }}
+      >
         <Typography variant="subtitle1">
           {title}
         </Typography>
@@ -127,7 +141,16 @@ function ChplQuestionableActivityDetails({ activity }) {
           Questionable Activity Details
         </ChplDialogTitle>
         <DialogContent dividers>
-          <Box pb={4} display="flex" gap="8px" flexWrap="wrap" flexDirection="row" justifyContent="space-between">
+          <Box
+            sx={{
+              pb: 4,
+              display: 'flex',
+              gap: '8px',
+              flexWrap: 'wrap',
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+            }}
+          >
             {getDisplay('Trigger Level', activity.triggerLevel)}
             {getDisplay('Trigger Name', activity.triggerName)}
             {getDisplay('Activity Date', getDisplayDateFormat(activity.activityDate))}

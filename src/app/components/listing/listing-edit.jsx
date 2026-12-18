@@ -247,12 +247,28 @@ function ChplListingEdit({
           title="Edit Listing"
         />
         <CardContent>
-          <Box display="flex" padding={4} justifyContent="space-around" gap="16px" flexDirection="column">
+          <Box
+            sx={{
+              display: 'flex',
+              padding: 4,
+              justifyContent: 'space-around',
+              gap: '16px',
+              flexDirection: 'column',
+            }}
+          >
             { /* CHPL Product Number */}
             <Typography variant="h6">
               CHPL Product Number
             </Typography>
-            <Box display="flex" justifyContent="space-around" alignItems="baseline" gap="8px" flexDirection="row">
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'space-around',
+                alignItems: 'baseline',
+                gap: '8px',
+                flexDirection: 'row',
+              }}
+            >
               <Typography>
                 { listing.chplProductNumber.split('.').slice(0, 4).join('.') }
               </Typography>
@@ -296,7 +312,13 @@ function ChplListingEdit({
             <Divider />
 
             { /* Certification Events */}
-            <Box display="flex" gap="8px" flexDirection="column">
+            <Box
+              sx={{
+                display: 'flex',
+                gap: '8px',
+                flexDirection: 'column',
+              }}
+            >
               <Typography variant="h6">
                 Certification Status
               </Typography>
@@ -308,7 +330,10 @@ function ChplListingEdit({
                       key={status.eventDay}
                       sx={styles.statusListItem}
                     >
-                      <Box flexGrow={1}>
+                      <Box sx={{
+                        flexGrow: 1,
+                      }}
+                      >
                         {status.status.name}
                         {` on ${getDisplayDateFormat(status.eventDay)}`}
                         {status.reason && ` for ${status.reason}`}
@@ -347,7 +372,14 @@ function ChplListingEdit({
             { addingStatus
             && (
               <>
-                <Box display="flex" justifyContent="space-around" gap="8px" flexDirection="column">
+                <Box
+                  sx={{
+                    display: 'flex',
+                    justifyContent: 'space-around',
+                    gap: '8px',
+                    flexDirection: 'column',
+                  }}
+                >
                   <ChplTextField
                     select
                     id="status"
@@ -379,7 +411,15 @@ function ChplListingEdit({
                     onChange={(event) => setReasonToAdd(event.target.value)}
                   />
                 </Box>
-                <Box py={2} display="flex" justifyContent="flex-start" gap="8px" flexDirection="row">
+                <Box
+                  sx={{
+                    py: 2,
+                    display: 'flex',
+                    justifyContent: 'flex-start',
+                    gap: '8px',
+                    flexDirection: 'row',
+                  }}
+                >
                   <Button
                     onClick={() => addStatus()}
                     disabled={statusToAdd === '' || eventDayToAdd === ''}
@@ -403,7 +443,13 @@ function ChplListingEdit({
             <Divider />
 
             { /* ACB & ATL */}
-            <Box display="flex" gap="12px" flexDirection="column">
+            <Box
+              sx={{
+                display: 'flex',
+                gap: '12px',
+                flexDirection: 'column',
+              }}
+            >
               <Typography variant="h6">
                 ONC-ACB
               </Typography>
@@ -447,7 +493,14 @@ function ChplListingEdit({
               />
             </Box>
             <Divider />
-            <Box pt={4} display="flex" gap="8px" flexDirection="column">
+            <Box
+              sx={{
+                pt: 4,
+                display: 'flex',
+                gap: '8px',
+                flexDirection: 'column',
+              }}
+            >
               <Typography variant="h6">
                 ONC-ATL
                 { selectedAtls.length !== 1 ? 's' : '' }
@@ -458,7 +511,12 @@ function ChplListingEdit({
                     key={atl.id}
                     sx={styles.atlListItem}
                   >
-                    <Box pb={2} flexGrow={1}>
+                    <Box
+                      sx={{
+                        pb: 2,
+                        flexGrow: 1,
+                      }}
+                    >
                       {atl.name}
                     </Box>
                     <Tooltip
@@ -504,7 +562,15 @@ function ChplListingEdit({
                         <MenuItem value={item} key={item.id}>{`${item.name}${item.retired ? ' (Retired)' : ''}`}</MenuItem>
                       ))}
                   </ChplTextField>
-                  <Box py={2} display="flex" justifyContent="flex-start" gap="8px" flexDirection="row">
+                  <Box
+                    sx={{
+                      py: 2,
+                      display: 'flex',
+                      justifyContent: 'flex-start',
+                      gap: '8px',
+                      flexDirection: 'row',
+                    }}
+                  >
                     <Button
                       onClick={() => addAtl()}
                       disabled={atlToAdd === ''}
@@ -528,7 +594,13 @@ function ChplListingEdit({
             <Divider />
 
             { /* Mandatory Disclosures */}
-            <Box display="flex" gap="12px" flexDirection="column">
+            <Box
+              sx={{
+                display: 'flex',
+                gap: '12px',
+                flexDirection: 'column',
+              }}
+            >
               <Typography variant="h6">
                 Mandatory Disclosures
               </Typography>
@@ -546,11 +618,25 @@ function ChplListingEdit({
             <Divider />
 
             { /* Real-World Testing */}
-            <Box display="flex" pt={4} gap="8px" flexDirection="column">
+            <Box
+              sx={{
+                display: 'flex',
+                pt: 4,
+                gap: '8px',
+                flexDirection: 'column',
+              }}
+            >
               <Typography gutterBottom variant="h6">
                 Real World Testing
               </Typography>
-              <Box display="flex" justifyContent="space-around" gap="16px" flexDirection="row">
+              <Box
+                sx={{
+                  display: 'flex',
+                  justifyContent: 'space-around',
+                  gap: '16px',
+                  flexDirection: 'row',
+                }}
+              >
                 { !hti5ErdIsOn
                 && (
                   <ChplTextField
@@ -575,7 +661,15 @@ function ChplListingEdit({
                   helperText={formik.touched.rwtResultsUrl && formik.errors.rwtResultsUrl}
                 />
               </Box>
-              <Box display="flex" pt={4} justifyContent="space-around" gap="16px" flexDirection="row">
+              <Box
+                sx={{
+                  display: 'flex',
+                  pt: 4,
+                  justifyContent: 'space-around',
+                  gap: '16px',
+                  flexDirection: 'row',
+                }}
+              >
                 { !hti5ErdIsOn
                 && (
                   <ChplTextField

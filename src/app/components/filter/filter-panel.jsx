@@ -384,7 +384,10 @@ function ChplFilterPanel({ extraWidth = undefined, width = undefined }) {
           </Box>
           <Box sx={styles.filterPanelSecondary}>
             {!activeCategory && (
-              <Box mt={2}>
+              <Box sx={{
+                mt: 2,
+              }}
+              >
                 <Typography sx={styles.directionText} variant="subtitle1" gutterBottom>Select a filter to begin</Typography>
                 <Typography variant="body1">To narrow down your search results, choose a filter category from the left-hand panel.</Typography>
                 <Typography sx={{ mt: 2 }} variant="body1">Then, select one or more filter options to apply to your search.</Typography>

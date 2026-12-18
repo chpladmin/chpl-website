@@ -271,7 +271,13 @@ function ChplMessaging({ dispatch }) {
                 </strong>
               </Typography>
               <Divider />
-              <Box display="flex" flexDirection="row" gap="16px">
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexDirection: 'row',
+                  gap: '16px',
+                }}
+              >
                 <ChplTextField
                   select
                   id="template-select"
@@ -385,12 +391,20 @@ function ChplMessaging({ dispatch }) {
           )}
           <Card bgcolor="white">
             <Box
-              padding="16px"
-              display="flex"
-              flexDirection="row"
-              justifyContent="space-between"
+              sx={{
+                padding: '16px',
+                display: 'flex',
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+              }}
             >
-              <Box display="flex" flexDirection="row" gap="16px">
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexDirection: 'row',
+                  gap: '16px',
+                }}
+              >
                 <Button
                   onClick={dispatch}
                   variant="outlined"

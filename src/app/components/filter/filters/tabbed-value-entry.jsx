@@ -24,7 +24,10 @@ function TabPanel({
       aria-labelledby={`tabbed-filter-tab-${index}`}
     >
       {value === index && (
-        <Box p={3}>
+        <Box sx={{
+          p: 3,
+        }}
+        >
           {children}
         </Box>
       )}

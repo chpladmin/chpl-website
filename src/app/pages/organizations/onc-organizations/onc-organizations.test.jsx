@@ -19,14 +19,14 @@ jest.mock('api/acbs', () => ({
 jest.mock('api/atls', () => ({
   useFetchAtls: jest.fn(),
 }));
-jest.mock('components/onc-organization/onc-organization', () => function ChplOncOrganization({ organization }) {
+jest.mock('components/onc-organization/onc-organization', () => (function ChplOncOrganization({ organization }) {
   const mockReact = jest.requireActual('react');
   return mockReact.createElement('div', { 'data-testid': 'organization' }, organization.name);
-});
-jest.mock('components/user/users', () => function ChplUsers({ isLoading }) {
+}));
+jest.mock('components/user/users', () => (function ChplUsers({ isLoading }) {
   const mockReact = jest.requireActual('react');
   return mockReact.createElement('div', { 'data-testid': 'users', 'data-loading': String(isLoading) });
-});
+}));
 
 const loading = { data: undefined, isLoading: true, isSuccess: false };
 const onc = { hasAnyRole: (roles) => roles.includes('chpl-onc') };

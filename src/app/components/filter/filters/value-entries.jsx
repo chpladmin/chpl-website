@@ -63,7 +63,15 @@ const generateDateEntry = ({ filter, handleFilterUpdate, type }) => (
       .map((value) => {
         const labelId = `filter-panel-secondary-items-${value.value.replace(/ /g, '_')}`;
         return (
-          <Box display="flex" flexDirection="column" gap="4px" mb={2} key={value.value}>
+          <Box
+            key={value.value}
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '4px',
+              mb: 2,
+            }}
+          >
             <div>
               {filter.getValueDisplay(value)}
             </div>

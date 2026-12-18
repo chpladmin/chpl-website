@@ -214,7 +214,12 @@ function ChplComplaintsView(props) {
     }
     if (canAdd) {
       return (
-        <Box display="flex" gap="8px">
+        <Box
+          sx={{
+            display: 'flex',
+            gap: '8px',
+          }}
+        >
           <Button
             onClick={() => handleDispatch({ action: 'add' })}
             color="secondary"

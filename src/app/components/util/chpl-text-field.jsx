@@ -1,6 +1,6 @@
 import React from 'react';
 import { TextField } from '@mui/material';
-import { string } from 'prop-types';
+import { shape, string } from 'prop-types';
 
 // native pickers always show a placeholder (e.g. mm/dd/yyyy), so their label has to stay shrunk
 const pickerTypes = ['date', 'datetime-local', 'month', 'time', 'week'];

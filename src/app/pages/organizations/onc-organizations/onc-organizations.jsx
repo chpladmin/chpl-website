@@ -90,7 +90,14 @@ function ChplOncOrganizationsLoading({ orgType, showMenu }) {
     return (
       <Box role="status" aria-live="polite">
         <Box component="span" sx={utilStyles.visuallyHidden}>{ label }</Box>
-        <Box display="flex" flexDirection="column" gap="16px" aria-hidden="true">
+        <Box
+          aria-hidden="true"
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '16px',
+          }}
+        >
           <ChplLoadingSection announce={false} rows={5} />
           { orgType === 'acb'
             && <ChplLoadingSection announce={false} rows={3} />}
@@ -263,7 +270,13 @@ function ChplOncOrganizations({ orgType = 'acb' }) {
                         endIcon={<ArrowForwardIcon />}
                         sx={styles.menuItems}
                       >
-                        <Box display="flex" flexDirection="row" gap="4px">
+                        <Box
+                          sx={{
+                            display: 'flex',
+                            flexDirection: 'row',
+                            gap: '4px',
+                          }}
+                        >
                           { org.retired ? <Chip size="small" color="default" variant="outlined" label="Retired" /> : '' }
                           { org.name }
                         </Box>
@@ -272,7 +285,13 @@ function ChplOncOrganizations({ orgType = 'acb' }) {
                   </Card>
                 </Box>
               )}
-            <Box display="flex" flexDirection="column" gap="16px">
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '16px',
+              }}
+            >
               { activeId
                 && (
                   <>

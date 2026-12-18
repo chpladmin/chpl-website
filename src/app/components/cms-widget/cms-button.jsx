@@ -38,7 +38,7 @@ function ChplCmsButton({ listing, size = 'medium' }) {
     <Button
       color="secondary"
       sx={inWidget ? utilStyles.deleteButtonOutlined : undefined}
-      variant="contained"
+      variant="outlined"
       size={size}
       id={`toggle-cms-${listing.id}`}
       onClick={handleClick}
