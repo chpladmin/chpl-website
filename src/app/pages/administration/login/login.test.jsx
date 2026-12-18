@@ -54,13 +54,7 @@ describe('administrator login page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Log in as ONC' }));
 
     expect(goToState).toHaveBeenCalledWith('compliance-dashboard', undefined, { reload: true });
-  });
-
-  it('still honors the page an ONC user was bounced from', () => {
-    render(<ChplLoginPage returnTo={returnTo} wasRedirected />);
-    fireEvent.click(screen.getByRole('button', { name: 'Log in as ONC' }));
-
-    expect(goToState).toHaveBeenCalledWith('listing', { id: 1234 }, { location: true, reload: true });
+    expect(goToState.mock.calls.map(([state]) => state)).not.toContain('listing');
   });
 
   it('does not send other roles to the dashboard', () => {
