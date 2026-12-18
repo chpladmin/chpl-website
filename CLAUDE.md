@@ -123,6 +123,10 @@ Two exceptions keep exact comparisons:
 
 `Dockerfile` is a two-stage build: `yarn build` output (`dist/`) is served by Apache (`httpd:2.4-alpine`) on port 3000, with `apache-config/proxy.conf` handling API proxying in the container.
 
+## Scripts under `.github/` (nightly security scan and automated dependency fixes)
+
+`.github/workflows/nightly-security-scan.yml` and `.github/scripts/` run the nightly Trivy scan and the automated fixes for npm dependency findings. Their tests are **not** in this repository: they are part of the team's internal process, so they live in the private `chpl-documentation` repository (`scripts/nightly-scan-tests/`, which has a README), as does the runbook (`docs/nightly_security_scan.md`). Run them by hand against a `chpl-website` checkout by setting `CHPL_WEBSITE_DIR`; no workflow runs them. Do not add Python tests or Python config to this repository, and keep CVE details out of logs, branch names, commit messages and PR text, because this repository is public.
+
 ## Linting
 
 ESLint config (`.eslintrc`) extends `airbnb` + React/React Hooks recommended rules, uses `babel-eslint` parser. `.eslintignore` excludes generated/legacy files (`cap*.js`, `certid*.js`, `swagger*.js`, `index.constants.js`, `lib/*`, `*.mock.js`). Notable non-default rules: `max-len` is off, `import/order` requires newlines between groups, `react/require-default-props` is off. Webpack itself runs eslint and can fail the build on lint errors depending on severity.
