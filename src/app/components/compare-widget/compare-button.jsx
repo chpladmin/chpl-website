@@ -29,7 +29,7 @@ function ChplCompareButton({ listing }) {
 
   return (
     <Button
-      color="secondary"
+      color="primary"
       sx={inWidget ? utilStyles.deleteButtonOutlined : undefined}
       variant="outlined"
       id={`toggle-compare-${listing.id}`}

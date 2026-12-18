@@ -177,8 +177,8 @@ function ChplSignin({ dispatch }) {
         </Button>
         <Button
           fullWidth
-          color="secondary"
-          variant="contained"
+          color="primary"
+          variant="outlined"
           onClick={forgotPassword}
           endIcon={<HelpOutlineIcon />}
         >

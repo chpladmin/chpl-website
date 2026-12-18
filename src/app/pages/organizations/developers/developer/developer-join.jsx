@@ -236,8 +236,8 @@ function ChplJoinDevelopers({ dispatch }) {
                             <Button
                               onClick={() => addDeveloper(undefined, developer)}
                               disabled={!canAdd(developer)}
-                              color="secondary"
-                              variant="contained"
+                              color="primary"
+                              variant="outlined"
                               endIcon={<AddIcon fontSize="small" />}
                             >
                               Add

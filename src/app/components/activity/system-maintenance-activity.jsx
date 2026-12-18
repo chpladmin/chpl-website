@@ -65,8 +65,8 @@ function ChplSystemMaintenanceActivity({ fetch, title }) {
         <Button
           id="view-system-maintenance-activity"
           aria-label={`Open ${title} Activity dialog`}
-          color="secondary"
-          variant="contained"
+          color="primary"
+          variant="outlined"
           onClick={handleClickOpen}
           endIcon={<TrackChangesOutlined />}
         >

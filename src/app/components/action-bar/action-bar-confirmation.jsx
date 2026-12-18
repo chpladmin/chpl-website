@@ -45,8 +45,8 @@ function ChplActionBarConfirmation(props) {
       <DialogActions sx={{ justifyContent: 'flex-start' }}>
         <Button
           onClick={() => act('no')}
-          color="secondary"
-          variant="contained"
+          color="primary"
+          variant="outlined"
           id="action-confirmation-no"
         >
           No

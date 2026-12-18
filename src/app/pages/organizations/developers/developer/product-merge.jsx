@@ -165,8 +165,8 @@ function ChplProductMerge({ dispatch, product }) {
                         <Button
                           endIcon={<ArrowForward />}
                           size="small"
-                          color="secondary"
-                          variant="contained"
+                          color="primary"
+                          variant="outlined"
                           onClick={() => moveProduct(item, true)}
                         >
                           Move
@@ -196,8 +196,8 @@ function ChplProductMerge({ dispatch, product }) {
                         <Button
                           endIcon={<ArrowBack />}
                           size="small"
-                          color="secondary"
-                          variant="contained"
+                          color="primary"
+                          variant="outlined"
                           onClick={() => moveProduct(item, false)}
                         >
                           Move

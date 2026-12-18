@@ -186,8 +186,8 @@ function ChplChangePassword() {
         </Button>
         <Button
           fullWidth
-          color="secondary"
-          variant="contained"
+          color="primary"
+          variant="outlined"
           onClick={cancel}
           endIcon={<ClearIcon />}
         >

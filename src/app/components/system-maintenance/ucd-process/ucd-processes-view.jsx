@@ -95,8 +95,8 @@ function ChplUcdProcessesView({ dispatch, ucdProcesses: initialUcdProcesses }) {
                 <Button
                   onClick={() => dispatch({ action: 'edit', payload: item })}
                   id={`edit-ucd-process-${item.id}`}
-                  variant="contained"
-                  color="secondary"
+                  variant="outlined"
+                  color="primary"
                   size="small"
                   endIcon={<EditOutlinedIcon />}
                 >

@@ -119,8 +119,8 @@ function ChplQuestionableActivityDetails({ activity }) {
         <Button
           id={`view-activity-details-${activity.id}`}
           aria-label="Open Activity Details dialog"
-          color="secondary"
-          variant="contained"
+          color="primary"
+          variant="outlined"
           onClick={handleClickOpen}
           endIcon={<InfoIcon />}
         >

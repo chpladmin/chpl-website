@@ -196,8 +196,8 @@ function ChplDeveloperSplit({ dispatch }) {
                         <Button
                           endIcon={<ArrowForward />}
                           size="small"
-                          color="secondary"
-                          variant="contained"
+                          color="primary"
+                          variant="outlined"
                           onClick={() => moveProduct(product, true)}
                         >
                           Move
@@ -230,8 +230,8 @@ function ChplDeveloperSplit({ dispatch }) {
                         <Button
                           endIcon={<ArrowBack />}
                           size="small"
-                          color="secondary"
-                          variant="contained"
+                          color="primary"
+                          variant="outlined"
                           onClick={() => moveProduct(product, false)}
                         >
                           Move

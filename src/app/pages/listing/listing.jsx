@@ -235,8 +235,8 @@ function ChplListingPage({ id }) {
             { hasAnyRole(['chpl-admin']) && listing.id >= 10912
               && (
                 <Button
-                  color="secondary"
-                  variant="contained"
+                  color="primary"
+                  variant="outlined"
                   size="small"
                   id={`download-original-csv-${listing.id}`}
                   onClick={downloadOriginalCsv}
@@ -248,8 +248,8 @@ function ChplListingPage({ id }) {
             { canGetCurrentCsv()
               && (
                 <Button
-                  color="secondary"
-                  variant="contained"
+                  color="primary"
+                  variant="outlined"
                   size="small"
                   id={`download-current-csv-${listing.id}`}
                   onClick={downloadCurrentCsv}

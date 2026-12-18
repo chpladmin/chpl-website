@@ -182,8 +182,8 @@ function ChplProductSplit({ dispatch, product }) {
                         <Button
                           endIcon={<ArrowForward />}
                           size="small"
-                          color="secondary"
-                          variant="contained"
+                          color="primary"
+                          variant="outlined"
                           onClick={() => moveVersion(version, true)}
                         >
                           Move
@@ -216,8 +216,8 @@ function ChplProductSplit({ dispatch, product }) {
                         <Button
                           endIcon={<ArrowBack />}
                           size="small"
-                          color="secondary"
-                          variant="contained"
+                          color="primary"
+                          variant="outlined"
                           onClick={() => moveVersion(version, false)}
                         >
                           Move

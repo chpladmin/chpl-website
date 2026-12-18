@@ -263,8 +263,8 @@ function ChplCmsLookup() {
                   <Box sx={styles.tableResultsHeaderContainer}>
                     <ButtonGroup size="small" sx={styles.wrap}>
                       <Button
-                        color="secondary"
-                        variant="contained"
+                        color="primary"
+                        variant="outlined"
                         fullWidth
                         id="download-listing-data"
                         onClick={downloadListingData}

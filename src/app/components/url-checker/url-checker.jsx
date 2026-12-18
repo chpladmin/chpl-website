@@ -181,8 +181,8 @@ function ChplUrlChecker({ dispatch, showResultPopover = true, url = '' }) {
           <Button
             id="view-last-url-result"
             aria-label="View last URL check result"
-            color="secondary"
-            variant="contained"
+            color="primary"
+            variant="outlined"
             onClick={handleViewResult}
             disabled={!urlCheckResponse || isLoading}
             size="small"
