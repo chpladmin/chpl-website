@@ -257,7 +257,9 @@ ticket=$(tr -d '\r\n' < "$OUT/ticket-key.txt")
 step "create branch"
 git_bot checkout -q -b "$ticket" >> "$OUT/git.log" 2>&1 || fail_after_ticket "create branch"
 branch_created=1
-sed -i "s/OCD-nnnn/$ticket/g" "$OUT/changes/commit-message.txt" "$OUT/changes/pr-body.md"
+# The texts are written before the ticket exists, with OCD-nnnn as a placeholder; this puts the real key in the
+# commit message, the PR title and the PR body so the PR links back to Jira.
+sed -i "s/OCD-nnnn/$ticket/g" "$OUT/changes/commit-message.txt" "$OUT/changes/pr-title.txt" "$OUT/changes/pr-body.md"
 
 # package.json was edited before the ticket existed; yarn.lock has to follow it before the commit.
 step "update lockfile"

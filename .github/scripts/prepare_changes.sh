@@ -34,7 +34,7 @@
 #                        (skipped_not_on_staging, skipped_unbumpable), the lockfile check and the build result
 #   changes.diff         the edits as a diff (only when something was applied)
 #   commit-message.txt   neutral commit message, the ticket in the body  (only when something was applied)
-#   pr-title.txt         PR title                                         (only when something was applied)
+#   pr-title.txt         PR title, led by the ticket                                      (only when something was applied)
 #   pr-body.md           neutral PR body listing each bump                (only when something was applied)
 #   build.log            yarn and build output (only when the build ran)
 # The commit message and PR text carry no CVE ids, severities or labels: the repository is public.
@@ -249,7 +249,7 @@ if [ "$edit_count" -gt 0 ]; then
     echo
     echo "$TICKET"
   } > "$OUT_DIR/commit-message.txt"
-  echo "build: Update npm dependencies" > "$OUT_DIR/pr-title.txt"
+  echo "$TICKET: Update npm dependencies" > "$OUT_DIR/pr-title.txt"
   {
     echo "Updates dependency versions."
     echo
