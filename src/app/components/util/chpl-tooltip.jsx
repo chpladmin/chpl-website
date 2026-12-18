@@ -16,23 +16,27 @@ const styles = {
 };
 
 function ChplTooltip(props) {
+  const { slotProps } = props;
+
   /* eslint-disable react/jsx-props-no-spreading */
   return (
     <Tooltip
       arrow
       placement="top"
-      componentsProps={{
-        arrow: { sx: styles.arrow },
-        tooltip: { sx: styles.tooltip },
-      }}
       {...props}
     />
   );
   /* eslint-enable react/jsx-props-no-spreading */
 }
 
+      slotProps={{
+        ...slotProps,
+        arrow: { sx: styles.arrow, ...slotProps?.arrow },
+        tooltip: { sx: styles.tooltip, ...slotProps?.tooltip },
+      }}
 export default ChplTooltip;
 
 ChplTooltip.propTypes = {
+  slotProps: shape({}),
   title: oneOfType([node, string]).isRequired,
 };

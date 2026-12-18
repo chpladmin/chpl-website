@@ -320,7 +320,7 @@ function ChplListingEdit({
                       { idx === 0 && status.status.name === 'Withdrawn by Developer' && <Typography>Be sure this product is not under surveillance or soon to be under surveillance, otherwise use the status &quot;Withdrawn by Developer Under Surveillance/Review&quot;</Typography> }
                       <Tooltip
                         arrow
-                        componentsProps={{ tooltip: { sx: styles.tooltipText } }}
+                        slotProps={{ tooltip: { sx: styles.tooltipText } }}
                         title="Delete"
                       >
                         <IconButton onClick={() => removeStatus(status)} size="large">
@@ -463,7 +463,7 @@ function ChplListingEdit({
                     </Box>
                     <Tooltip
                       arrow
-                      componentsProps={{ tooltip: { sx: styles.tooltipText } }}
+                      slotProps={{ tooltip: { sx: styles.tooltipText } }}
                       title="Delete"
                     >
                       <IconButton onClick={() => removeAtl(atl)} size="large">

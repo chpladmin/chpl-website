@@ -101,7 +101,7 @@ const getDefaultValueEntry = ({ filter, handleFilterToggle }) => filter.values
             edge="start"
             checked={value?.selected || false}
             tabIndex={-1}
-            inputProps={{ 'aria-labelledby': labelId }}
+            slotProps={{ input: { 'aria-labelledby': labelId } }}
           />
         </ListItemIcon>
         <ListItemText id={labelId}>{filter.getLongValueDisplay(value)}</ListItemText>

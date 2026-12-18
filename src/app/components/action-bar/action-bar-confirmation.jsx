@@ -30,7 +30,7 @@ function ChplActionBarConfirmation(props) {
       onClose={() => act('no')}
       aria-labelledby="alert-dialog-title"
       aria-describedby="alert-dialog-description"
-      TransitionComponent={Transition}
+      slots={{ transition: Transition }}
     >
       <DialogTitle id="alert-dialog-title" sx={{ fontWeight: 800, fontSize: '1.5em' }}>
         Confirm

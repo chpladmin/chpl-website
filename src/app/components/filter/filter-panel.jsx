@@ -293,17 +293,6 @@ function ChplFilterPanel({ extraWidth = undefined, width = undefined }) {
         // Everything the panel is sized and filled from stays put until it has finished closing,
         // so the closing animation is not interrupted by the panel changing width or content
         transitionDuration={{ enter: 260, exit: 180 }}
-        TransitionProps={{
-          easing: {
-            enter: theme.transitions.easing.easeOut,
-            exit: theme.transitions.easing.sharp,
-          },
-          onExited: () => {
-            setAnchor(null);
-            setActiveCategoryKey('');
-            setPanelWidth(null);
-          },
-        }}
         anchorOrigin={{
           vertical: 'bottom',
           horizontal: 'right',
@@ -312,16 +301,29 @@ function ChplFilterPanel({ extraWidth = undefined, width = undefined }) {
           vertical: 'top',
           horizontal: 'right',
         }}
-        PaperProps={{
-          sx: {
-            width: width ?? getPanelWidth(panelWidth, extraWidth, isDesktopWidth),
-            maxWidth: 'calc(100vw - 32px)',
-            alignItems: 'center',
-            borderRadius: '0 0 8px 8px',
-            marginTop: '0px',
-            border: `1px solid ${palette.grey}`,
-            boxShadow: 'rgb(149 157 165 / 40%) 0px 6px 16px 6px',
-            backgroundColor: palette.white,
+        slotProps={{
+          transition: {
+            easing: {
+              enter: theme.transitions.easing.easeOut,
+              exit: theme.transitions.easing.sharp,
+            },
+            onExited: () => {
+              setAnchor(null);
+              setActiveCategoryKey('');
+              setPanelWidth(null);
+            },
+          },
+          paper: {
+            sx: {
+              width: width ?? getPanelWidth(panelWidth, extraWidth, isDesktopWidth),
+              maxWidth: 'calc(100vw - 32px)',
+              alignItems: 'center',
+              borderRadius: '0 0 8px 8px',
+              marginTop: '0px',
+              border: `1px solid ${palette.grey}`,
+              boxShadow: 'rgb(149 157 165 / 40%) 0px 6px 16px 6px',
+              backgroundColor: palette.white,
+            },
           },
         }}
       >

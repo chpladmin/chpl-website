@@ -172,7 +172,7 @@ function ChplActionBarMessages({ errors = [], warnings = [] }) {
         open={open}
         onClose={toggleDrawer}
         variant="persistent"
-        PaperProps={{ sx: styles.drawerPaper }}
+        slotProps={{ paper: { sx: styles.drawerPaper } }}
       >
         <CardContent sx={{ ...styles.cardcontentPadding, ...styles.mainCardContent }}>
           <Box sx={styles.stickyWidgetHeader}>

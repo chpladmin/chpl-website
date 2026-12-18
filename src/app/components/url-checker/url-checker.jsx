@@ -195,8 +195,10 @@ function ChplUrlChecker({ dispatch, showResultPopover = true, url = '' }) {
           vertical: 'center',
           horizontal: 'left',
         }}
-        PaperProps={{
-          sx: styles.popoverPaper,
+        slotProps={{
+          paper: {
+            sx: styles.popoverPaper,
+          },
         }}
       >
         { urlCheckResponse && <ChplUrlCheckerResponse response={urlCheckResponse} /> }

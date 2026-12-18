@@ -13,7 +13,7 @@ const styles = {
 };
 
 function ChplTextField(props) {
-  const { type } = props;
+  const { slotProps, type } = props;
 
   /* eslint-disable react/jsx-props-no-spreading */
   return (
@@ -21,11 +21,15 @@ function ChplTextField(props) {
       fullWidth
       variant="outlined"
       size="small"
-      InputLabelProps={{
-        sx: styles.longLabelFix,
-        ...(pickerTypes.includes(type) && { shrink: true }),
-      }}
       {...props}
+      slotProps={{
+        ...slotProps,
+        inputLabel: {
+          sx: styles.longLabelFix,
+          ...(pickerTypes.includes(type) && { shrink: true }),
+          ...slotProps?.inputLabel,
+        },
+      }}
     />
   );
   /* eslint-enable react/jsx-props-no-spreading */
@@ -34,5 +38,6 @@ function ChplTextField(props) {
 export default ChplTextField;
 
 ChplTextField.propTypes = {
+  slotProps: shape({}),
   type: string,
 };
