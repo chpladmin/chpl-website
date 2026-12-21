@@ -542,9 +542,11 @@ function ChplComplaintEdit({ complaint: initialComplaint, dispatch }) {
                 onBlur={formik.handleBlur}
                 error={formik.touched.complaintTypes && !!formik.errors.complaintTypes}
                 helperText={formik.touched.complaintTypes && formik.errors.complaintTypes}
-                SelectProps={{
-                  multiple: true,
-                  renderValue: (selected) => selected.map((value) => complaintTypes.find((item) => item.id === value.id)?.name).join(', '),
+                slotProps={{
+                  select: {
+                    multiple: true,
+                    renderValue: (selected) => selected.map((value) => complaintTypes.find((item) => item.id === value.id)?.name).join(', '),
+                  },
                 }}
               >
                 { complaintTypes.map((item) => (
