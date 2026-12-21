@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Web UI for CHPL (Certified Health IT Product List), a healthit.gov site. A React single-page app routed with @uirouter/react. Yarn 2+ (`packageManager: yarn@4.18.0`) is required — run `corepack enable` if `yarn` isn't already the right version.
+Web UI for CHPL (Certified Health IT Product List), a healthit.gov site. A React single-page app routed with @uirouter/react. Yarn 2+ (the version in `package.json`'s `packageManager` field) is required — run `corepack enable` if `yarn` isn't already the right version.
 
 ## Commands
 
@@ -34,7 +34,7 @@ Two things to know before adding tests:
 - **Name test files `*.test.jsx`, never `*.test.js`.** The `require.context` sweeps in `src/app/pages/*/index.js` match every `.js` file, so a `.test.js` file under those trees would be pulled into the application bundle.
 - **Jest does not inherit `.babelrc`.** That config targets browsers and injects core-js 2 polyfills via `useBuiltIns: usage`; `jest.config.js` supplies its own inline babel config targeting the current node instead. Its `modulePaths` mirrors webpack's `resolve.modules`, so bare imports like `components/util` resolve the same way in tests.
 
-Local backend proxy target defaults to `http://localhost:8181/chpl-service`; requests to `/rest/*` are rewritten and proxied there (or to the DEV env with `--env.useDev`).
+Local backend proxy target defaults to `http://localhost:8181/chpl-service`; requests to `/rest/*` are rewritten and proxied there (or to the DEV env with `--env useDev`).
 
 ## Testing environments
 
@@ -79,7 +79,7 @@ Don't add a `x-wrapper.jsx` that only passes props through to `x.jsx`; `AppWrapp
 
 ### Loading states
 
-Every public-facing page shows a skeleton in its own shape while its data loads. It's built from `ChplSkeletonCard`, `ChplLoadingPage`, `ChplLoadingSection` and `ChplLoadingCards` in `components/util`, and it's never a spinner, a blank page, or shapes inside a real `Card`. A new page or feature that loads data defines its `ChplXLoading` skeleton in its own file, just above the page component. The rules, the components and the react-query v4 gating traps are in `src/app/components/util/LOADING-SKELETONS.md`; follow it.
+Every public-facing page shows a skeleton in its own shape while its data loads. It's built from `ChplSkeletonCard`, `ChplLoadingPage`, `ChplLoadingSection` and `ChplLoadingCards` in `components/util`, and it's never a spinner or a blank page. Loose shapes go inside a real `Card` only when its header is static text: the header stays real and the shapes stand in for its contents. Otherwise the card is drawn as a `ChplSkeletonCard`. A new page or feature that loads data defines its `ChplXLoading` skeleton in its own file, just above the page component. The rules, the components and the react-query v4 gating traps are in `src/app/components/util/LOADING-SKELETONS.md`; follow it.
 
 ### Provider stack
 
@@ -122,6 +122,10 @@ Two exceptions keep exact comparisons:
 
 `Dockerfile` is a two-stage build: `yarn build` output (`dist/`) is served by Apache (`httpd:2.4-alpine`) on port 3000, with `apache-config/proxy.conf` handling API proxying in the container.
 
+## Scripts under `.github/` (nightly security scan and automated dependency fixes)
+
+`.github/workflows/nightly-security-scan.yml` and `.github/scripts/` run the nightly Trivy scan and the automated fixes for npm dependency findings. Their tests are **not** in this repository: they are part of the team's internal process, so they live in the private `chpl-documentation` repository (`scripts/nightly-scan-tests/`, which has a README), as does the runbook (`docs/nightly_security_scan.md`). Run them by hand against a `chpl-website` checkout by setting `CHPL_WEBSITE_DIR`; no workflow runs them. Do not add Python tests or Python config to this repository, and keep CVE details out of logs, branch names, commit messages and PR text, because this repository is public.
+
 ## Linting
 
 ESLint config (`.eslintrc`) extends `airbnb` + React/React Hooks recommended rules, uses `babel-eslint` parser. `.eslintignore` excludes generated/legacy files (`cap*.js`, `certid*.js`, `swagger*.js`, `index.constants.js`, `lib/*`, `*.mock.js`). Notable non-default rules: `max-len` is off, `import/order` requires newlines between groups, `react/require-default-props` is off. Webpack itself runs eslint and can fail the build on lint errors depending on severity.
@@ -129,7 +133,7 @@ ESLint config (`.eslintrc`) extends `airbnb` + React/React Hooks recommended rul
 ### Import order in .jsx files
 
 Group imports into three blocks, separated by a blank line, in this order:
-1. External packages (`react`, `react-redux`, `axios-jwt`, `@material-ui/core`, ...).
+1. External packages (`react`, `react-redux`, `axios-jwt`, `@mui/material`, ...).
 2. Relative imports (`./`, `../`) — there aren't many of these; they're typically co-located files or a subfolder of the importing file.
 3. Bare imports resolved from `src/app` as root (e.g. `api/acbs`, `components/util`, `shared/contexts`, `services/analytics.service`), alphabetized by path, e.g. `api/acbs` before `components/util` before `shared/contexts`.
 
@@ -138,17 +142,17 @@ Within any named (non-default) import, alphabetize the imported names, e.g. `imp
 Keep up to three names on one line. From four names, the point where the airbnb `object-curly-newline` rule requires wrapping, put **every name on its own line**, with a trailing comma, rather than several to a line:
 
 ```
-import { Box, Container } from '@material-ui/core';
+import { Box, Container } from '@mui/material';
 
 import {
   Box,
   Container,
   Drawer,
   Table,
-} from '@material-ui/core';
+} from '@mui/material';
 ```
 
-not `import {⏎  Box, Container, Drawer, Table,⏎} from '@material-ui/core';`. The same goes for a default plus named import (`import React, {⏎  useEffect,⏎  useMemo,⏎  …⏎} from 'react';`) and for `export { … } from`. An import of three names or fewer stays on one line even though lint would allow wrapping it. No lint rule enforces any of this, so apply it by hand. Existing code doesn't follow it everywhere yet: convert the imports in files a change already touches, but don't reformat untouched files just for this.
+not `import {⏎  Box, Container, Drawer, Table,⏎} from '@mui/material';`. The same goes for a default plus named import (`import React, {⏎  useEffect,⏎  useMemo,⏎  …⏎} from 'react';`) and for `export { … } from`. An import of three names or fewer stays on one line even though lint would allow wrapping it. No lint rule enforces any of this, so apply it by hand. Existing code doesn't follow it everywhere yet: convert the imports in files a change already touches, but don't reformat untouched files just for this.
 
 ## Commits
 
@@ -238,7 +242,7 @@ Every test case document opens with this table, before any other content. It has
 Fill in these rows when drafting, and leave the rest blank for people to complete later:
 
 - **User Story in JIRA**: the current branch name (`git branch --show-current`).
-- **Repository**: the repository the test cases are written for, e.g. `chpl-website` for changes to the CHPL website. Use the project's name, not the owner of whichever fork the remotes point at.
+- **Repository**: the repository the test cases are written for, e.g. `chpl-website` for changes to the CHPL website. Use the project's name, not the owner of whichever fork the remotes point at. For a combined document (see "Cross-repo features" below), list every repository with commits on the branch, comma-separated, in the order `chpl-website, chpl-api, chpl-data-model`.
 - **Change type**: one line summing up the branch's commits, phrased like the description half of a PR title (see "Pull requests"). Leave out the ticket; it's already in the first row.
 - **TC Written by**: `Claude (AI draft) /`. Keep the trailing `/`; the human reviewer adds their name after it.
 - **Feature Developer**: the full name of every human who authored commits on the branch, comma-separated. Claude `Co-Authored-By:` trailers don't count. If an author is recorded under a username rather than a full name, ask.
@@ -269,3 +273,15 @@ Fill in the first six with your best guess, and leave the last two (Test Result,
 - **Expected Result**: what the tester should see, as an unnumbered `•` list separated by `<br>`, each item naming the step it applies to: `• Step 2: the widget opens listing all three<br>• Step 3: the compare page opens`.
 
 A section can keep a short introduction above its table for shared, non-role setup, such as "Have listings in both widgets."
+
+### Cross-repo features
+
+When a feature's branch has commits in more than one of `chpl-website`, `chpl-api` and `chpl-data-model`, write one combined test case document for the whole feature, not one per repository. Its Change type and Feature Developer rows cover the branch's commits in every repository.
+
+Test each behaviour once:
+
+- Test through the website whatever the website can do; that also exercises the API behind it.
+- Use Postman rows for API behaviour the website can't reach: validations that the website's form validation or controls stop it from sending, and endpoints, fields or roles the website doesn't use. Give the method and path in Test Steps, the headers and request body in Test Data / Notes, and the status code and error text in Expected Result. Never put an API key, token or password in the document.
+- Test data-model changes through the website or API features that use the data. Add a data-model section only for a visible outcome nothing else covers, such as migrated data.
+
+Organize the sections by behaviour, not by repository, and group the Postman rows in their own section.
