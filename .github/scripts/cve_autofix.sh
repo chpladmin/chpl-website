@@ -246,10 +246,10 @@ jq_text --slurpfile changes "$(native_path "$OUT/changes/changes.json")" \
 
 step "create ticket"
 if ! "$HERE/create_ticket.sh" --draft "$OUT/ticket-draft.json" --run-url "$RUN_URL" --out "$OUT/ticket-key.txt"; then
-  # The key file exists when the ticket was created but could not be linked to the run.
+  # The key file exists when the ticket was created but could not be labelled or linked to the run.
   [ -s "$OUT/ticket-key.txt" ] || fail_before_ticket "create ticket"
   ticket=$(tr -d '\r\n' < "$OUT/ticket-key.txt")
-  fail_after_ticket "link ticket to run"
+  fail_after_ticket "label and link ticket"
 fi
 ticket=$(tr -d '\r\n' < "$OUT/ticket-key.txt")
 
