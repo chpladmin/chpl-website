@@ -23,6 +23,7 @@ jest.mock('components/login/login', () => function ChplLogin({ dispatch = () => 
   const mockReact = jest.requireActual('react');
   return mockReact.createElement('div', { 'data-testid': 'login' }, [
     mockReact.createElement('button', { key: 'in', type: 'button', onClick: () => dispatch('loggedIn') }, 'Log in'),
+    mockReact.createElement('button', { key: 'onc', type: 'button', onClick: () => dispatch('loggedIn', { role: 'chpl-onc' }) }, 'Log in as ONC'),
     mockReact.createElement('button', { key: 'force', type: 'button', onClick: () => dispatch('forceChangePassword') }, 'Force change'),
   ]);
 });
@@ -37,6 +38,13 @@ const resetAndShowSignIn = () => {
 describe('forgot password page', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+  });
+
+  it('sends an ONC user to the Compliance Dashboard once signed in', () => {
+    resetAndShowSignIn();
+    fireEvent.click(screen.getByRole('button', { name: 'Log in as ONC' }));
+
+    expect(goToState).toHaveBeenCalledWith('compliance-dashboard');
   });
 
   it('opens on the reset form with the token from the link', () => {

@@ -95,7 +95,7 @@ function ChplForceChangePassword({ dispatch, sessionId, userName }) {
           category: 'Authentication',
           group: response.user.role,
         });
-        dispatch({ action: 'loggedIn' });
+        dispatch({ action: 'loggedIn', payload: { user: response.user } });
       },
       onError: (error) => {
         console.error(error);
