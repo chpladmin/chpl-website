@@ -187,6 +187,9 @@ fail_after_ticket() {
   outcome=failed
   failed_step=$1
   echo "failed: $1"
+  case $1 in
+    "create branch"|commit|"push branch"|"merge to development"|"push to development") show_git_output "$OUT/git.log" ;;
+  esac
   local text="The automated dependency update stopped at this step: $1."$'\n'"Run: $RUN_URL"
   [ -z "$pr_url" ] || text+=$'\n'"Pull request: $pr_url"
   jira_add_label "$ticket" cve-automation-failed || echo "could not label the ticket (HTTP $JIRA_STATUS)"

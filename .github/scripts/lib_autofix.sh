@@ -77,6 +77,17 @@ jira_add_label() {
   [ "$JIRA_STATUS" = 204 ]
 }
 
+# show_git_output FILE: prints the last lines git wrote to FILE, for a failed git step. The workflow
+# log is public, so credentials in URLs and anything that looks like a CVE id are masked; git's own
+# messages name branches, files and refs, never findings.
+show_git_output() {
+  [ -s "$1" ] || return 0
+  echo "git said (last lines):"
+  tail -n 15 "$1" | tr -d '\r' \
+    | sed -E 's|(https?://)[^/@[:space:]]*@|\1***@|g; s/CVE-[0-9]+-[0-9]+/CVE-***/g' \
+    | cut -c1-200 | sed 's/^/  /'
+}
+
 # jira_transition_id KEY NAME: prints the id of the transition called NAME (any case) that the
 # ticket offers right now; fails when there is none. Ids belong to the workflow, so they are looked up.
 jira_transition_id() {
