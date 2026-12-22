@@ -1,5 +1,32 @@
 # Release Notes
 
+## Version 14.14.2
+_22 December 2026_
+
+### Bug Fixes
+* Hide the empty actions strip on every result card that has no actions
+* Pluralize the SVAPs page title
+* Reset to the default filters from the no results message, link the System Maintenance home items and pluralize SVAPs
+* Keep the Add, download and notification buttons on System Maintenance and Jobs pages when a search has no results
+
+### User Interface Updates
+* Show the Edit action beside the details on Currently Scheduled Reports
+* Show Types of Reports and Currently Scheduled Reports as cards with labeled Edit and Schedule buttons
+* Align the CMS EHR Certification ID with Product Name on the CMS ID Reverse Lookup results
+* Show report types and CMS ID lookup results as cards, with skeletons shaped like them
+* Stick and fade the results header on System Maintenance and Jobs pages without a search bar
+* Keep the search bar sticky on Optional Standards, SVAP and Test Tools
+* Keep History and Add, hide the empty divider and stick the header on System Maintenance and Jobs results
+* Show the empty state and a consistent sticky header on System Maintenance and Jobs pages
+* Stop showing (c)(4) on CQM panel after it is removed
+* Give System Maintenance and Jobs pages a shared bordered results header
+* Show search result actions below the details at natural width
+
+### Flagged User Interface Updates
+* Hide Risk Management Summary Information when the HTI-5 ERD flag is on
+
+---
+
 ## Version 14.14.1
 _7 December 2026_
 
