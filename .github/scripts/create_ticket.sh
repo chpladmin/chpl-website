@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Creates the Jira ticket from a draft, labels it and links it to the workflow run (OCD-5609).
+# Creates the Jira ticket from a draft, labels it, links it to the workflow run and moves it to In
+# Progress (OCD-5609).
 #
 # The OCD create screen has no Labels field, so the labels in the draft are not sent with the
 # create; they are added to the new ticket afterwards, through the edit call.
@@ -101,4 +102,12 @@ case $JIRA_STATUS in
   200|201) echo "linked to the run" ;;
   *) echo "link failed: HTTP $JIRA_STATUS"; status=1 ;;
 esac
+# The ticket is picked up as soon as it exists. A ticket left where it was is only untidy, so this
+# never fails the script.
+if jira_start_work "$key"; then
+  echo "moved to In Progress"
+else
+  echo "could not move the ticket to In Progress"
+fi
+
 exit $status

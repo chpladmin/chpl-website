@@ -77,6 +77,35 @@ jira_add_label() {
   [ "$JIRA_STATUS" = 204 ]
 }
 
+# jira_transition_id KEY NAME: prints the id of the transition called NAME (any case) that the
+# ticket offers right now; fails when there is none. Ids belong to the workflow, so they are looked up.
+jira_transition_id() {
+  local id
+  jira_request GET "/rest/api/2/issue/$1/transitions"
+  [ "$JIRA_STATUS" = 200 ] || return 1
+  id=$(jq_text -r --arg name "$2" \
+         '[.transitions[]? | select((.name | ascii_downcase) == ($name | ascii_downcase)) | .id][0] // empty' \
+         "$(native_path "$JIRA_BODY_FILE")") || return 1
+  [ -n "$id" ] || return 1
+  printf '%s' "$id"
+}
+
+# jira_transition KEY NAME: returns 0 when Jira accepted the transition (it answers 204).
+jira_transition() {
+  local id
+  id=$(jira_transition_id "$1" "$2") || return 1
+  jq -n --arg id "$id" '{transition: {id: $id}}' | tr -d '\r' > "$JIRA_TMP/transition.json"
+  jira_request POST "/rest/api/2/issue/$1/transitions" "$JIRA_TMP/transition.json"
+  [ "$JIRA_STATUS" = 204 ]
+}
+
+# jira_start_work KEY: moves the ticket to In Progress. When the ticket does not offer In Progress
+# from its current status, it goes to To Do first.
+jira_start_work() {
+  jira_transition "$1" "In Progress" && return 0
+  jira_transition "$1" "To Do" && jira_transition "$1" "In Progress"
+}
+
 # jira_add_comment KEY TEXT: returns 0 when Jira accepted the comment (it answers 201).
 jira_add_comment() {
   jq -n --arg body "$2" '{body: $body}' | tr -d '\r' > "$JIRA_TMP/comment.json"
