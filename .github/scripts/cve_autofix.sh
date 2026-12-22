@@ -293,6 +293,14 @@ pr_url=$(tail -n 1 <<< "$pr_url" | tr -d '\r')
 [ "$build_ok" = 1 ] || fail_after_ticket "build and tests"
 
 step "merge to development"
+# The build and tests can leave tracked files (yarn.lock was one) modified after the commit, and git
+# will not switch branches over them. The branch is committed and pushed, so those changes are
+# dropped. Only the file names and line counts are printed, never the changes.
+if [ -n "$(git_bot status --porcelain --untracked-files=no 2>> "$OUT/git.log")" ]; then
+  echo "dropping changes the build left in tracked files:"
+  git_bot diff --stat 2>> "$OUT/git.log" | tr -d '\r' | cut -c1-120 | sed 's/^/  /'
+  git_bot checkout -q -- . >> "$OUT/git.log" 2>&1 || fail_after_ticket "merge to development"
+fi
 { git_bot fetch -q "$REMOTE" "$DEV_BRANCH" && git_bot checkout -q -B "$DEV_BRANCH" "$REMOTE/$DEV_BRANCH"; } \
   >> "$OUT/git.log" 2>&1 || fail_after_ticket "merge to development"
 if ! git_bot merge -q --no-edit "$ticket" >> "$OUT/git.log" 2>&1; then
