@@ -55,6 +55,11 @@ rm -f "$OUT"
 jira_request POST /rest/api/2/issue "$DRAFT"
 if [ "$JIRA_STATUS" != 201 ]; then
   echo "ticket creation failed: HTTP $JIRA_STATUS" >&2
+  # Jira's 400 names the fields it refused under "errors". Only those names are printed, and only
+  # when they look like field ids; the messages can quote the ticket content, so they never are.
+  rejected=$(jq_text -r '(.errors // {}) | keys | map(select(test("^[A-Za-z0-9_]{1,64}$"))) | join(",")' \
+               "$(native_path "$JIRA_BODY_FILE")" 2>/dev/null) || rejected=
+  [ -z "$rejected" ] || echo "fields refused by Jira: $rejected" >&2
   exit 1
 fi
 key=$(jq_text -r '.key // empty' "$(native_path "$JIRA_BODY_FILE")")
