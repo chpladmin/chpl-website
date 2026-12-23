@@ -45,7 +45,7 @@ const getRelatives = (source, user, isParent, listings) => listings.map((listing
 // Laid out as for a listing without ICS relatives, so there's no family diagram
 function ChplAdditionalInformationLoading() {
   return (
-    <Box gap="8px" display="flex" flexDirection="column">
+    <Box sx={{ gap: '8px', display: 'flex', flexDirection: 'column' }}>
       <Card>
         <CardHeader title="Certification History" />
         <CardContent>

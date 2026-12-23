@@ -119,7 +119,7 @@ describe('the surveillance data form', () => {
 
     expect(screen.getByRole('status')).toHaveTextContent(/^Loading surveillance data form$/);
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
-    const k1 = screen.getByRole('checkbox', { name: '§170.523(k)(1) Reviewed: Yes' });
+    const k1 = screen.getByRole('switch', { name: '§170.523(k)(1) Reviewed: Yes' });
     expect(k1).toBeChecked();
     expect(k1).toBeDisabled();
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
@@ -129,6 +129,6 @@ describe('the surveillance data form', () => {
     renderWith(<ChplQuarterEditListingSurveillanceData surveillance={surveillance} reportId={1} dispatch={jest.fn()} />);
 
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: '§170.523(k)(1) Reviewed: Yes' })).toBeEnabled();
+    expect(screen.getByRole('switch', { name: '§170.523(k)(1) Reviewed: Yes' })).toBeEnabled();
   });
 });
