@@ -23,7 +23,12 @@ import CloudDownloadOutlinedIcon from '@mui/icons-material/CloudDownloadOutlined
 import CompareArrowsIcon from '@mui/icons-material/CompareArrows';
 import DeleteIcon from '@mui/icons-material/Delete';
 import FileCopyOutlinedIcon from '@mui/icons-material/FileCopyOutlined';
-import { func, number } from 'prop-types';
+import {
+  arrayOf,
+  bool,
+  func,
+  object,
+} from 'prop-types';
 import { useDispatch, useSelector } from 'react-redux';
 
 import ChplCmsDisplayProgressBar from './cms-display-progress-bar';
@@ -32,7 +37,12 @@ import createPdf from './cms-pdf';
 import { useFetchCmsIdAnalysis, useFetchCmsIdPdf, usePostCreateCmsId } from 'api/cms';
 import { openWidget } from 'components/action-widget/widget.slice';
 import { clearCmsListings, removeCmsListing, setCompareListings } from 'components/browser/browserInfo.slice';
-import { ChplEllipsis, ChplLink, ChplTooltip } from 'components/util';
+import {
+  ChplEllipsis,
+  ChplLink,
+  ChplSkeletonGate,
+  ChplTooltip,
+} from 'components/util';
 import { eventTrack } from 'services/analytics.service';
 import { compareStrings } from 'services/sort.service';
 import { FlagContext } from 'shared/contexts';
@@ -257,26 +267,6 @@ const styles = {
 // Each block takes the same space as the part of ChplCmsDisplay it stands in
 // for, but only as shapes: no header border, grey year box or chip outlines
 const loadingStyles = {
-  header: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: '8px',
-    minHeight: '52px',
-    marginLeft: '-8px',
-    marginRight: '-8px',
-    marginBottom: '16px',
-    padding: '4px 4px 4px 8px',
-  },
-  yearSelector: {
-    width: '100%',
-    padding: '8px 16px',
-    marginTop: '-8px',
-    marginBottom: '8px',
-  },
-  validation: {
-    marginTop: '8px',
-  },
   // Same spacing and bar size as ChplCmsDisplayProgressBar
   progress: {
     display: 'flex',
@@ -292,46 +282,67 @@ const loadingStyles = {
     gap: '4px',
     paddingBottom: '8px',
   },
-  chips: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '8px',
-    marginTop: '8px',
-    marginBottom: '8px',
-  },
-  buttons: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '6px',
-    marginTop: '8px',
-  },
-  secondaryButtons: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    gap: '8px',
-  },
+};
+
+function ChplCmsWidgetHeader({ onClose }) {
+  return (
+    <Box sx={styles.stickyWidgetHeader}>
+      <Typography variant="h2">
+        CMS Certification ID Creator
+      </Typography>
+      <ChplTooltip placement="bottom" title="Close CMS Certification ID Creator">
+        <IconButton aria-label="Close widget" onClick={onClose} size="small">
+          <CloseIcon />
+        </IconButton>
+      </ChplTooltip>
+    </Box>
+  );
+}
+
+ChplCmsWidgetHeader.propTypes = {
+  onClose: func.isRequired,
+};
+
+function ChplCmsProductChips({ disabled = false, listings, onDelete }) {
+  return (
+    <Box sx={styles.chipContainer}>
+      { [...listings].sort((a, b) => compareStrings(a.name, b.name))
+        .map((listing) => (
+          <Chip
+            sx={styles.productChips}
+            color="primary"
+            variant="outlined"
+            key={listing.id}
+            label={<ChplEllipsis text={listing.name} />}
+            onDelete={() => onDelete(listing)}
+            disabled={disabled}
+          />
+        ))}
+    </Box>
+  );
+}
+
+ChplCmsProductChips.propTypes = {
+  disabled: bool,
+  listings: arrayOf(object).isRequired, // eslint-disable-line react/forbid-prop-types
+  onDelete: func,
 };
 
 const criteriaWidths = ['85%', '70%', '78%'];
 
-// The whole widget while the analysis for the selected products loads, so
-// nothing real appears until it can all appear together. `products` is how
-// many products are selected, which is known before the analysis is.
-function ChplCmsDisplayLoading({ products = 1 }) {
+// The widget while the analysis for the selected products loads: the real
+// header, section labels, product chips, buttons and help, with shapes for the
+// validation. The selected products are known before their analysis is, so
+// their chips are real, but disabled, like the buttons, until it arrives
+function ChplCmsDisplayLoading({ listings, onClose }) {
   return (
-    <Box role="status" aria-live="polite">
-      <Box component="span" sx={utilStyles.visuallyHidden}>Loading CMS ID analysis</Box>
+    <>
+      <Box component="span" sx={utilStyles.visuallyHidden} role="status" aria-live="polite">Loading CMS ID analysis</Box>
+      <ChplCmsWidgetHeader onClose={onClose} />
+      <Box sx={{ marginTop: '8px' }}>
+        <Typography sx={styles.sectionLabelFontWeight800}>Validation</Typography>
+      </Box>
       <Box aria-hidden="true">
-        <Box sx={loadingStyles.header}>
-          <Skeleton variant="text" width="70%" height="36px" />
-          <Skeleton variant="circular" width="28px" height="28px" />
-        </Box>
-        <Box sx={loadingStyles.yearSelector}>
-          <Skeleton variant="text" width="100%" height="32px" />
-        </Box>
-        <Box sx={loadingStyles.validation}>
-          <Skeleton variant="text" width="30%" height="24px" />
-        </Box>
         <Box sx={loadingStyles.progress}>
           <Skeleton variant="rectangular" width="150px" height="16px" sx={{ borderRadius: '8px', flexShrink: 0 }} />
           <Skeleton variant="text" width="35%" height="28px" />
@@ -342,27 +353,50 @@ function ChplCmsDisplayLoading({ products = 1 }) {
             <Skeleton key={width} variant="text" width={width} height="20px" />
           ))}
         </Box>
-        <Skeleton variant="text" width="40%" height="24px" />
-        <Box sx={loadingStyles.chips}>
-          {[...Array(products)].map((_product, idx) => (
-            // eslint-disable-next-line react/no-array-index-key
-            <Skeleton key={idx} variant="rounded" height="32px" sx={{ borderRadius: '16px' }} />
-          ))}
-        </Box>
-        <Box sx={loadingStyles.buttons}>
-          <Skeleton variant="rectangular" height="36px" sx={{ borderRadius: '4px' }} />
-          <Box sx={loadingStyles.secondaryButtons}>
-            <Skeleton variant="rectangular" height="36px" sx={{ borderRadius: '4px', flex: 1 }} />
-            <Skeleton variant="rectangular" height="36px" sx={{ borderRadius: '4px', flex: 1 }} />
-          </Box>
+      </Box>
+      <Divider />
+      <Typography sx={styles.sectionLabelFontWeight800}>Product Selected</Typography>
+      <ChplCmsProductChips listings={listings} onDelete={() => {}} disabled />
+      <Divider />
+      <Box sx={styles.buttonContainer}>
+        <Button
+          fullWidth
+          color="primary"
+          variant="contained"
+          disabled
+          endIcon={<ArrowForwardIcon />}
+        >
+          Create Certification ID
+        </Button>
+        <Box sx={styles.secondaryButtonContainer}>
+          <Button
+            fullWidth
+            color="primary"
+            variant="outlined"
+            disabled
+            endIcon={<CompareArrowsIcon />}
+          >
+            Compare All
+          </Button>
+          <Button
+            fullWidth
+            variant="outlined"
+            disabled
+            endIcon={<DeleteIcon />}
+            sx={styles.deleteButtonOutlined}
+          >
+            Remove All
+          </Button>
         </Box>
       </Box>
-    </Box>
+      <ChplCmsWidgetHelpFooter />
+    </>
   );
 }
 
 ChplCmsDisplayLoading.propTypes = {
-  products: number,
+  listings: arrayOf(object).isRequired, // eslint-disable-line react/forbid-prop-types
+  onClose: func.isRequired,
 };
 
 function ChplCmsDisplay({ onClose }) {
@@ -497,26 +531,9 @@ function ChplCmsDisplay({ onClose }) {
 
   // Each change to the selected products is a new query, and nothing real
   // appears until its analysis does; the analysis still in state is stale
-  if (isLoadingAnalysis) {
-    return (
-      <CardContent sx={[styles.cardcontentPadding, styles.mainCardContent]}>
-        <ChplCmsDisplayLoading products={listings.length} />
-      </CardContent>
-    );
-  }
-
-  return (
+  const renderDisplay = () => (
     <CardContent sx={[styles.cardcontentPadding, styles.mainCardContent]}>
-      <Box sx={styles.stickyWidgetHeader}>
-        <Typography variant="h2">
-          CMS Certification ID Creator
-        </Typography>
-        <ChplTooltip placement="bottom" title="Close CMS Certification ID Creator">
-          <IconButton aria-label="Close widget" onClick={onClose} size="small">
-            <CloseIcon />
-          </IconButton>
-        </ChplTooltip>
-      </Box>
+      <ChplCmsWidgetHeader onClose={onClose} />
       { idAnalysis.ehrCertificationId
         && (
           <>
@@ -658,19 +675,7 @@ function ChplCmsDisplay({ onClose }) {
         )}
       <Divider />
       <Typography sx={styles.sectionLabelFontWeight800}>Product Selected</Typography>
-      <Box sx={styles.chipContainer}>
-        { [...listings].sort((a, b) => compareStrings(a.name, b.name))
-          .map((listing) => (
-            <Chip
-              sx={styles.productChips}
-              color="primary"
-              variant="outlined"
-              key={listing.id}
-              label={<ChplEllipsis text={listing.name} />}
-              onDelete={() => dispatch(removeCmsListing(listing))}
-            />
-          ))}
-      </Box>
+      <ChplCmsProductChips listings={listings} onDelete={(listing) => dispatch(removeCmsListing(listing))} />
       { (isFetching || isCreatingCmsId || isDownloading)
         && (
           <Box sx={styles.loadingOverlay}>
@@ -732,6 +737,19 @@ function ChplCmsDisplay({ onClose }) {
       </Box>
       <ChplCmsWidgetHelpFooter />
     </CardContent>
+  );
+
+  return (
+    <ChplSkeletonGate
+      isLoading={isLoadingAnalysis}
+      skeleton={(
+        <CardContent sx={[styles.cardcontentPadding, styles.mainCardContent]}>
+          <ChplCmsDisplayLoading listings={listings} onClose={onClose} />
+        </CardContent>
+      )}
+    >
+      { renderDisplay }
+    </ChplSkeletonGate>
   );
 }
 

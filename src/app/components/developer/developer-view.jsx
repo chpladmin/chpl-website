@@ -12,6 +12,7 @@ import {
   CardHeader,
   Typography,
 } from '@mui/material';
+import Skeleton from '@mui/material/Skeleton';
 import {
   Timeline,
   TimelineConnector,
@@ -186,6 +187,96 @@ const getStatusData = (statuses) => {
         )}
     </Box>
   );
+};
+
+// Skeleton for the developer card: the real labels, with shapes for the name,
+// the History button and the values. It assumes an active developer, so there's
+// no Status, and shows the real buttons the user would get, disabled. Split
+// assumes the developer has at least 2 products
+function ChplDeveloperViewLoading({
+  canEdit = false,
+  canJoin = false,
+  canSplit = false,
+  canSubmitDemographics = false,
+}) {
+  const field = (label, lines = 1) => (
+    <Typography variant="body1" component="div" gutterBottom>
+      <strong>{ label }</strong>
+      {[...Array(lines)].map((_line, idx) => (
+        // eslint-disable-next-line react/no-array-index-key
+        <Skeleton key={idx} variant="text" width={idx === 0 ? '70%' : '50%'} aria-hidden="true" />
+      ))}
+    </Typography>
+  );
+
+  return (
+    <Card>
+      <CardHeader
+        title={(
+          <Box sx={styles.headerContainer} aria-hidden="true">
+            <Skeleton variant="text" width="60%" />
+            { canEdit
+              && <Skeleton variant="rectangular" width="90px" height="30px" sx={{ borderRadius: '4px' }} />}
+          </Box>
+        )}
+        component="div"
+        sx={styles.developerHeader}
+      />
+      <CardContent sx={styles.content}>
+        <div>
+          { field('Developer code') }
+          <br />
+          { field('Contact', 3) }
+        </div>
+        <div>
+          { field('Self-developer') }
+          <br />
+          { field('Address', 2) }
+        </div>
+        <Box sx={styles.fullWidth}>
+          { field('Website') }
+        </Box>
+      </CardContent>
+      { (canEdit || canSubmitDemographics || canSplit || canJoin)
+        && (
+          <CardActions>
+            <ButtonGroup color="primary">
+              { canEdit
+                && (
+                  <Button variant="contained" aria-label="Edit developer information" disabled>
+                    <EditOutlinedIcon />
+                  </Button>
+                )}
+              { canSubmitDemographics
+                && (
+                  <Button variant="contained" disabled>
+                    Submit Demographics Change
+                  </Button>
+                )}
+              { canSplit
+                && (
+                  <Button variant="outlined" aria-label="Split developer" disabled>
+                    <CallSplitIcon />
+                  </Button>
+                )}
+              { canJoin
+                && (
+                  <Button variant="outlined" aria-label="Join developer" disabled>
+                    <CallMergeIcon />
+                  </Button>
+                )}
+            </ButtonGroup>
+          </CardActions>
+        )}
+    </Card>
+  );
+}
+
+ChplDeveloperViewLoading.propTypes = {
+  canEdit: bool,
+  canJoin: bool,
+  canSplit: bool,
+  canSubmitDemographics: bool,
 };
 
 function ChplDeveloperView(props) {
@@ -424,6 +515,7 @@ function ChplDeveloperView(props) {
 }
 
 export default ChplDeveloperView;
+export { ChplDeveloperViewLoading };
 
 ChplDeveloperView.propTypes = {
   canEdit: func.isRequired,

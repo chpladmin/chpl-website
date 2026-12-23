@@ -9,7 +9,7 @@ import {
 import SendIcon from '@mui/icons-material/Send';
 import SubscriptionsTwoToneIcon from '@mui/icons-material/SubscriptionsTwoTone';
 import { useSelector } from 'react-redux';
-import { number } from 'prop-types';
+import { node, number } from 'prop-types';
 import { useFormik } from 'formik';
 import * as yup from 'yup';
 import { useSnackbar } from 'notistack';
@@ -24,6 +24,31 @@ const validationSchema = yup.object({
     .required('Email is required')
     .email('Email format is invalid'),
 });
+
+function ChplSubscribeCard({ children }) {
+  return (
+    <Card>
+      <CardContent>
+        <Box display="flex" flexDirection="column" gap="8px">
+          <Box display="flex" flexDirection="row" gap="8px">
+            <SubscriptionsTwoToneIcon fontSize="large" color="primary" />
+            <Typography variant="h5">
+              <strong>Want Updates?</strong>
+            </Typography>
+          </Box>
+          <Typography variant="body2">
+            Keep up-to-date with significant changes to this Listing on the CHPL
+          </Typography>
+          { children }
+        </Box>
+      </CardContent>
+    </Card>
+  );
+}
+
+ChplSubscribeCard.propTypes = {
+  children: node.isRequired,
+};
 
 function ChplSubscribe({ subscribedObjectTypeId, subscribedObjectId }) {
   const user = useSelector((state) => state.userInfo.user);
@@ -75,46 +100,58 @@ function ChplSubscribe({ subscribedObjectTypeId, subscribedObjectId }) {
   });
 
   return (
-    <Card>
-      <CardContent>
-        <Box display="flex" flexDirection="column" gap="8px">
-          <Box display="flex" flexDirection="row" gap="8px">
-            <SubscriptionsTwoToneIcon fontSize="large" color="primary" />
-            <Typography variant="h5">
-              <strong>Want Updates?</strong>
-            </Typography>
-          </Box>
-          <Typography variant="body2">
-            Keep up-to-date with significant changes to this Listing on the CHPL
-          </Typography>
-          <ChplTextField
-            id="email"
-            name="email"
-            label="Enter Email"
-            required
-            value={formik.values.email}
-            onChange={formik.handleChange}
-            onBlur={formik.handleBlur}
-            error={formik.touched.email && !!formik.errors.email}
-            helperText={formik.touched.email && formik.errors.email}
-          />
-          <Button
-            size="small"
-            color="primary"
-            variant="outlined"
-            onClick={subscribe}
-            endIcon={<SendIcon fontSize="small" />}
-            disabled={isSubscribing || !formik.values.email}
-          >
-            Subscribe
-          </Button>
-        </Box>
-      </CardContent>
-    </Card>
+    <ChplSubscribeCard>
+      <ChplTextField
+        id="email"
+        name="email"
+        label="Enter Email"
+        required
+        value={formik.values.email}
+        onChange={formik.handleChange}
+        onBlur={formik.handleBlur}
+        error={formik.touched.email && !!formik.errors.email}
+        helperText={formik.touched.email && formik.errors.email}
+      />
+      <Button
+        size="small"
+        color="primary"
+        variant="outlined"
+        onClick={subscribe}
+        endIcon={<SendIcon fontSize="small" />}
+        disabled={isSubscribing || !formik.values.email}
+      >
+        Subscribe
+      </Button>
+    </ChplSubscribeCard>
+  );
+}
+
+function ChplSubscribeLoading() {
+  return (
+    <ChplSubscribeCard>
+      <ChplTextField
+        id="email-loading"
+        name="email"
+        label="Enter Email"
+        required
+        disabled
+        value=""
+      />
+      <Button
+        size="small"
+        color="primary"
+        variant="outlined"
+        endIcon={<SendIcon fontSize="small" />}
+        disabled
+      >
+        Subscribe
+      </Button>
+    </ChplSubscribeCard>
   );
 }
 
 export default ChplSubscribe;
+export { ChplSubscribeLoading };
 
 ChplSubscribe.propTypes = {
   subscribedObjectTypeId: number.isRequired,

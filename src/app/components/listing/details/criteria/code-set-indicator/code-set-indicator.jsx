@@ -8,9 +8,33 @@ import {
 } from '@mui/material';
 
 import { useFetchCodeSets } from 'api/standards';
-import { ChplUpdateIndicator } from 'components/util';
+import { ChplSkeletonGate, ChplUpdateIndicator } from 'components/util';
 import { ListingContext, UserContext } from 'shared/contexts';
 import { certificationResult } from 'shared/prop-types';
+import { utilStyles } from 'themes';
+
+const styles = {
+  value: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '8px',
+  },
+  icon: {
+    margin: '12px',
+  },
+};
+
+function ChplCodeSetIndicatorLoading() {
+  return (
+    <>
+      <Box component="span" role="status" sx={utilStyles.visuallyHidden}>Loading code sets</Box>
+      <Box sx={styles.value} aria-hidden="true">
+        <Skeleton variant="text" width="64px" height="24px" />
+        <Skeleton variant="circular" width="24px" height="24px" sx={styles.icon} />
+      </Box>
+    </>
+  );
+}
 
 function ChplCodeSetIndicator({ criterion }) {
   const { listing } = useContext(ListingContext);
@@ -33,8 +57,6 @@ function ChplCodeSetIndicator({ criterion }) {
     setEndDay(missingDays[0]);
   }, [criterion, relevantCodeSets]);
 
-  if (isLoading || isError) { return <Skeleton variant="text" width="120px" height="24px" />; }
-
   if (hasAnyRole(['chpl-admin', 'chpl-onc', 'chpl-onc-acb'])) {
     return (
       <>
@@ -54,15 +76,25 @@ function ChplCodeSetIndicator({ criterion }) {
   }
 
   return (
-    <Box display="flex" alignItems="center" gap="8px">
-      <Typography>
-        { endDay ? 'Update Required' : 'Current' }
-      </Typography>
-      <ChplUpdateIndicator
-        endDay={endDay}
-        additionalInformation="Contact the developer for more information."
-      />
-    </Box>
+    <ChplSkeletonGate
+      isLoading={isLoading}
+      skeleton={<ChplCodeSetIndicatorLoading />}
+    >
+      { isError
+        ? (
+          <Typography>Not currently available</Typography>
+        ) : (
+          <Box sx={styles.value}>
+            <Typography>
+              { endDay ? 'Update Required' : 'Current' }
+            </Typography>
+            <ChplUpdateIndicator
+              endDay={endDay}
+              additionalInformation="Contact the developer for more information."
+            />
+          </Box>
+        )}
+    </ChplSkeletonGate>
   );
 }
 

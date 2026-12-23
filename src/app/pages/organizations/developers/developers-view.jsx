@@ -16,6 +16,7 @@ import {
   ChplResultsUpdating,
   ChplSearchResultCard,
   ChplSearchResultControls,
+  ChplSkeletonGate,
   ChplSortControls,
   useResultsUpdating,
 } from 'components/util';
@@ -162,100 +163,103 @@ function ChplDevelopersView() {
           toggleMultipleFilters={bonusQuickFilters}
         />
         <ChplFilterLayout>
-          { isLoading && (<ChplLoadingCards fieldGroups={[3]} actions={0} />)}
-          { !isLoading
-          && (
-            <>
-              <ChplSearchResultControls
-                recordCount={recordCount}
-                pageStart={pageStart}
-                pageEnd={pageEnd}
-                wrapActions
-              >
-                <ChplSortControls
-                  sortOptions={sortOptions}
-                  orderBy={orderBy}
-                  order={sortDescending ? 'desc' : 'asc'}
-                  onSort={handleSort}
-                  isUpdating={isUpdating}
-                />
-                <Button
-                  onClick={downloadDevelopers}
-                  id="download-developers"
-                  variant="outlined"
-                  color="primary"
-                  endIcon={<CloudDownloadOutlinedIcon />}
+          <ChplSkeletonGate
+            isLoading={isLoading}
+            skeleton={<ChplLoadingCards fieldGroups={[3]} actions={0} />}
+          >
+            { () => (
+              <>
+                <ChplSearchResultControls
+                  recordCount={recordCount}
+                  pageStart={pageStart}
+                  pageEnd={pageEnd}
+                  wrapActions
                 >
-                  Download information for
-                  {' '}
-                  { recordCount }
-                  {' '}
-                  {`Developer${recordCount !== 1 ? 's' : ''}`}
-                </Button>
-                { hasAnyRole(['chpl-admin', 'chpl-onc'])
+                  <ChplSortControls
+                    sortOptions={sortOptions}
+                    orderBy={orderBy}
+                    order={sortDescending ? 'desc' : 'asc'}
+                    onSort={handleSort}
+                    isUpdating={isUpdating}
+                  />
+                  <Button
+                    onClick={downloadDevelopers}
+                    id="download-developers"
+                    variant="outlined"
+                    color="primary"
+                    endIcon={<CloudDownloadOutlinedIcon />}
+                  >
+                    Download information for
+                    {' '}
+                    { recordCount }
+                    {' '}
+                    {`Developer${recordCount !== 1 ? 's' : ''}`}
+                  </Button>
+                  { hasAnyRole(['chpl-admin', 'chpl-onc'])
+                    && (
+                      <Button
+                        onClick={() => setMessaging(true)}
+                        id="compose-message"
+                        variant="outlined"
+                        color="primary"
+                      >
+                        Send message to
+                        {' '}
+                        { recordCount }
+                        {' '}
+                        {`Developer${recordCount !== 1 ? 's' : ''}`}
+                      </Button>
+                    )}
+                </ChplSearchResultControls>
+                <ChplResultsUpdating isUpdating={isUpdating}>
+                  { developers.length > 0
                   && (
-                    <Button
-                      onClick={() => setMessaging(true)}
-                      id="compose-message"
-                      variant="outlined"
-                      color="primary"
-                    >
-                      Send message to
-                      {' '}
-                      { recordCount }
-                      {' '}
-                      {`Developer${recordCount !== 1 ? 's' : ''}`}
-                    </Button>
-                  )}
-              </ChplSearchResultControls>
-              <ChplResultsUpdating isUpdating={isUpdating}>
-                { developers.length > 0
-                && (
-                  <>
-                    { developers.map((item) => (
-                      <ChplSearchResultCard
-                        key={item.id}
-                        fieldGroups={[[
-                          {
-                            label: 'Developer',
-                            value: (
-                              <ChplLink
-                                href={`#/organizations/developers/${item.id}`}
-                                text={item.name}
-                                analytics={{
-                                  ...analytics,
-                                  event: 'Navigate to Developer Page',
-                                  label: item.name,
-                                }}
-                                external={false}
-                                router={{ sref: 'organizations.developers.developer', params: { id: item.id } }}
-                              />
-                            ),
-                          },
-                          {
-                            label: 'Developer Code',
-                            value: item.code,
-                          },
-                          {
-                            label: 'ONC-ACB for Active Listings',
-                            value: item.oncAcbDisplay,
-                          },
-                        ]]}
+                    <>
+                      { developers.map((item) => (
+                        <ChplSearchResultCard
+                          key={item.id}
+                          fieldGroups={[[
+                            {
+                              label: 'Developer',
+                              value: (
+                                <ChplLink
+                                  href={`#/organizations/developers/${item.id}`}
+                                  text={item.name}
+                                  analytics={{
+                                    ...analytics,
+                                    event: 'Navigate to Developer Page',
+                                    label: item.name,
+                                  }}
+                                  external={false}
+                                  router={{ sref: 'organizations.developers.developer', params: { id: item.id } }}
+                                />
+                              ),
+                            },
+                            {
+                              label: 'Developer Code',
+                              value: item.code,
+                            },
+                            {
+                              label: 'ONC-ACB for Active Listings',
+                              value: item.oncAcbDisplay,
+                            },
+                          ]]}
+                        />
+                      ))}
+                      <ChplPagination
+                        count={recordCount}
+                        page={pageNumber}
+                        rowsPerPage={pageSize}
+                        rowsPerPageOptions={[25, 50, 100]}
+                        setPage={setPageNumber}
+                        setRowsPerPage={setPageSize}
                       />
-                    ))}
-                    <ChplPagination
-                      count={recordCount}
-                      page={pageNumber}
-                      rowsPerPage={pageSize}
-                      rowsPerPageOptions={[25, 50, 100]}
-                      setPage={setPageNumber}
-                      setRowsPerPage={setPageSize}
-                    />
-                  </>
-                )}
-              </ChplResultsUpdating>
-            </>
-          )}
+                    </>
+                  )}
+                </ChplResultsUpdating>
+              </>
+            )}
+          </ChplSkeletonGate>
         </ChplFilterLayout>
       </Box>
     </>

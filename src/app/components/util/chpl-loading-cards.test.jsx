@@ -18,6 +18,12 @@ describe('ChplLoadingCards', () => {
     });
   });
 
+  it('announces nothing inside a skeleton that already reports the loading', () => {
+    render(<ChplLoadingCards announce={false} />);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.queryByText('Loading results')).not.toBeInTheDocument();
+  });
+
   it('draws the number of cards asked for', () => {
     const { container } = render(<ChplLoadingCards cards={3} />);
     expect(cards(container)).toHaveLength(3);

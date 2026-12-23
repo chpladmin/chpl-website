@@ -1,16 +1,34 @@
-import React from 'react';
-import { Box } from '@mui/material';
-import Skeleton from '@mui/material/Skeleton';
+import React, { useContext } from 'react';
+import {
+  Box,
+  Card,
+  CardContent,
+  CardHeader,
+} from '@mui/material';
+import { number, oneOfType, string } from 'prop-types';
 
-import { ChplLoadingPage, ChplSkeletonCard } from 'components/util';
+import { ChplAttestationsViewLoading } from 'components/attestation/attestations-view';
+import { ChplChangeRequestsResultsLoading } from 'components/change-request/change-requests-view';
+import { ChplDeveloperViewLoading } from 'components/developer/developer-view';
+import { ChplDirectReviewsLoading } from 'components/direct-reviews/direct-reviews';
+import { ChplFilterSearchBarLoading } from 'components/filter/filter-search-bar';
+import { ChplInsightsViewLoading } from 'components/insights/insights-view';
+import { ChplProductsViewLoading } from 'components/products/products-view';
+import { ChplRealWorldTestingViewLoading } from 'components/real-world-testing/real-world-testing-view';
+import { ChplSbulsViewLoading } from 'components/sbul/sbuls-view';
+import { ChplUsersViewLoading } from 'components/user/users-view';
+import { ChplLoadingPage } from 'components/util';
+import { FlagContext, UserContext } from 'shared/contexts';
 import { theme } from 'themes';
 
-const styles = {
+// Same layout as the loaded developer page (developer-view.jsx)
+const loadingStyles = {
   mainContent: {
     display: 'flex',
     flexDirection: 'row',
     paddingTop: '16px',
     gap: '32px',
+    minHeight: 'calc(100vh - 290px)',
     [theme.breakpoints.down('lg')]: {
       flexDirection: 'column',
     },
@@ -32,114 +50,57 @@ const styles = {
     gap: '32px',
     width: '100%',
   },
-  detailsGrid: {
-    display: 'grid',
-    gridTemplateColumns: '1fr 1fr',
-    gap: '16px',
-  },
-  field: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: theme.spacing(0.5),
-  },
-  buttons: {
-    display: 'flex',
-    gap: theme.spacing(1),
-    gridColumn: '1 / -1',
-  },
-  lines: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: theme.spacing(1),
-  },
-  resultsHeader: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: theme.spacing(2),
-  },
-  productRow: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: theme.spacing(2),
-    padding: theme.spacing(2),
-    marginBottom: theme.spacing(1),
-  },
-  // Same padding as the CardHeader and CardContent of each card it stands in for
-  cardHeader: {
-    padding: '16px',
-  },
-  cardContent: {
-    padding: '16px',
+  changeRequests: {
+    overflow: 'visible',
   },
 };
 
-// A ChplSkeletonCard around the shapes of a card's title and content
-const renderCard = (titleWidth, body) => (
-  <ChplSkeletonCard>
-    <Box sx={styles.cardHeader}>
-      <Skeleton variant="text" width={titleWidth} height="32px" />
-    </Box>
-    <Box sx={styles.cardContent}>
-      { body }
-    </Box>
-  </ChplSkeletonCard>
-);
+// Shows each card to the users who see it on the loaded page, assuming an
+// active developer, since its status isn't known until it loads. ChplLoadingPage
+// hides its body from assistive technology, so the cards' links render as text
+function ChplDeveloperLoading({ id }) {
+  const { hasAnyRole, hasAuthorityOn } = useContext(UserContext);
+  const { demographicChangeRequestIsOn, insightsDisplayIsOn, sbulChangeRequestIsOn } = useContext(FlagContext);
+  const isAdminOrOnc = hasAnyRole(['chpl-admin', 'chpl-onc']);
+  const isAcb = hasAnyRole(['chpl-onc-acb']);
+  const isOwnDeveloper = hasAnyRole(['chpl-developer']) && hasAuthorityOn({ id: Number(id) });
 
-const renderLines = (widths) => (
-  <Box sx={styles.lines}>
-    { widths.map((width, idx) => (
-      // eslint-disable-next-line react/no-array-index-key
-      <Skeleton key={idx} variant="text" width={width} height="24px" />
-    ))}
-  </Box>
-);
-
-function ChplDeveloperLoading() {
   return (
     <ChplLoadingPage label="Loading developer">
-      <Box sx={styles.mainContent}>
-        <Box sx={styles.lefthandContainer}>
-          { renderCard('60%', (
-            <Box sx={styles.detailsGrid}>
-              {[...Array(6)].map((_field, idx) => (
-                // eslint-disable-next-line react/no-array-index-key
-                <Box key={idx} sx={styles.field}>
-                  <Skeleton variant="text" width="55%" height="20px" />
-                  <Skeleton variant="text" width="85%" height="24px" />
-                </Box>
-              ))}
-              <Box sx={styles.buttons}>
-                <Skeleton variant="rectangular" width="80px" height="32px" style={{ borderRadius: 4 }} />
-                <Skeleton variant="rectangular" width="80px" height="32px" style={{ borderRadius: 4 }} />
-              </Box>
-            </Box>
-          ))}
-          { renderCard('45%', renderLines(['90%', '70%', '80%'])) }
-          { renderCard('55%', renderLines(['85%', '65%'])) }
-          { renderCard('50%', renderLines(['80%', '60%'])) }
+      <Box sx={loadingStyles.mainContent}>
+        <Box sx={loadingStyles.lefthandContainer}>
+          <ChplDeveloperViewLoading
+            canEdit={isAdminOrOnc || isAcb}
+            canJoin={isAdminOrOnc}
+            canSplit={isAdminOrOnc || isAcb}
+            canSubmitDemographics={isOwnDeveloper && demographicChangeRequestIsOn}
+          />
+          <ChplAttestationsViewLoading
+            announce={false}
+            canSeeDetails={isAdminOrOnc || isAcb || isOwnDeveloper}
+            canSubmit={isOwnDeveloper}
+            linksAsText
+          />
+          <ChplRealWorldTestingViewLoading announce={false} />
+          { insightsDisplayIsOn
+            && <ChplInsightsViewLoading announce={false} canSubmit={isOwnDeveloper} linksAsText />}
+          <ChplSbulsViewLoading announce={false} canSubmit={isOwnDeveloper && sbulChangeRequestIsOn} linksAsText />
         </Box>
-        <Box sx={styles.righthandColumn}>
-          { renderCard('40%', renderLines(['95%', '75%'])) }
-          { renderCard('20%', (
-            <>
-              <Box sx={styles.resultsHeader}>
-                <Skeleton variant="text" width="25%" height="24px" />
-                <Skeleton variant="text" width="15%" height="24px" />
-              </Box>
-              {[...Array(4)].map((_product, idx) => (
-                // eslint-disable-next-line react/no-array-index-key
-                <Box key={idx} sx={styles.productRow}>
-                  <Skeleton variant="text" width="35%" height="28px" />
-                  <Skeleton variant="text" width="20%" height="24px" />
-                  <Skeleton variant="text" width="15%" height="24px" />
-                  <Skeleton variant="circular" width="24px" height="24px" />
-                </Box>
-              ))}
-            </>
-          ))}
-          { renderCard('30%', renderLines(['70%', '60%', '65%'])) }
+        <Box sx={loadingStyles.righthandColumn}>
+          { isOwnDeveloper
+            && (
+              <Card sx={loadingStyles.changeRequests}>
+                <CardHeader title="Change Requests" />
+                <CardContent>
+                  <ChplFilterSearchBarLoading announce={false} hideSearchTerm />
+                  <ChplChangeRequestsResultsLoading announce={false} isDeveloper />
+                </CardContent>
+              </Card>
+            )}
+          <ChplDirectReviewsLoading announce={false} />
+          <ChplProductsViewLoading announce={false} />
+          { (isAdminOrOnc || isAcb || isOwnDeveloper)
+            && <ChplUsersViewLoading announce={false} />}
         </Box>
       </Box>
     </ChplLoadingPage>
@@ -147,3 +108,7 @@ function ChplDeveloperLoading() {
 }
 
 export default ChplDeveloperLoading;
+
+ChplDeveloperLoading.propTypes = {
+  id: oneOfType([number, string]).isRequired,
+};

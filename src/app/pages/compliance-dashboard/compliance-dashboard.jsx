@@ -14,6 +14,7 @@ import {
   ChplPageHeader,
   ChplPowerBiReport,
   ChplSkeletonCard,
+  ChplSkeletonGate,
 } from 'components/util';
 import { utilStyles } from 'themes';
 
@@ -91,23 +92,27 @@ function ChplComplianceDashboard() {
         <Card sx={styles.reportCard}>
           <CardHeader title={report.title} />
           <CardContent sx={styles.reportCardContent}>
-            { isLoading && (
-              <Box height={defaultHeight(report)} aria-hidden="true">
-                <ChplSkeletonCard sx={styles.skeleton} />
-              </Box>
-            )}
-            { !isLoading && displayData && (
-              <ChplPowerBiReport
-                title={displayData.title}
-                sx={[styles.iframe, report.uniqueClass && styles[report.uniqueClass]]}
-                height={displayData.height}
-                url={displayData.url}
-                announce={false}
-              />
-            )}
-            { !isLoading && !displayData && (
-              <Typography sx={styles.unavailable}>This report is not available</Typography>
-            )}
+            <ChplSkeletonGate
+              isLoading={isLoading}
+              skeleton={(
+                <Box height={defaultHeight(report)} aria-hidden="true">
+                  <ChplSkeletonCard sx={styles.skeleton} />
+                </Box>
+              )}
+            >
+              { () => (displayData
+                ? (
+                  <ChplPowerBiReport
+                    title={displayData.title}
+                    sx={[styles.iframe, report.uniqueClass && styles[report.uniqueClass]]}
+                    height={displayData.height}
+                    url={displayData.url}
+                    announce={false}
+                  />
+                ) : (
+                  <Typography sx={styles.unavailable}>This report is not available</Typography>
+                ))}
+            </ChplSkeletonGate>
           </CardContent>
         </Card>
       </Grid>

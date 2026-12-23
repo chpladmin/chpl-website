@@ -1,10 +1,15 @@
 import React, { useContext, useEffect, useState } from 'react';
 import {
-  Accordion, AccordionDetails, AccordionSummary, Container,
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
+  Box,
+  Container,
+  Skeleton,
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import InfoIcon from '@mui/icons-material/Info';
-import { bool, func } from 'prop-types';
+import { bool, func, number } from 'prop-types';
 
 import ChplCriterion from './criterion';
 
@@ -18,6 +23,7 @@ import {
   listing as listingPropType,
   resources as resourceDefinition,
 } from 'shared/prop-types';
+import { palette } from 'themes';
 
 const styles = {
   infoIconColor: {
@@ -37,6 +43,57 @@ const styles = {
     borderRadius: '4px',
     borderBottom: '.5px solid #c2c6ca',
   },
+};
+
+const loadingStyles = {
+  // A collapsed ChplCriterion: its outlined accordion, the check icon, number
+  // and title, and the Show Details control on the right
+  criterion: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: '16px',
+    minHeight: '60px',
+    padding: '12px',
+    marginBottom: '4px',
+    borderRadius: '8px',
+    border: `.5px solid ${palette.skeletonBorder}`,
+  },
+  summary: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '16px',
+    flex: 1,
+    minWidth: 0,
+  },
+  action: {
+    borderRadius: '4px',
+    flexShrink: 0,
+  },
+};
+
+const titleWidths = ['55%', '40%', '65%', '45%', '60%', '50%'];
+
+function ChplCriteriaLoading({ count = 6 }) {
+  return (
+    <>
+      {[...Array(count)].map((_criterion, idx) => (
+        // eslint-disable-next-line react/no-array-index-key
+        <Box key={idx} sx={loadingStyles.criterion}>
+          <Box sx={loadingStyles.summary}>
+            <Skeleton variant="circular" width="35px" height="35px" sx={{ flexShrink: 0 }} />
+            <Skeleton variant="text" width="80px" height="32px" sx={{ flexShrink: 0 }} />
+            <Skeleton variant="text" width={titleWidths[idx % titleWidths.length]} height="24px" />
+          </Box>
+          <Skeleton variant="rectangular" width="130px" height="36px" sx={loadingStyles.action} />
+        </Box>
+      ))}
+    </>
+  );
+}
+
+ChplCriteriaLoading.propTypes = {
+  count: number,
 };
 
 function ChplCriteria(props) {
@@ -161,6 +218,7 @@ function ChplCriteria(props) {
 }
 
 export default ChplCriteria;
+export { ChplCriteriaLoading };
 
 ChplCriteria.propTypes = {
   canEdit: bool,

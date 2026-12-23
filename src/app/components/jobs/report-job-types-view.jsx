@@ -26,12 +26,6 @@ const sortOptions = [
   { property: 'oncAcbSpecific', text: 'ONC-ACB Specific' },
 ];
 
-const styles = {
-  results: {
-    padding: '0 16px',
-  },
-};
-
 const getAction = (item, dispatch) => {
   if (item.jobDataMap.editableJobFields) {
     return (
@@ -116,7 +110,7 @@ function ChplReportJobTypesView(props) {
             onSort={handleSort}
           />
         </ChplSearchResultControls>
-        <Box sx={styles.results}>
+        <Box>
           { jobTypes.map((item) => (
             <ChplSearchResultCard
               sx={resultCardSx}

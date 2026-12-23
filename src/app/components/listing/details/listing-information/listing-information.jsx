@@ -6,11 +6,13 @@ import {
   CardHeader,
   List,
   ListItem,
+  Skeleton,
   Typography,
 } from '@mui/material';
+import { bool } from 'prop-types';
 import { useSelector } from 'react-redux';
 
-import { ChplLink, ChplLoadingSection } from 'components/util';
+import { ChplLink, ChplSkeletonGate } from 'components/util';
 import { getDisplayDateFormat } from 'services/date-util';
 import { getStatusIcon } from 'services/listing.service';
 import { FlagContext, UserContext } from 'shared/contexts';
@@ -38,6 +40,63 @@ const styles = {
   },
 };
 
+const loadingFields = [
+  'CHPL Product Number:',
+  'ONC-ACB Certification ID:',
+  'Certification Date:',
+  'Version:',
+  'Certification Status:',
+  'ONC-Authorized Certification Body:',
+  'ONC-Authorized Testing Laboratory:',
+  'Mandatory Disclosures:',
+];
+const loadingValueWidths = ['70%', '50%', '45%', '35%', '40%', '75%', '65%', '55%'];
+
+// A label is a string, or [label, lines] for a value of several lines
+const renderLoadingFields = (labels) => (
+  <Box sx={styles.dataContainer}>
+    { labels.map((entry, idx) => {
+      const [label, lines] = Array.isArray(entry) ? entry : [entry, 1];
+      return (
+        <Box key={label} sx={styles.dataBox}>
+          <Typography variant="subtitle1">{ label }</Typography>
+          {[...Array(lines)].map((_line, lineIdx) => (
+            // eslint-disable-next-line react/no-array-index-key
+            <Skeleton key={lineIdx} variant="text" width={loadingValueWidths[(idx + lineIdx) % loadingValueWidths.length]} height="24px" />
+          ))}
+        </Box>
+      );
+    })}
+  </Box>
+);
+
+// Only the fields every listing, or every active developer, shows have their real labels
+function ChplListingInformationLoading({ announce = true }) {
+  return (
+    <Box gap="16px" display="flex" flexDirection="column">
+      { announce
+        && <Box component="span" sx={utilStyles.visuallyHidden} role="status" aria-live="polite">Loading listing information</Box>}
+      { renderLoadingFields(loadingFields) }
+      <Card>
+        <CardHeader title="Developer" />
+        <CardContent>
+          { renderLoadingFields(['Developer:', 'Developer Website:', 'Self-Developer:', ['Address:', 2], ['Contact:', 3]]) }
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader title="Conditions and Maintenance of Certification" />
+        <CardContent>
+          { renderLoadingFields(['Attestations:']) }
+        </CardContent>
+      </Card>
+    </Box>
+  );
+}
+
+ChplListingInformationLoading.propTypes = {
+  announce: bool,
+};
+
 function ChplListingInformation({ listing: initialListing }) {
   const user = useSelector((state) => state.userInfo.user);
   const { hti5ErdIsOn } = useContext(FlagContext);
@@ -62,9 +121,7 @@ function ChplListingInformation({ listing: initialListing }) {
     return false;
   };
 
-  if (!listing) { return <ChplLoadingSection title={false} rows={6} />; }
-
-  return (
+  const renderInformation = () => (
     <Box gap="16px" display="flex" flexDirection="column">
       <Box sx={styles.dataContainer}>
         <Box sx={styles.dataBox}>
@@ -249,9 +306,8 @@ function ChplListingInformation({ listing: initialListing }) {
             { listing.developer.address
               && (
                 <Box sx={styles.dataBox}>
+                  <Typography variant="subtitle1">Address:</Typography>
                   <Typography variant="body1" gutterBottom>
-                    <strong>Address:</strong>
-                    <br />
                     <Box component="span" sx={utilStyles.srOnly}>Line 1:</Box>
                     {listing.developer.address.line1}
                     {listing.developer.address.line2
@@ -282,52 +338,53 @@ function ChplListingInformation({ listing: initialListing }) {
               )}
             { listing.product.contact
               && (
-                <Typography variant="body1" gutterBottom>
-                  <strong>Contact:</strong>
-                  <br />
-                  <Box component="span" sx={utilStyles.srOnly}>Full name:</Box>
-                  {listing.product.contact.fullName}
-                  {listing.product.contact.title
-                   && (
-                     <>
-                       ,
-                       {' '}
-                       <Box component="span" sx={utilStyles.srOnly}>Title:</Box>
-                       {listing.product.contact.title}
-                     </>
-                   )}
-                  <br />
-                  <Box component="span" sx={utilStyles.srOnly}>Phone:</Box>
-                  {listing.product.contact.phoneNumber}
-                  <br />
-                  <Box component="span" sx={utilStyles.srOnly}>Email:</Box>
-                  {listing.product.contact.email}
-                </Typography>
+                <Box sx={styles.dataBox}>
+                  <Typography variant="subtitle1">Contact:</Typography>
+                  <Typography variant="body1" gutterBottom>
+                    <Box component="span" sx={utilStyles.srOnly}>Full name:</Box>
+                    {listing.product.contact.fullName}
+                    {listing.product.contact.title
+                     && (
+                       <>
+                         ,
+                         {' '}
+                         <Box component="span" sx={utilStyles.srOnly}>Title:</Box>
+                         {listing.product.contact.title}
+                       </>
+                     )}
+                    <br />
+                    <Box component="span" sx={utilStyles.srOnly}>Phone:</Box>
+                    {listing.product.contact.phoneNumber}
+                    <br />
+                    <Box component="span" sx={utilStyles.srOnly}>Email:</Box>
+                    {listing.product.contact.email}
+                  </Typography>
+                </Box>
               )}
             { !listing.product.contact && listing.developer.contact
               && (
-                <Typography variant="body1" gutterBottom>
-                  <strong>Contact</strong>
-                  <br />
-                  <Box component="span" sx={utilStyles.srOnly}>Full name:</Box>
-                  {' '}
-                  {listing.developer.contact.fullName}
-                  { listing.developer.contact.title
-                   && (
-                     <>
-                       ,
-                       {' '}
-                       <Box component="span" sx={utilStyles.srOnly}>Title:</Box>
-                       {listing.developer.contact.title}
-                     </>
-                   )}
-                  <br />
-                  <Box component="span" sx={utilStyles.srOnly}>Phone:</Box>
-                  {listing.developer.contact.phoneNumber}
-                  <br />
-                  <Box component="span" sx={utilStyles.srOnly}>Email:</Box>
-                  {listing.developer.contact.email}
-                </Typography>
+                <Box sx={styles.dataBox}>
+                  <Typography variant="subtitle1">Contact:</Typography>
+                  <Typography variant="body1" gutterBottom>
+                    <Box component="span" sx={utilStyles.srOnly}>Full name:</Box>
+                    {listing.developer.contact.fullName}
+                    { listing.developer.contact.title
+                     && (
+                       <>
+                         ,
+                         {' '}
+                         <Box component="span" sx={utilStyles.srOnly}>Title:</Box>
+                         {listing.developer.contact.title}
+                       </>
+                     )}
+                    <br />
+                    <Box component="span" sx={utilStyles.srOnly}>Phone:</Box>
+                    {listing.developer.contact.phoneNumber}
+                    <br />
+                    <Box component="span" sx={utilStyles.srOnly}>Email:</Box>
+                    {listing.developer.contact.email}
+                  </Typography>
+                </Box>
               )}
           </Box>
         </CardContent>
@@ -409,9 +466,19 @@ function ChplListingInformation({ listing: initialListing }) {
       </Card>
     </Box>
   );
+
+  return (
+    <ChplSkeletonGate
+      isLoading={!listing}
+      skeleton={<ChplListingInformationLoading />}
+    >
+      { renderInformation }
+    </ChplSkeletonGate>
+  );
 }
 
 export default ChplListingInformation;
+export { ChplListingInformationLoading };
 
 ChplListingInformation.propTypes = {
   listing: listingType.isRequired,

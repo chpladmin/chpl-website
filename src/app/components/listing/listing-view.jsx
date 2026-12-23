@@ -1,6 +1,13 @@
 import React, { useContext, useEffect, useState } from 'react';
 import {
-  Box, Card, CardContent, FormControlLabel, Switch, Typography,
+  Box,
+  Button,
+  Card,
+  CardContent,
+  FormControlLabel,
+  Skeleton,
+  Switch,
+  Typography,
 } from '@mui/material';
 import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
 import BookOutlinedIcon from '@mui/icons-material/BookOutlined';
@@ -11,15 +18,16 @@ import TouchAppOutlinedIcon from '@mui/icons-material/TouchAppOutlined';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { bool, func } from 'prop-types';
 
-import ChplAdditionalInformation from 'components/listing/details/additional-information/additional-information';
-import ChplCompliance from 'components/listing/details/compliance/compliance';
-import ChplCqms from 'components/listing/details/cqms/cqms';
-import ChplCriteria from 'components/listing/details/criteria/criteria';
+import ChplAdditionalInformation, { ChplAdditionalInformationLoading } from 'components/listing/details/additional-information/additional-information';
+import ChplCompliance, { ChplComplianceLoading } from 'components/listing/details/compliance/compliance';
+import ChplCqms, { ChplCqmsLoading } from 'components/listing/details/cqms/cqms';
+import ChplCriteria, { ChplCriteriaLoading } from 'components/listing/details/criteria/criteria';
 import ChplG1G2 from 'components/listing/details/g1g2/g1g2';
-import ChplListingInformation from 'components/listing/details/listing-information/listing-information';
-import ChplSed from 'components/listing/details/sed/sed';
-import ChplSubscribe from 'components/subscriptions/subscribe';
+import ChplListingInformation, { ChplListingInformationLoading } from 'components/listing/details/listing-information/listing-information';
+import ChplSed, { ChplSedLoading } from 'components/listing/details/sed/sed';
+import ChplSubscribe, { ChplSubscribeLoading } from 'components/subscriptions/subscribe';
 import { InternalScrollButton } from 'components/util';
+import { internalScrollButtonStyles } from 'components/util/internal-scroll-button';
 import { eventTrack } from 'services/analytics.service';
 import { isListingActive } from 'services/listing.service';
 import { useAnalyticsContext, FlagContext } from 'shared/contexts';
@@ -110,6 +118,87 @@ const styles = {
     },
   },
 };
+
+const loadingStyles = {
+  navigationItem: {
+    ...internalScrollButtonStyles.noButtonWrap,
+    pointerEvents: 'none',
+  },
+  sectionControls: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '8px',
+  },
+};
+
+// G1/G2 is left out: the section is being retired
+const loadingNavigation = [
+  ['Listing Information', NotesOutlinedIcon],
+  ['Certification Criteria', BookOutlinedIcon],
+  ['Clinical Quality Measures', DoneAllOutlinedIcon],
+  ['Safety Enhanced Design (SED)', TouchAppOutlinedIcon],
+  ['Compliance Activities', SecurityOutlinedIcon],
+  ['Additional Information', InfoOutlinedIcon],
+];
+
+const renderLoadingSection = (title, controls, body) => (
+  <Card>
+    <Box sx={styles.sectionHeader}>
+      <Typography sx={styles.sectionHeaderText} variant="h2">{ title }</Typography>
+      { controls
+        && (
+          <Box sx={loadingStyles.sectionControls}>
+            <Skeleton variant="rounded" width="34px" height="20px" />
+            <Skeleton variant="text" width="160px" height="24px" />
+            <Skeleton variant="text" width="64px" height="24px" />
+          </Box>
+        )}
+    </Box>
+    <CardContent>
+      { body }
+    </CardContent>
+  </Card>
+);
+
+// Goes inside the page's two-column container, as ChplListingView does.
+function ChplListingViewLoading() {
+  return (
+    <>
+      <Box sx={styles.leftSideContent}>
+        <Box sx={styles.navigation}>
+          <Box sx={styles.menuContainer}>
+            { loadingNavigation.map(([label, Icon]) => (
+              <Box key={label} sx={styles.menuItems}>
+                <Button
+                  component="div"
+                  role="presentation"
+                  tabIndex={-1}
+                  disableRipple
+                  color="primary"
+                  sx={loadingStyles.navigationItem}
+                >
+                  { label }
+                  <Icon sx={styles.iconSpacing} />
+                </Button>
+              </Box>
+            ))}
+          </Box>
+        </Box>
+        <Box sx={styles.subscribe}>
+          <ChplSubscribeLoading />
+        </Box>
+      </Box>
+      <Box sx={styles.content}>
+        { renderLoadingSection('Listing Information', false, <ChplListingInformationLoading announce={false} />) }
+        { renderLoadingSection('Certification Criteria', true, <ChplCriteriaLoading />) }
+        { renderLoadingSection('Clinical Quality Measures', true, <ChplCqmsLoading />) }
+        { renderLoadingSection('Safety Enhanced Design (SED)', false, <ChplSedLoading />) }
+        { renderLoadingSection('Compliance Activities', false, <ChplComplianceLoading />) }
+        { renderLoadingSection('Additional Information', false, <ChplAdditionalInformationLoading />) }
+      </Box>
+    </>
+  );
+}
 
 function ChplListingView({
   isConfirming = false,
@@ -413,6 +502,7 @@ function ChplListingView({
 }
 
 export default ChplListingView;
+export { ChplListingViewLoading };
 
 ChplListingView.propTypes = {
   isConfirming: bool,

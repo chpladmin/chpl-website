@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Button,
   Card,
   CardContent,
   CardHeader,
@@ -19,13 +18,11 @@ import {
   usePostSvap,
   usePutSvap,
 } from 'api/standards';
-import {
-  FilterProvider,
-  defaultFilter,
-} from 'components/filter';
+import { FilterProvider, defaultFilter } from 'components/filter';
 import { certificationCriteriaIds } from 'components/filter/filters';
 import { getRadioValueEntry } from 'components/filter/filters/value-entries';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
+import { ChplSkeletonGate } from 'components/util';
 import { cardSx } from 'components/util/results-styles';
 
 const staticFilters = [{
@@ -54,7 +51,6 @@ function ChplSvaps() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [svaps, setSvaps] = useState([]);
   const [filters, setFilters] = useState(staticFilters);
-  let handleDispatch;
 
   useEffect(() => {
     if (isLoading || !isSuccess) { return; }
@@ -79,7 +75,7 @@ function ChplSvaps() {
       }));
   }, [criterionOptionsQuery.data, criterionOptionsQuery.isLoading, criterionOptionsQuery.isSuccess]);
 
-  handleDispatch = ({ action, payload }) => {
+  const handleDispatch = ({ action, payload }) => {
     switch (action) {
       case 'cancel':
         setActiveSvap(undefined);
@@ -170,46 +166,51 @@ function ChplSvaps() {
   // skeleton waits for them as well as for the list
   const filtersLoading = criterionOptionsQuery.isLoading;
 
-  if (isLoading || filtersLoading) {
-    return (
-      <ChplSystemMaintenanceLoading
-        controls={2}
-        editable
-        fieldGroups={[3]}
-        filter
-        label="Loading SVAPs"
-      />
-    );
-  }
-
   return (
-    <FilterProvider
-      filters={filters}
-      isLoading={filtersLoading}
-      storageKey="storageKey-svapManagement"
-    >
-      <Card sx={cardSx}>
-        <CardHeader
-          style={{ paddingLeft: '16px' }}
-          title={(
-            <>
-              SVAPs
-              <TrendingUpOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
-            </>
-)}
+    <ChplSkeletonGate
+      isLoading={isLoading || filtersLoading}
+      skeleton={(
+        <ChplSystemMaintenanceLoading
+          controls={2}
+          editable
+          fieldGroups={[3]}
+          filter
+          icon={TrendingUpOutlinedIcon}
+          label="Loading SVAPs"
+          title="SVAPs"
         />
-        <CardContent sx={cardSx}>
-          { (deleteSvap.isLoading || postSvap.isLoading || putSvap.isLoading)
-            && (
-              <CircularProgress />
-            )}
-          <ChplSvapsView
-            svaps={svaps}
-            dispatch={handleDispatch}
-          />
-        </CardContent>
-      </Card>
-    </FilterProvider>
+      )}
+    >
+      { () => (
+        <FilterProvider
+          filters={filters}
+          isLoading={filtersLoading}
+          storageKey="storageKey-svapManagement"
+        >
+          <Card sx={cardSx}>
+            <CardHeader
+              style={{ paddingLeft: '16px' }}
+              title={(
+                <>
+                  SVAPs
+                  <TrendingUpOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
+                </>
+    )}
+            />
+            <CardContent sx={cardSx}>
+              { (deleteSvap.isLoading || postSvap.isLoading || putSvap.isLoading)
+                && (
+                  <CircularProgress />
+                )}
+              <ChplSvapsView
+                svaps={svaps}
+                dispatch={handleDispatch}
+              />
+            </CardContent>
+          </Card>
+        </FilterProvider>
+      )}
+    </ChplSkeletonGate>
   );
 }
 

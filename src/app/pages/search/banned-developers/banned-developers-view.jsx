@@ -12,6 +12,7 @@ import {
   ChplResultsUpdating,
   ChplSearchResultCard,
   ChplSearchResultControls,
+  ChplSkeletonGate,
   ChplSortControls,
   useResultsUpdating,
 } from 'components/util';
@@ -135,74 +136,77 @@ function ChplBannedDevelopersSearchView() {
           sticky
         />
         <ChplFilterLayout>
-          {isLoading && (<ChplLoadingCards title fieldGroups={[2]} actions={0} controls={1} />)}
-          {!isLoading
-          && (
-            <>
-              <ChplSearchResultControls
-                recordCount={recordCount}
-                pageStart={pageStart}
-                pageEnd={pageEnd}
-              >
-                <ChplSortControls
-                  sortOptions={sortOptions}
-                  orderBy={orderBy}
-                  order={sortDescending ? 'desc' : 'asc'}
-                  onSort={handleSort}
-                  isUpdating={isUpdating}
-                />
-              </ChplSearchResultControls>
-              <ChplResultsUpdating isUpdating={isUpdating}>
-                {developers.length > 0
-                  && (
-                    <>
-                      <Box>
-                        {developers.map((item) => (
-                          <ChplSearchResultCard
-                            key={item.id}
-                            cardTitle="Developer"
-                            cardTitleValue={(
-                              <ChplLink
-                                href={`#/organizations/developers/${item.id}`}
-                                text={item.name}
-                                analytics={{
-                                  ...analytics,
-                                  event: 'Navigate to Developer Page',
-                                  label: item.name,
-                                }}
-                                external={false}
-                                router={{ sref: 'organizations.developers.developer', params: { id: item.id } }}
-                              />
-                            )}
-                            fieldGroups={[
-                              [
-                                {
-                                  label: 'Decertification Date',
-                                  style: { flex: '2 1 320px' },
-                                  value: item.decertificationDate,
-                                },
-                                {
-                                  label: 'ONC-ACB',
-                                  value: item.oncAcbDisplay,
-                                },
-                              ],
-                            ]}
-                          />
-                        ))}
-                      </Box>
-                      <ChplPagination
-                        count={recordCount}
-                        page={pageNumber}
-                        rowsPerPage={pageSize}
-                        rowsPerPageOptions={[25, 50, 100]}
-                        setPage={setPageNumber}
-                        setRowsPerPage={setPageSize}
-                      />
-                    </>
-                  )}
-              </ChplResultsUpdating>
-            </>
-          )}
+          <ChplSkeletonGate
+            isLoading={isLoading}
+            skeleton={<ChplLoadingCards title fieldGroups={[2]} actions={0} controls={1} />}
+          >
+            { () => (
+              <>
+                <ChplSearchResultControls
+                  recordCount={recordCount}
+                  pageStart={pageStart}
+                  pageEnd={pageEnd}
+                >
+                  <ChplSortControls
+                    sortOptions={sortOptions}
+                    orderBy={orderBy}
+                    order={sortDescending ? 'desc' : 'asc'}
+                    onSort={handleSort}
+                    isUpdating={isUpdating}
+                  />
+                </ChplSearchResultControls>
+                <ChplResultsUpdating isUpdating={isUpdating}>
+                  {developers.length > 0
+                    && (
+                      <>
+                        <Box>
+                          {developers.map((item) => (
+                            <ChplSearchResultCard
+                              key={item.id}
+                              cardTitle="Developer"
+                              cardTitleValue={(
+                                <ChplLink
+                                  href={`#/organizations/developers/${item.id}`}
+                                  text={item.name}
+                                  analytics={{
+                                    ...analytics,
+                                    event: 'Navigate to Developer Page',
+                                    label: item.name,
+                                  }}
+                                  external={false}
+                                  router={{ sref: 'organizations.developers.developer', params: { id: item.id } }}
+                                />
+                              )}
+                              fieldGroups={[
+                                [
+                                  {
+                                    label: 'Decertification Date',
+                                    style: { flex: '2 1 320px' },
+                                    value: item.decertificationDate,
+                                  },
+                                  {
+                                    label: 'ONC-ACB',
+                                    value: item.oncAcbDisplay,
+                                  },
+                                ],
+                              ]}
+                            />
+                          ))}
+                        </Box>
+                        <ChplPagination
+                          count={recordCount}
+                          page={pageNumber}
+                          rowsPerPage={pageSize}
+                          rowsPerPageOptions={[25, 50, 100]}
+                          setPage={setPageNumber}
+                          setRowsPerPage={setPageSize}
+                        />
+                      </>
+                    )}
+                </ChplResultsUpdating>
+              </>
+            )}
+          </ChplSkeletonGate>
         </ChplFilterLayout>
       </ChplPageBody>
     </>

@@ -8,7 +8,7 @@ import {
   IconButton,
   Typography,
 } from '@mui/material';
-import { arrayOf, string } from 'prop-types';
+import { arrayOf, func, string } from 'prop-types';
 import CloseIcon from '@mui/icons-material/Close';
 
 import { ChplTooltip } from 'components/util';
@@ -116,7 +116,10 @@ const styles = {
 
 const fixMessages = (msgs) => ([...new Set(msgs)].sort((a, b) => compareStrings(b, a)));
 
-function ChplActionBarMessages({ errors = [], warnings = [] }) {
+// A page that opens the drawer from its own buttons, such as each upload's
+// "See messages", clears its messages in `onClose`, so no badges are left
+// pointing at messages that belong to no one listing
+function ChplActionBarMessages({ errors = [], onClose = undefined, warnings = [] }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -126,7 +129,8 @@ function ChplActionBarMessages({ errors = [], warnings = [] }) {
   }, [errors, warnings]);
 
   const toggleDrawer = () => {
-    setOpen((p) => !p);
+    if (open && onClose) { onClose(); }
+    setOpen(!open);
   };
 
   if (errors.length === 0 && warnings.length === 0) {
@@ -253,5 +257,6 @@ export default ChplActionBarMessages;
 
 ChplActionBarMessages.propTypes = {
   errors: arrayOf(string),
+  onClose: func,
   warnings: arrayOf(string),
 };

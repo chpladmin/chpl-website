@@ -79,7 +79,7 @@ Don't add a `x-wrapper.jsx` that only passes props through to `x.jsx`; `AppWrapp
 
 ### Loading states
 
-Every public-facing page shows a skeleton in its own shape while its data loads. It's built from `ChplSkeletonCard`, `ChplLoadingPage`, `ChplLoadingSection` and `ChplLoadingCards` in `components/util`, and it's never a spinner or a blank page. Loose shapes go inside a real `Card` only when its header is static text: the header stays real and the shapes stand in for its contents. Otherwise the card is drawn as a `ChplSkeletonCard`. A new page or feature that loads data defines its `ChplXLoading` skeleton in its own file, just above the page component. The rules, the components and the react-query v4 gating traps are in `src/app/components/util/LOADING-SKELETONS.md`; follow it.
+Every page that waits on data, public or behind a login, shows a skeleton in its own shape while it loads. It's built from `ChplSkeletonCard`, `ChplLoadingPage`, `ChplLoadingSection` and `ChplLoadingCards` in `components/util`, and it's never a spinner or a blank page. Loose shapes go inside a real `Card` only when the card holds fixed text, such as a static header or field labels: that text stays real and the shapes stand in for the data. Otherwise the card is drawn as a `ChplSkeletonCard`. A new page or feature that loads data defines its `ChplXLoading` skeleton in its own file, just above the page component, and renders it with `ChplSkeletonGate` in place of the part that waits, so the page header stays real. The rules, the components and the react-query v4 gating traps are in `src/app/components/util/LOADING-SKELETONS.md`; follow it.
 
 ### Provider stack
 
@@ -231,8 +231,7 @@ Every test case document opens with this table, before any other content. It has
 | Repository | chpl-website |
 | Change type | Disable change request save while the edit form has errors |
 | TC Written by | Claude (AI draft) / |
-| TC Reviewed by (1) | |
-| TC Reviewed by (2) | |
+| TC Reviewed by | |
 | AQA Developer | |
 | Feature Developer | Full Name |
 | TC Executed by | |

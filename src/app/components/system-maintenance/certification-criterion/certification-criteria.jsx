@@ -1,10 +1,5 @@
-import React, { useContext, useEffect, useState } from 'react';
-import {
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-} from '@mui/material';
+import React, { useEffect, useState } from 'react';
+import { Card, CardContent, CardHeader } from '@mui/material';
 import BookOutlinedIcon from '@mui/icons-material/BookOutlined';
 
 import ChplCertificationCriteriaView from './certification-criteria-view';
@@ -19,6 +14,7 @@ import {
 import { certificationCriteriaIds } from 'components/filter/filters';
 import { getRadioValueEntry } from 'components/filter/filters/value-entries';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
+import { ChplSkeletonGate } from 'components/util';
 import { cardSx } from 'components/util/results-styles';
 
 const staticFilters = [{
@@ -96,39 +92,44 @@ function ChplCertificationCriteria() {
       }));
   }, [data, isLoading, isSuccess]);
 
-  if (isLoading) {
-    return (
-      <ChplSystemMaintenanceLoading
-        fieldGroups={[3, 3]}
-        filter
-        label="Loading certification criteria"
-      />
-    );
-  }
-
   return (
-    <FilterProvider
-      filters={filters}
+    <ChplSkeletonGate
       isLoading={isLoading}
-      storageKey="storageKey-certificationCriteriaManagement"
-    >
-      <Card sx={cardSx}>
-        <CardHeader
-          style={{ paddingLeft: '16px' }}
-          title={(
-            <>
-              Certification Criteria
-              <BookOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
-            </>
-)}
+      skeleton={(
+        <ChplSystemMaintenanceLoading
+          fieldGroups={[3, 3]}
+          filter
+          icon={BookOutlinedIcon}
+          label="Loading certification criteria"
+          title="Certification Criteria"
         />
-        <CardContent sx={cardSx}>
-          <ChplCertificationCriteriaView
-            certificationCriteria={certificationCriteria}
-          />
-        </CardContent>
-      </Card>
-    </FilterProvider>
+      )}
+    >
+      { () => (
+        <FilterProvider
+          filters={filters}
+          isLoading={isLoading}
+          storageKey="storageKey-certificationCriteriaManagement"
+        >
+          <Card sx={cardSx}>
+            <CardHeader
+              style={{ paddingLeft: '16px' }}
+              title={(
+                <>
+                  Certification Criteria
+                  <BookOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
+                </>
+    )}
+            />
+            <CardContent sx={cardSx}>
+              <ChplCertificationCriteriaView
+                certificationCriteria={certificationCriteria}
+              />
+            </CardContent>
+          </Card>
+        </FilterProvider>
+      )}
+    </ChplSkeletonGate>
   );
 }
 
