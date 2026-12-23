@@ -1,4 +1,9 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, {
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   Box,
   Card,
@@ -278,6 +283,9 @@ function ChplChangeRequest({ changeRequest: { id }, dispatch }) {
   const { data, isLoading, isSuccess } = useFetchChangeRequest({ id, enabled: !isEditing });
   const crstQuery = useFetchChangeRequestStatusTypes();
   const { mutate, isLoading: isProcessing } = usePutChangeRequest();
+  // Save validates before it sends, and isProcessing reaches the action bar a
+  // task after mutate(), so this blocks a second request in between
+  const isRequesting = useRef(false);
   const { group, hasErrors, validateAll } = useFormGroup();
 
   let formik;
@@ -364,6 +372,7 @@ function ChplChangeRequest({ changeRequest: { id }, dispatch }) {
   };
 
   const handleWithdrawal = () => {
+    if (isRequesting.current) { return; }
     if (canWithdraw()) {
       const payload = {
         ...changeRequest,
@@ -427,6 +436,8 @@ function ChplChangeRequest({ changeRequest: { id }, dispatch }) {
         || (formik.values.changeRequestStatusType?.name === 'Pending Developer Action' && !hasAnyRole(['chpl-developer']));
 
   save = (request) => {
+    if (isRequesting.current) { return; }
+    isRequesting.current = true;
     let updated;
     if (request) {
       updated = request;
@@ -448,6 +459,9 @@ function ChplChangeRequest({ changeRequest: { id }, dispatch }) {
       acknowledgeWarnings,
       changeRequest: updated,
     }, {
+      onSettled: () => {
+        isRequesting.current = false;
+      },
       onSuccess: () => {
         dispatch('close');
         updateActionBar({ warnings: [] });

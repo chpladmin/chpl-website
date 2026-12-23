@@ -7028,17 +7028,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"caniuse-lite@npm:^1.0.30001274, caniuse-lite@npm:^1.0.30001370, caniuse-lite@npm:^1.0.30001449, caniuse-lite@npm:^1.0.30001587":
-  version: 1.0.30001764
-  resolution: "caniuse-lite@npm:1.0.30001764"
-  checksum: 10/24c6f402902181faa997a6da1cb63410f9376e9e8a33d733121862e7665d200a54d70e551c5626748f78078401c0744496a58d0451fceb8f7fa12498ae12ff20
-  languageName: node
-  linkType: hard
-
-"caniuse-lite@npm:^1.0.30001813":
-  version: 1.0.30001814
-  resolution: "caniuse-lite@npm:1.0.30001814"
-  checksum: 10/387fa630eeb43c9a6ff5e669da4cc3010b611bfb43118ffa4d6ff89374b6245e95643bb4ca20058caf7d5ab3e46cf87f4a3f05346cc85ad23631618a5295754d
+"caniuse-lite@npm:^1.0.30001274, caniuse-lite@npm:^1.0.30001370, caniuse-lite@npm:^1.0.30001449, caniuse-lite@npm:^1.0.30001587, caniuse-lite@npm:^1.0.30001813":
+  version: 1.0.30001835
+  resolution: "caniuse-lite@npm:1.0.30001835"
+  checksum: 10/ed977261c5fb5b214544656f2eed853858912b3cbbe34bae65e39ea451f9e87593a4de8b2ae146331de80e04f385e08ad8b0bc306872b766b93e978b23de8d83
   languageName: node
   linkType: hard
 

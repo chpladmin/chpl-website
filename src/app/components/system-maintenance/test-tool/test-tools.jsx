@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Button,
   Card,
   CardContent,
   CardHeader,
@@ -86,8 +85,7 @@ function ChplTestTools() {
   const [errors, setErrors] = useState([]);
   const [filters, setFilters] = useState(staticFilters);
   const [testTools, setTestTools] = useState([]);
-  const [isProcessing, setIsProcessing] = useState(false);
-  let handleDispatch;
+  const isProcessing = postTestTool.isLoading || putTestTool.isLoading || deleteTestTool.isLoading;
 
   useEffect(() => {
     if (isLoading || !isSuccess) { return; }
@@ -112,26 +110,22 @@ function ChplTestTools() {
       }));
   }, [criterionOptionsQuery.data, criterionOptionsQuery.isLoading, criterionOptionsQuery.isSuccess]);
 
-  handleDispatch = ({ action, payload }) => {
+  const handleDispatch = ({ action, payload }) => {
     switch (action) {
       case 'cancel':
         setActiveTestTool(undefined);
-        setIsProcessing(false);
         break;
       case 'delete':
         setErrors([]);
-        setIsProcessing(true);
         deleteTestTool.mutate(payload, {
           onSuccess: () => {
             enqueueSnackbar('Test Tool Deleted', {
               variant: 'success',
             });
             setActiveTestTool(undefined);
-            setIsProcessing(false);
           },
           onError: (error) => {
             setErrors(error.response.data.errorMessages);
-            setIsProcessing(false);
           },
         });
         break;
@@ -141,7 +135,6 @@ function ChplTestTools() {
         break;
       case 'save':
         setErrors([]);
-        setIsProcessing(true);
         if (payload.id) {
           putTestTool.mutate(payload, {
             onSuccess: () => {
@@ -149,11 +142,9 @@ function ChplTestTools() {
                 variant: 'success',
               });
               setActiveTestTool(undefined);
-              setIsProcessing(false);
             },
             onError: (error) => {
               setErrors(error.response.data.errorMessages);
-              setIsProcessing(false);
             },
           });
         } else {
@@ -163,11 +154,9 @@ function ChplTestTools() {
                 variant: 'success',
               });
               setActiveTestTool(undefined);
-              setIsProcessing(false);
             },
             onError: (error) => {
               setErrors(error.response.data?.errorMessages);
-              setIsProcessing(false);
             },
           });
         }

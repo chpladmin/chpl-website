@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Button,
   Card,
   CardContent,
   CardHeader,
@@ -33,7 +32,7 @@ function ChplConformanceMethods() {
   const [activeConformanceMethod, setActiveConformanceMethod] = useState(undefined);
   const [criterionOptions, setCriterionOptions] = useState([]);
   const [errors, setErrors] = useState([]);
-  const [isProcessing, setIsProcessing] = useState(false);
+  const isProcessing = postConformanceMethod.isLoading || putConformanceMethod.isLoading || deleteConformanceMethod.isLoading;
 
   useEffect(() => {
     if (isLoading || !isSuccess) { return; }
@@ -49,21 +48,17 @@ function ChplConformanceMethods() {
     switch (action) {
       case 'cancel':
         setActiveConformanceMethod(undefined);
-        setIsProcessing(false);
         break;
       case 'delete':
         setErrors([]);
-        setIsProcessing(true);
         deleteConformanceMethod.mutate(payload, {
           onSuccess: () => {
             enqueueSnackbar('Conformance Method Deleted', {
               variant: 'success',
             });
             setActiveConformanceMethod(undefined);
-            setIsProcessing(false);
           },
           onError: (error) => {
-            setIsProcessing(false);
             setErrors(error.response.data.errorMessages);
           },
         });
@@ -74,7 +69,6 @@ function ChplConformanceMethods() {
         break;
       case 'save':
         setErrors([]);
-        setIsProcessing(true);
         if (payload.id) {
           putConformanceMethod.mutate(payload, {
             onSuccess: () => {
@@ -82,10 +76,8 @@ function ChplConformanceMethods() {
                 variant: 'success',
               });
               setActiveConformanceMethod(undefined);
-              setIsProcessing(false);
             },
             onError: (error) => {
-              setIsProcessing(false);
               setErrors(error.response.data.errorMessages);
             },
           });
@@ -96,10 +88,8 @@ function ChplConformanceMethods() {
                 variant: 'success',
               });
               setActiveConformanceMethod(undefined);
-              setIsProcessing(false);
             },
             onError: (error) => {
-              setIsProcessing(false);
               setErrors(error.response.data?.errorMessages);
             },
           });

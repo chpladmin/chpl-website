@@ -15,7 +15,7 @@ import {
 import { useFormik } from 'formik';
 import * as yup from 'yup';
 
-import { ChplActionBar, useActionBar } from 'components/action-bar';
+import { ChplActionBar, useActionBar, waitForMutationState } from 'components/action-bar';
 import { ChplTextField } from 'components/util';
 import { sortCriteria } from 'services/criteria.service';
 import { compareStrings } from 'services/sort.service';
@@ -101,6 +101,7 @@ function ChplSvapEdit({
     },
     onSubmit: () => {
       dispatch({ action: 'save', payload: buildPayload() });
+      return waitForMutationState();
     },
     validationSchema,
   });
@@ -109,7 +110,7 @@ function ChplSvapEdit({
     canDelete: !!svap.svapId,
     errors: [...propsErrors].sort(compareStrings),
     isDisabled: !isValid(),
-    isProcessing,
+    isProcessing: isProcessing || formik.isSubmitting,
   });
 
   return (

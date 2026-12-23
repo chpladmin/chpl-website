@@ -189,6 +189,7 @@ function ChplReports() {
   const [job, setJob] = useState(undefined);
   const [jobTypes, setJobTypes] = useState([]);
   const [userTriggers, setUserTriggers] = useState([]);
+  const isProcessing = deleteTrigger.isLoading || postTrigger.isLoading || putJob.isLoading || putTrigger.isLoading;
 
   useEffect(() => {
     if (acbQuery.isLoading || !acbQuery.isSuccess) { return; }
@@ -301,6 +302,7 @@ function ChplReports() {
               acbs={acbs}
               job={job}
               dispatch={handleDispatch}
+              isProcessing={isProcessing}
             />
           )}
       </ChplPageBody>

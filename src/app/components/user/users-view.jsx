@@ -139,7 +139,7 @@ function ChplUsersView({
 }) {
   const { analytics } = useAnalyticsContext();
   const { hasAnyRole } = useContext(UserContext);
-  const { mutate } = usePutUser();
+  const { isLoading: isProcessing, mutate } = usePutUser();
   const [activeUser, setActiveUser] = useState(undefined);
   const [errors, setErrors] = useState([]);
   const [users, setUsers] = useState([]);
@@ -167,6 +167,7 @@ function ChplUsersView({
     switch (action) {
       case 'cancel':
         setActiveUser(undefined);
+        setErrors([]);
         handleFilter({ target: { value: '' } });
         eventTrack({
           ...analytics,
@@ -184,6 +185,7 @@ function ChplUsersView({
         break;
       case 'edit':
         setActiveUser(data);
+        setErrors([]);
         eventTrack({
           ...analytics,
           event: 'Edit User',
@@ -198,6 +200,7 @@ function ChplUsersView({
         dispatch('invite', data);
         break;
       case 'save':
+        setErrors([]);
         mutate(data, {
           onSuccess: () => {
             setActiveUser(undefined);
@@ -208,10 +211,10 @@ function ChplUsersView({
             dispatch('refresh');
           },
           onError: (error) => {
-            if (error.data.error) {
-              setErrors([error.data.error]);
-            } else if (error.data?.errorMessages?.length > 0) {
-              setErrors(error.data.errorMessages);
+            if (error.response?.data?.error) {
+              setErrors([error.response.data.error]);
+            } else if (error.response?.data?.errorMessages?.length > 0) {
+              setErrors(error.response.data.errorMessages);
             }
           },
         });
@@ -233,6 +236,7 @@ function ChplUsersView({
       user={userToEdit}
       errors={errors}
       dispatch={handleDispatch}
+      isProcessing={isProcessing}
       organizationId={organizationId}
     />
   );

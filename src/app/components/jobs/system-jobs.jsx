@@ -1,7 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import {
   Box,
-  Button,
   Card,
   CardContent,
   CardHeader,
@@ -83,7 +82,7 @@ function ChplJobs() {
   const [job, setJob] = useState(undefined);
   const [jobTypes, setJobTypes] = useState([]);
   const [systemTriggers, setSystemTriggers] = useState([]);
-  let handleDispatch;
+  const isProcessing = deleteTrigger.isLoading || postOneTimeTrigger.isLoading;
 
   useEffect(() => {
     if (jobTypeQuery.isLoading || !jobTypeQuery.isSuccess) { return; }
@@ -95,7 +94,7 @@ function ChplJobs() {
     setSystemTriggers(systemQuery.data);
   }, [systemQuery.data, systemQuery.isLoading, systemQuery.isSuccess]);
 
-  handleDispatch = ({ action, payload }) => {
+  const handleDispatch = ({ action, payload }) => {
     let apiAction;
     let message;
     let updated = { ...payload };
@@ -166,6 +165,7 @@ function ChplJobs() {
           <ChplJobEdit
             job={job}
             dispatch={handleDispatch}
+            isProcessing={isProcessing}
           />
         </CardContent>
       </Card>

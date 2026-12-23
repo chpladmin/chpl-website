@@ -9,16 +9,18 @@ import {
   Typography,
 } from '@mui/material';
 import {
-  arrayOf, func, number, string,
+  arrayOf,
+  bool,
+  func,
+  number,
+  string,
 } from 'prop-types';
 import { useFormik } from 'formik';
 import * as yup from 'yup';
 
+import { ChplActionBar, useActionBar, waitForMutationState } from 'components/action-bar';
 import { ChplTextField } from 'components/util';
-import { ChplActionBar, useActionBar } from 'components/action-bar';
-import {
-  user as userPropType,
-} from 'shared/prop-types';
+import { user as userPropType } from 'shared/prop-types';
 
 const styles = {
   content: {
@@ -45,6 +47,7 @@ function ChplUserEdit({
   user,
   dispatch = () => {},
   errors = [],
+  isProcessing = false,
   organizationId = undefined,
 }) {
   let formik;
@@ -83,6 +86,7 @@ function ChplUserEdit({
     },
     onSubmit: () => {
       save();
+      return waitForMutationState();
     },
     validationSchema,
   });
@@ -90,6 +94,7 @@ function ChplUserEdit({
   useActionBar({
     errors,
     isDisabled: !formik.isValid,
+    isProcessing: isProcessing || formik.isSubmitting,
   });
 
   return (
@@ -144,5 +149,6 @@ ChplUserEdit.propTypes = {
   user: userPropType.isRequired,
   errors: arrayOf(string),
   dispatch: func,
+  isProcessing: bool,
   organizationId: number,
 };

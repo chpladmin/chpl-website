@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Button,
   Card,
   CardContent,
   CardHeader,
@@ -29,35 +28,30 @@ function ChplQmsStandards() {
   const { enqueueSnackbar } = useSnackbar();
   const [activeQmsStandard, setActiveQmsStandard] = useState(undefined);
   const [errors, setErrors] = useState([]);
-  const [isProcessing, setIsProcessing] = useState(false);
+  const isProcessing = postQmsStandard.isLoading || putQmsStandard.isLoading || deleteQmsStandard.isLoading;
   const [qmsStandards, setQmsStandards] = useState([]);
-  let handleDispatch;
 
   useEffect(() => {
     if (isLoading || !isSuccess) { return; }
     setQmsStandards(data);
   }, [data, isLoading, isSuccess]);
 
-  handleDispatch = ({ action, payload }) => {
+  const handleDispatch = ({ action, payload }) => {
     switch (action) {
       case 'cancel':
         setActiveQmsStandard(undefined);
-        setIsProcessing(false);
         break;
       case 'delete':
         setErrors([]);
-        setIsProcessing(true);
         deleteQmsStandard.mutate(payload, {
           onSuccess: () => {
             enqueueSnackbar('QMS Standard Deleted', {
               variant: 'success',
             });
             setActiveQmsStandard(undefined);
-            setIsProcessing(false);
           },
           onError: (error) => {
             setErrors(error.response.data.errorMessages);
-            setIsProcessing(false);
           },
         });
         break;
@@ -67,7 +61,6 @@ function ChplQmsStandards() {
         break;
       case 'save':
         setErrors([]);
-        setIsProcessing(true);
         if (payload.id) {
           putQmsStandard.mutate(payload, {
             onSuccess: () => {
@@ -75,11 +68,9 @@ function ChplQmsStandards() {
                 variant: 'success',
               });
               setActiveQmsStandard(undefined);
-              setIsProcessing(false);
             },
             onError: (error) => {
               setErrors(error.response.data.errorMessages);
-              setIsProcessing(false);
             },
           });
         } else {
@@ -89,11 +80,9 @@ function ChplQmsStandards() {
                 variant: 'success',
               });
               setActiveQmsStandard(undefined);
-              setIsProcessing(false);
             },
             onError: (error) => {
               setErrors(error.response.data?.errorMessages);
-              setIsProcessing(false);
             },
           });
         }

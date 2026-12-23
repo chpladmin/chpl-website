@@ -1,12 +1,15 @@
 import React from 'react';
 import {
-  Box, FormControlLabel, FormHelperText, Switch,
+  Box,
+  FormControlLabel,
+  FormHelperText,
+  Switch,
 } from '@mui/material';
-import { func } from 'prop-types';
+import { bool, func } from 'prop-types';
 import { useFormik } from 'formik';
 import * as yup from 'yup';
 
-import { ChplActionBar, useActionBar } from 'components/action-bar';
+import { ChplActionBar, useActionBar, waitForMutationState } from 'components/action-bar';
 import { ChplTextField } from 'components/util';
 import { jsJoda } from 'services/date-util';
 import { announcement as announcementPropType } from 'shared/prop-types';
@@ -33,7 +36,7 @@ const validationSchema = yup.object({
 });
 
 function ChplAnnouncementEdit(props) {
-  const { announcement, dispatch } = props;
+  const { announcement, dispatch, isProcessing = false } = props;
 
   let formik;
 
@@ -70,12 +73,14 @@ function ChplAnnouncementEdit(props) {
         isPublic: formik.values.isPublic,
       };
       dispatch('save', updated);
+      return waitForMutationState();
     },
     validationSchema,
   });
 
   useActionBar({
-    isDisabled: !formik.isValid || formik.isSubmitting,
+    isDisabled: !formik.isValid,
+    isProcessing: isProcessing || formik.isSubmitting,
     canDelete: !!announcement.id,
   });
 
@@ -165,4 +170,5 @@ export default ChplAnnouncementEdit;
 ChplAnnouncementEdit.propTypes = {
   announcement: announcementPropType.isRequired,
   dispatch: func.isRequired,
+  isProcessing: bool,
 };

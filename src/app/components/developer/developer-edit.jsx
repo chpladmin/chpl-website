@@ -33,7 +33,7 @@ import {
 import { useFormik } from 'formik';
 import * as yup from 'yup';
 
-import { ChplActionBar, useActionBar } from 'components/action-bar';
+import { ChplActionBar, useActionBar, waitForMutationState } from 'components/action-bar';
 import { ChplTextField } from 'components/util';
 import { eventTrack } from 'services/analytics.service';
 import { getDisplayDateFormat } from 'services/date-util';
@@ -294,6 +294,7 @@ function ChplDeveloperEdit({
     },
     onSubmit: () => {
       save();
+      return waitForMutationState();
     },
     validationSchema,
   });
@@ -301,7 +302,7 @@ function ChplDeveloperEdit({
   const updateActionBar = useActionBar({
     errors: errorMessages,
     isDisabled: isActionDisabled(),
-    isProcessing,
+    isProcessing: isProcessing || formik.isSubmitting,
   });
 
   useEffect(() => {

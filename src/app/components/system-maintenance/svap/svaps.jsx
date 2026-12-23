@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Button,
   Card,
   CardContent,
   CardHeader,
@@ -51,10 +50,9 @@ function ChplSvaps() {
   const [activeSvap, setActiveSvap] = useState(undefined);
   const [criterionOptions, setCriterionOptions] = useState([]);
   const [errors, setErrors] = useState([]);
-  const [isProcessing, setIsProcessing] = useState(false);
+  const isProcessing = postSvap.isLoading || putSvap.isLoading || deleteSvap.isLoading;
   const [svaps, setSvaps] = useState([]);
   const [filters, setFilters] = useState(staticFilters);
-  let handleDispatch;
 
   useEffect(() => {
     if (isLoading || !isSuccess) { return; }
@@ -79,25 +77,21 @@ function ChplSvaps() {
       }));
   }, [criterionOptionsQuery.data, criterionOptionsQuery.isLoading, criterionOptionsQuery.isSuccess]);
 
-  handleDispatch = ({ action, payload }) => {
+  const handleDispatch = ({ action, payload }) => {
     switch (action) {
       case 'cancel':
         setActiveSvap(undefined);
-        setIsProcessing(false);
         break;
       case 'delete':
         setErrors([]);
-        setIsProcessing(true);
         deleteSvap.mutate(payload, {
           onSuccess: () => {
             enqueueSnackbar('SVAP Deleted', {
               variant: 'success',
             });
-            setIsProcessing(false);
             setActiveSvap(undefined);
           },
           onError: (error) => {
-            setIsProcessing(false);
             setErrors(error.response.data.errorMessages);
           },
         });
@@ -108,18 +102,15 @@ function ChplSvaps() {
         break;
       case 'save':
         setErrors([]);
-        setIsProcessing(true);
         if (payload.svapId) {
           putSvap.mutate(payload, {
             onSuccess: () => {
               enqueueSnackbar('SVAP Updated', {
                 variant: 'success',
               });
-              setIsProcessing(false);
               setActiveSvap(undefined);
             },
             onError: (error) => {
-              setIsProcessing(false);
               setErrors(error.response.data.errorMessages);
             },
           });
@@ -129,11 +120,9 @@ function ChplSvaps() {
               enqueueSnackbar('SVAP Created', {
                 variant: 'success',
               });
-              setIsProcessing(false);
               setActiveSvap(undefined);
             },
             onError: (error) => {
-              setIsProcessing(false);
               setErrors(error.response.data?.errorMessages);
             },
           });

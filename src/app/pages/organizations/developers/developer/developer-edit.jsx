@@ -53,14 +53,13 @@ function ChplEditDeveloper({ dispatch }) {
   const { developer } = useContext(DeveloperContext);
   const { hasAnyRole } = useContext(UserContext);
   const { enqueueSnackbar } = useSnackbar();
-  const { mutate: putDeveloper } = usePutDeveloper();
-  const { mutate: postChangeRequest } = usePostChangeRequest();
+  const putDeveloper = usePutDeveloper();
+  const postChangeRequest = usePostChangeRequest();
   const [confirmationText, setConfirmationText] = useState('');
   const [errorMessages, setErrorMessages] = useState([]);
-  const [isProcessing, setIsProcessing] = useState(false);
+  const isProcessing = putDeveloper.isLoading || postChangeRequest.isLoading;
 
   const handleError = (error) => {
-    setIsProcessing(false);
     let messages;
     let type = 'error';
     // todo: check on API to figure out how to trigger this
@@ -79,7 +78,7 @@ function ChplEditDeveloper({ dispatch }) {
   };
 
   const saveRequest = (data) => {
-    postChangeRequest({
+    postChangeRequest.mutate({
       developer,
       details: data,
       changeRequestType: {
@@ -88,7 +87,6 @@ function ChplEditDeveloper({ dispatch }) {
       },
     }, {
       onSuccess: () => {
-        setIsProcessing(false);
         setConfirmationText('The submission has been completed successfully. It will be reviewed by an ONC-ACB or ONC. Once the submission has been approved, it will be displayed on the CHPL.');
       },
       onError: (error) => handleError(error),
@@ -101,7 +99,6 @@ function ChplEditDeveloper({ dispatch }) {
         dispatch('cancel');
         break;
       case 'save':
-        setIsProcessing(true);
         eventTrack({
           ...analytics,
           event: 'Save Demographics',
@@ -110,9 +107,8 @@ function ChplEditDeveloper({ dispatch }) {
           saveRequest(payload);
         } else {
           setErrorMessages([]);
-          putDeveloper(payload, {
+          putDeveloper.mutate(payload, {
             onSuccess: (response) => {
-              setIsProcessing(false);
               let body;
               if (!response.status || response.status === 200 || (response.status !== null && typeof response.status === 'object')) {
                 dispatch('cancel');
@@ -130,7 +126,6 @@ function ChplEditDeveloper({ dispatch }) {
               }
             },
             onError: (error) => {
-              setIsProcessing(false);
               let body;
               if (error.data?.errorMessages) {
                 setErrorMessages(error.data.errorMessages);

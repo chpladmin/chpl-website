@@ -26,7 +26,7 @@ import { useFetchComplaintTypes, useFetchComplainantTypes } from 'api/data';
 import { useFetchListings as useFetchListingsBasic } from 'api/listing';
 import { useFetchListings } from 'api/search';
 import { useFetchCriteria } from 'api/standards';
-import { ChplActionBar, useActionBar } from 'components/action-bar';
+import { ChplActionBar, useActionBar, waitForMutationState } from 'components/action-bar';
 import { ChplSkeletonCard, ChplTextField } from 'components/util';
 import { sortCriteria } from 'services/criteria.service';
 import { compareStrings } from 'services/sort.service';
@@ -173,9 +173,9 @@ function ChplComplaintEdit({ complaint: initialComplaint, dispatch }) {
   const [query, setQuery] = useState('');
   const [surveillances, setSurveillances] = useState([]);
   const [surveillanceToAdd, setSurveillanceToAdd] = useState('');
-  const { mutate: post } = usePostComplaint();
-  const { mutate: put } = usePutComplaint();
-  const { mutate: remove } = useDeleteComplaint();
+  const postComplaint = usePostComplaint();
+  const putComplaint = usePutComplaint();
+  const deleteComplaintMutation = useDeleteComplaint();
   const { data: certificationBodiesData, isLoading: certificationBodiesIsLoading, isSuccess: certificationBodiesIsSuccess } = useFetchAcbs(true);
   const { data: complainantTypesData, isLoading: complainantTypesIsLoading, isSuccess: complainantTypesIsSuccess } = useFetchComplainantTypes();
   const { data: complaintTypesData, isLoading: complaintTypesIsLoading, isSuccess: complaintTypesIsSuccess } = useFetchComplaintTypes();
@@ -332,7 +332,8 @@ function ChplComplaintEdit({ complaint: initialComplaint, dispatch }) {
   };
 
   const deleteComplaint = (payload) => {
-    remove(payload, {
+    updateActionBar({ errors: [] });
+    deleteComplaintMutation.mutate(payload, {
       onSuccess: () => {
         handleAction('refresh');
       },
@@ -380,7 +381,7 @@ function ChplComplaintEdit({ complaint: initialComplaint, dispatch }) {
   const isComplaintTypesOtherRequired = () => formik.values.complaintTypes.some((t) => t.name === 'Other');
 
   const save = () => {
-    const mutate = complaint.id ? put : post;
+    const { mutate } = complaint.id ? putComplaint : postComplaint;
     mutate({
       ...complaint,
       certificationBody: formik.values.certificationBody,
@@ -432,6 +433,7 @@ function ChplComplaintEdit({ complaint: initialComplaint, dispatch }) {
     },
     onSubmit: () => {
       save();
+      return waitForMutationState();
     },
     validationSchema,
     validateOnChange: false,
@@ -442,6 +444,7 @@ function ChplComplaintEdit({ complaint: initialComplaint, dispatch }) {
 
   updateActionBar = useActionBar({
     canDelete: !!complaint.id,
+    isProcessing: formik.isSubmitting || postComplaint.isLoading || putComplaint.isLoading || deleteComplaintMutation.isLoading,
   }, !isLoading);
 
   if (isLoading) {

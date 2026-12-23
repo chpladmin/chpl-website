@@ -28,7 +28,7 @@ const isFormFilledOut = (submission) => submission
 
 function ChplAttestationWizard({
   form: initialForm,
-  isSubmitting: initialIsSubmitting = false,
+  isSubmitting = false,
   developer,
   dispatch,
   period: initialPeriod,
@@ -37,7 +37,6 @@ function ChplAttestationWizard({
   const [form, setForm] = useState({});
   const [sections, setSections] = useState([]);
   const [submission, setSubmission] = useState([]);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [period, setPeriod] = useState({});
   const [stage, setStage] = useState(0);
 
@@ -50,10 +49,6 @@ function ChplAttestationWizard({
       setSubmission(sortedSections);
     }
   }, [initialForm]);
-
-  useEffect(() => {
-    setIsSubmitting(initialIsSubmitting);
-  }, [initialIsSubmitting]);
 
   useEffect(() => {
     setPeriod(initialPeriod);

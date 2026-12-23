@@ -1,4 +1,9 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, {
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   Box,
   Button,
@@ -75,9 +80,12 @@ function ChplSurveillanceEditLoading() {
 function ChplSurveillanceEdit({ surveillance, dispatch }) {
   const { listing } = useContext(ListingContext);
   const { data, isLoading, isError } = useFetchSurveillanceTypes();
-  const { mutate: remove } = useDeleteSurveillance();
-  const { mutate: create } = usePostSurveillance();
-  const { mutate: update } = usePutSurveillance();
+  const { isLoading: isDeleting, mutate: remove } = useDeleteSurveillance();
+  const { isLoading: isCreating, mutate: create } = usePostSurveillance();
+  const { isLoading: isUpdating, mutate: update } = usePutSurveillance();
+  // The loading states reach the action bar a task after mutate(), so this
+  // blocks a second Save in between
+  const isSaving = useRef(false);
   const [requirements, setRequirements] = useState([]);
   const [surveillanceTypes, setSurveillanceTypes] = useState([]);
   let formik;
@@ -105,15 +113,13 @@ function ChplSurveillanceEdit({ surveillance, dispatch }) {
     let payload;
     switch (action) {
       case 'delete':
-        updateActionBar({ errors: [], isProcessing: true });
+        updateActionBar({ errors: [] });
         payload = { id: surveillance.id, reason: formik.values.reason, listingId: listing.id };
         remove(payload, {
           onSuccess: () => {
-            updateActionBar({ isProcessing: false });
             dispatch({ action: 'cancel' });
           },
           onError: (error) => {
-            updateActionBar({ isProcessing: false });
             if (error.response.data.error) {
               updateActionBar({ errors: [error.response.data.error] });
             } else {
@@ -123,7 +129,9 @@ function ChplSurveillanceEdit({ surveillance, dispatch }) {
         });
         break;
       case 'save':
-        updateActionBar({ errors: [], isProcessing: true });
+        if (isSaving.current) { break; }
+        isSaving.current = true;
+        updateActionBar({ errors: [] });
         payload = {
           ...surveillance,
           ...formik.values,
@@ -133,12 +141,13 @@ function ChplSurveillanceEdit({ surveillance, dispatch }) {
         };
         if (surveillance.id) {
           update(payload, {
+            onSettled: () => {
+              isSaving.current = false;
+            },
             onSuccess: () => {
-              updateActionBar({ isProcessing: false });
               dispatch({ action: 'cancel' });
             },
             onError: (error) => {
-              updateActionBar({ isProcessing: false });
               if (error.response.data.error) {
                 updateActionBar({ errors: [error.response.data.error] });
               } else {
@@ -148,12 +157,13 @@ function ChplSurveillanceEdit({ surveillance, dispatch }) {
           });
         } else {
           create(payload, {
+            onSettled: () => {
+              isSaving.current = false;
+            },
             onSuccess: () => {
-              updateActionBar({ isProcessing: false });
               dispatch({ action: 'cancel' });
             },
             onError: (error) => {
-              updateActionBar({ isProcessing: false });
               if (error.response.data.error) {
                 updateActionBar({ errors: [error.response.data.error] });
               } else {
@@ -195,6 +205,7 @@ function ChplSurveillanceEdit({ surveillance, dispatch }) {
   updateActionBar = useActionBar({
     canDelete: !!surveillance.id,
     isDeleteDisabled: formik.values.reason === '',
+    isProcessing: isDeleting || isCreating || isUpdating,
   }, !isLoading);
 
   // Wait on the query rather than its data, so an empty list or a failed

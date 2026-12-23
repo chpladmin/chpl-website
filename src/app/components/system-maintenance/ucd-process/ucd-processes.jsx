@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Button,
   Card,
   CardContent,
   CardHeader,
@@ -30,34 +29,29 @@ function ChplUcdProcesses() {
   const [activeUcdProcess, setActiveUcdProcess] = useState(undefined);
   const [errors, setErrors] = useState([]);
   const [ucdProcesses, setUcdProcesses] = useState([]);
-  const [isProcessing, setIsProcessing] = useState(false);
-  let handleDispatch;
+  const isProcessing = postUcdProcess.isLoading || putUcdProcess.isLoading || deleteUcdProcess.isLoading;
 
   useEffect(() => {
     if (isLoading || !isSuccess) { return; }
     setUcdProcesses(data);
   }, [data, isLoading, isSuccess]);
 
-  handleDispatch = ({ action, payload }) => {
+  const handleDispatch = ({ action, payload }) => {
     switch (action) {
       case 'cancel':
         setActiveUcdProcess(undefined);
-        setIsProcessing(false);
         break;
       case 'delete':
         setErrors([]);
-        setIsProcessing(true);
         deleteUcdProcess.mutate(payload, {
           onSuccess: () => {
             enqueueSnackbar('UCD Process Deleted', {
               variant: 'success',
             });
             setActiveUcdProcess(undefined);
-            setIsProcessing(false);
           },
           onError: (error) => {
             setErrors(error.response.data.errorMessages);
-            setIsProcessing(false);
           },
         });
         break;
@@ -67,7 +61,6 @@ function ChplUcdProcesses() {
         break;
       case 'save':
         setErrors([]);
-        setIsProcessing(true);
         if (payload.id) {
           putUcdProcess.mutate(payload, {
             onSuccess: () => {
@@ -75,11 +68,9 @@ function ChplUcdProcesses() {
                 variant: 'success',
               });
               setActiveUcdProcess(undefined);
-              setIsProcessing(false);
             },
             onError: (error) => {
               setErrors(error.response.data.errorMessages);
-              setIsProcessing(false);
             },
           });
         } else {
@@ -89,11 +80,9 @@ function ChplUcdProcesses() {
                 variant: 'success',
               });
               setActiveUcdProcess(undefined);
-              setIsProcessing(false);
             },
             onError: (error) => {
               setErrors(error.response.data?.errorMessages);
-              setIsProcessing(false);
             },
           });
         }

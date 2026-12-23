@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Box,
   Button,
@@ -68,10 +68,12 @@ const styles = {
 function ChplProductSplit({ dispatch, product }) {
   const { analytics } = useAnalyticsContext();
   const { enqueueSnackbar } = useSnackbar();
-  const { mutate } = usePostProductSplit();
+  const { isLoading: isProcessing, mutate } = usePostProductSplit();
+  // isProcessing reaches the action bar a task after mutate(), so this blocks a
+  // second Save in between
+  const isRequesting = useRef(false);
   const [versions, setVersions] = useState([]);
   const [movingVersions, setMovingVersions] = useState([]);
-  const [isProcessing, setIsProcessing] = useState(false);
 
   useEffect(() => {
     setVersions(product.versions);
@@ -83,7 +85,8 @@ function ChplProductSplit({ dispatch, product }) {
         dispatch('cancel');
         break;
       case 'save':
-        setIsProcessing(true);
+        if (isRequesting.current) { break; }
+        isRequesting.current = true;
         eventTrack({
           ...analytics,
           event: 'Split Product',
@@ -95,15 +98,16 @@ function ChplProductSplit({ dispatch, product }) {
           oldVersions: versions,
           oldProduct: product,
         }, {
+          onSettled: () => {
+            isRequesting.current = false;
+          },
           onSuccess: () => {
-            setIsProcessing(false);
             enqueueSnackbar('The split was successful', {
               variant: 'success',
             });
             dispatch('cancel');
           },
           onError: (error) => {
-            setIsProcessing(false);
             let body;
             if (error.data?.errorMessages) {
               body = error.data.errorMessages.join(', ');

@@ -9,7 +9,7 @@ import {
 import { useFormik } from 'formik';
 import * as yup from 'yup';
 
-import { ChplActionBar, useActionBar } from 'components/action-bar';
+import { ChplActionBar, useActionBar, waitForMutationState } from 'components/action-bar';
 import { ChplTextField } from 'components/util';
 import { compareStrings } from 'services/sort.service';
 import { qmsStandardType } from 'shared/prop-types';
@@ -71,6 +71,7 @@ function ChplQmsStandardEdit({
     },
     onSubmit: () => {
       dispatch({ action: 'save', payload: buildPayload() });
+      return waitForMutationState();
     },
     validationSchema,
   });
@@ -79,7 +80,7 @@ function ChplQmsStandardEdit({
     canDelete: !!qmsStandard.id,
     errors: [...propsErrors].sort(compareStrings),
     isDisabled: !isValid(),
-    isProcessing,
+    isProcessing: isProcessing || formik.isSubmitting,
   });
 
   return (

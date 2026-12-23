@@ -21,7 +21,7 @@ import {
   useFetchSurveillanceProcessTypes,
 } from 'api/data';
 import { usePutRelevantSurveillance } from 'api/surveillance';
-import { ChplActionBar, useActionBar } from 'components/action-bar';
+import { ChplActionBar, useActionBar, waitForMutationState } from 'components/action-bar';
 import { ChplTextField } from 'components/util';
 import { compareStrings } from 'services/sort.service';
 import { utilStyles } from 'themes';
@@ -72,7 +72,7 @@ const validationSchema = yup.object({
 
 function ChplQuarterEditListingSurveillanceData({ dispatch, reportId, surveillance }) {
   const { enqueueSnackbar } = useSnackbar();
-  const { mutate } = usePutRelevantSurveillance();
+  const { isLoading: isSaving, mutate } = usePutRelevantSurveillance();
   const [capStatuses, setCapStatuses] = useState([]);
   const [surveillanceGroundsForInitiating, setSurveillanceGroundsForInitiating] = useState([]);
   const [surveillanceOutcomes, setSurveillanceOutcomes] = useState([]);
@@ -120,7 +120,7 @@ function ChplQuarterEditListingSurveillanceData({ dispatch, reportId, surveillan
   };
 
   const save = () => {
-    updateActionBar({ errors: [], isProcessing: true });
+    updateActionBar({ errors: [] });
     const payload = {
       ...surveillance,
       reportId,
@@ -145,14 +145,13 @@ function ChplQuarterEditListingSurveillanceData({ dispatch, reportId, surveillan
     };
     mutate(payload, {
       onSuccess: () => {
-        updateActionBar({ isProcessing: false });
         enqueueSnackbar('Your updates have been made. It might take a few moments to reflect the updates on the page.', {
           variant: 'success',
         });
         dispatch({ action: 'cancel' });
       },
       onError: (error) => {
-        updateActionBar({ errors: [error.response?.data?.error], isProcessing: false });
+        updateActionBar({ errors: [error.response?.data?.error] });
       },
     });
   };
@@ -180,6 +179,7 @@ function ChplQuarterEditListingSurveillanceData({ dispatch, reportId, surveillan
     },
     onSubmit: () => {
       save();
+      return waitForMutationState();
     },
     validationSchema,
   });
@@ -188,6 +188,7 @@ function ChplQuarterEditListingSurveillanceData({ dispatch, reportId, surveillan
 
   updateActionBar = useActionBar({
     isDisabled: !formik.isValid,
+    isProcessing: formik.isSubmitting || isSaving,
   }, !isLoading);
 
   if (isLoading) {

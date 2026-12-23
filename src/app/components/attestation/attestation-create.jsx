@@ -1,4 +1,9 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, {
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { Container, Typography } from '@mui/material';
 import { useSnackbar } from 'notistack';
 import { func } from 'prop-types';
@@ -23,13 +28,15 @@ function ChplAttestationCreate({ dispatch }) {
   const { enqueueSnackbar } = useSnackbar();
   const [changeRequestType, setChangeRequestType] = useState({});
   const [form, setForm] = useState({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [period, setPeriod] = useState({});
   const [stage, setStage] = useState(0);
   const { data, isLoading } = useFetchAttestationForm({ period, developer });
   const { data: { submittablePeriod = {} } = {} } = useFetchAttestations({ developer, isAuthenticated: hasAnyRole(['chpl-developer']) });
   const crData = useFetchChangeRequestTypes();
-  const { mutate } = usePostChangeRequest();
+  const { isLoading: isSubmitting, mutate } = usePostChangeRequest();
+  // isSubmitting reaches the wizard a task after mutate(), so this blocks a
+  // second submission in between
+  const isRequesting = useRef(false);
 
   useEffect(() => {
     if (isLoading || !data?.form) {
@@ -60,18 +67,20 @@ function ChplAttestationCreate({ dispatch }) {
         setStage(payload);
         break;
       case 'submit':
-        setIsSubmitting(true);
+        if (isRequesting.current) { break; }
+        isRequesting.current = true;
         mutate({
           ...payload,
           changeRequestType,
           developer,
         }, {
+          onSettled: () => {
+            isRequesting.current = false;
+          },
           onSuccess: () => {
-            setIsSubmitting(false);
             setStage(3);
           },
           onError: (error) => {
-            setIsSubmitting(false);
             if (error.response.data.error?.startsWith('Email could not be sent to')) {
               enqueueSnackbar(`${error.response.data.error} However, the changes have been applied`, {
                 variant: 'info',
