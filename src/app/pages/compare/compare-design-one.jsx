@@ -16,6 +16,7 @@ import {
 import AssignmentTurnedInIcon from '@mui/icons-material/AssignmentTurnedIn';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import VerifiedIcon from '@mui/icons-material/Verified';
+import { createPortal } from 'react-dom';
 import {
   arrayOf,
   bool,
@@ -28,8 +29,10 @@ import {
 
 import {
   ChplCompareListingHeader,
+  ChplComparePager,
   ChplCompareStatus,
   ChplCompareToolbar,
+  STICKY_TABS_HEIGHT,
 } from './compare-shared';
 import {
   getCoverage,
@@ -44,6 +47,9 @@ import {
 import { getDisplayDateFormat } from 'services/date-util';
 import { listing as listingPropType } from 'shared/prop-types';
 import { theme } from 'themes';
+
+const MAX_VISIBLE = 4;
+const BAR_HEIGHT = 56;
 
 const DIFFERS = '#fff1cc';
 const DIFFERS_BORDER = '#9c6b00';
@@ -105,7 +111,41 @@ Row.defaultProps = {
   id: undefined,
 };
 
-// Design 1: product headers stay pinned while section tabs (a side menu on wide
+// Slim column headers (just the product names) that stick to the top while the
+// rows under them scroll. Each list has its own, so the names float with the data
+// and hand over to the next group's headers when that group begins
+function NameHeader({ listings, shown }) {
+  return (
+    <Box
+      component="div"
+      role="presentation"
+      sx={{
+        ...gridFor(shown.length),
+        backgroundColor: '#e6f1f9',
+        borderBottom: '2px solid #599bde',
+        boxShadow: '0 3px 6px rgba(18,41,83,0.12)',
+        padding: '8px 12px',
+        position: 'sticky',
+        top: `${STICKY_TABS_HEIGHT + BAR_HEIGHT}px`,
+        zIndex: 1,
+      }}
+    >
+      <Box sx={{ display: { xs: 'none', md: 'block' } }} />
+      { shown.map((i) => (
+        <Typography key={listings[i].id} variant="subtitle2" sx={{ color: '#122953', overflowWrap: 'anywhere' }}>
+          { listings[i].product.name }
+        </Typography>
+      ))}
+    </Box>
+  );
+}
+
+NameHeader.propTypes = {
+  listings: arrayOf(listingPropType).isRequired,
+  shown: arrayOf(number).isRequired,
+};
+
+// Design 1: product headers sit on top while section tabs (a side menu on wide
 // screens) switch what is shown. Rows that differ are highlighted. On narrow
 // screens one product is shown at a time, chosen from a list
 function ChplCompareDesignOne({
@@ -115,14 +155,21 @@ function ChplCompareDesignOne({
   hasMoreLoading,
   listings,
   onRemove,
+  pagerSlot,
 }) {
   const narrow = useMediaQuery(theme.breakpoints.down('md'));
   const [section, setSection] = useState('details');
   const [selectedId, setSelectedId] = useState(undefined);
   const [differencesOnly, setDifferencesOnly] = useState(false);
+  const [offset, setOffset] = useState(0);
 
   const selectedIndex = Math.max(listings.findIndex((l) => l.id === selectedId), 0);
-  const shown = narrow ? [selectedIndex] : listings.map((l, i) => i);
+  // Wide screens show up to four products at a time; the arrows page through the rest
+  const start = Math.min(offset, Math.max(listings.length - MAX_VISIBLE, 0));
+  const shown = narrow
+    ? [selectedIndex]
+    : listings.map((l, i) => i).slice(start, start + MAX_VISIBLE);
+  const paged = !narrow && listings.length > MAX_VISIBLE;
   const differs = (statusFor) => new Set(listings.map(statusFor)).size > 1;
   const facts = getFacts(listings, getDisplayDateFormat);
   const summary = getDifferences(listings, criteria, cqms, getDisplayDateFormat);
@@ -141,6 +188,18 @@ function ChplCompareDesignOne({
 
   return (
     <Box aria-busy={hasMoreLoading}>
+      { paged && pagerSlot && createPortal(
+        <ChplComparePager
+          canBack={start > 0}
+          canForward={start + MAX_VISIBLE < listings.length}
+          first={start + 1}
+          last={start + shown.length}
+          total={listings.length}
+          onBack={() => setOffset(Math.max(start - 1, 0))}
+          onForward={() => setOffset(start + 1)}
+        />,
+        pagerSlot,
+      )}
       <Box display="flex" flexDirection={{ xs: 'column', md: 'row' }} gap="24px">
         <Box sx={{
           minWidth: { md: '230px' }, backgroundColor: 'secondary.main', borderRadius: '8px', padding: '8px', alignSelf: 'flex-start',
@@ -188,7 +247,19 @@ function ChplCompareDesignOne({
         </Box>
 
         <Box flex={1} minWidth={0}>
-          <Box display="flex" justifyContent="flex-end" mr="12px">
+          <Box
+            sx={{
+              alignItems: 'center',
+              backgroundColor: '#fff',
+              display: 'flex',
+              justifyContent: 'flex-end',
+              minHeight: `${BAR_HEIGHT}px`,
+              padding: '0 12px',
+              position: 'sticky',
+              top: `${STICKY_TABS_HEIGHT}px`,
+              zIndex: 3,
+            }}
+          >
             <FormControlLabel
               control={<Switch checked={differencesOnly} onChange={(e) => setDifferencesOnly(e.target.checked)} />}
               label="Show only differences"
@@ -222,9 +293,6 @@ function ChplCompareDesignOne({
               listStyle: 'none',
               margin: 0,
               padding: '12px',
-              position: 'sticky',
-              top: 0,
-              zIndex: 2,
             }}
           >
             <Box component="li" aria-hidden="true" sx={{ display: { xs: 'none', md: 'block' }, listStyle: 'none' }} />
@@ -277,6 +345,7 @@ function ChplCompareDesignOne({
                   >
                     { group.name }
                   </Typography>
+                  <NameHeader listings={listings} shown={shown} />
                   <Box component="ul" sx={{ listStyle: 'none', margin: 0, padding: 0 }}>
                     { rows.map((criterion) => (
                       <Row
@@ -299,23 +368,26 @@ function ChplCompareDesignOne({
             })}
 
             { section === 'cqms' && (
-              <Box component="ul" sx={{ listStyle: 'none', margin: 0, padding: 0 }}>
-                { cqms.length === 0 && <Typography>None of these products attest to clinical quality measures.</Typography> }
-                { cqms.filter((c) => !differencesOnly || differs((l) => getCqmStatus(l, c))).map((cqm) => (
-                  <Row
-                    key={cqm.id}
-                    id={`cqm-${cqm.id}`}
-                    columns={shown.length}
-                    differs={differs((l) => getCqmStatus(l, cqm))}
-                    label={`${getCqmKey(cqm)}: ${cqm.title}`}
-                  >
-                    { shown.map((i) => (
-                      <Box key={listings[i].id}>
-                        <ChplCompareStatus status={getCqmStatus(listings[i], cqm)} />
-                      </Box>
-                    ))}
-                  </Row>
-                ))}
+              <Box>
+                <NameHeader listings={listings} shown={shown} />
+                <Box component="ul" sx={{ listStyle: 'none', margin: 0, padding: 0 }}>
+                  { cqms.length === 0 && <Typography>None of these products attest to clinical quality measures.</Typography> }
+                  { cqms.filter((c) => !differencesOnly || differs((l) => getCqmStatus(l, c))).map((cqm) => (
+                    <Row
+                      key={cqm.id}
+                      id={`cqm-${cqm.id}`}
+                      columns={shown.length}
+                      differs={differs((l) => getCqmStatus(l, cqm))}
+                      label={`${getCqmKey(cqm)}: ${cqm.title}`}
+                    >
+                      { shown.map((i) => (
+                        <Box key={listings[i].id}>
+                          <ChplCompareStatus status={getCqmStatus(listings[i], cqm)} />
+                        </Box>
+                      ))}
+                    </Row>
+                  ))}
+                </Box>
               </Box>
             )}
           </Box>
@@ -332,6 +404,11 @@ ChplCompareDesignOne.propTypes = {
   hasMoreLoading: bool.isRequired,
   listings: arrayOf(listingPropType).isRequired,
   onRemove: func.isRequired,
+  pagerSlot: shape({}),
+};
+
+ChplCompareDesignOne.defaultProps = {
+  pagerSlot: null,
 };
 
 export default ChplCompareDesignOne;

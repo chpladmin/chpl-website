@@ -8,6 +8,8 @@ import {
   Typography,
 } from '@mui/material';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import CloseIcon from '@mui/icons-material/Close';
 import DoNotDisturbOnIcon from '@mui/icons-material/DoNotDisturbOn';
 import DownloadIcon from '@mui/icons-material/Download';
@@ -85,8 +87,27 @@ ChplCompareMarker.propTypes = {
 };
 
 // An icon always paired with its text, so meaning never relies on color or icon alone
-function ChplCompareStatus({ status }) {
+function ChplCompareStatus({ quiet, status }) {
   const { icon, ...style } = STATUS_STYLES[status];
+  // Quiet: only "Met" gets a badge; the other two are plain icon + text, so rows full of
+  // them stay calm
+  if (quiet && status !== 'met') {
+    return (
+      <Box
+        component="span"
+        sx={{
+          alignItems: 'center',
+          color: status === 'not-met' ? '#7f1d2d' : '#5f5f5f',
+          display: 'inline-flex',
+          fontSize: '0.8125rem',
+          gap: '4px',
+        }}
+      >
+        { React.cloneElement(icon, { sx: { fontSize: '1.1rem' } }) }
+        { STATUS_TEXT[status] }
+      </Box>
+    );
+  }
   return (
     <Chip
       size="small"
@@ -98,7 +119,12 @@ function ChplCompareStatus({ status }) {
 }
 
 ChplCompareStatus.propTypes = {
+  quiet: bool,
   status: string.isRequired,
+};
+
+ChplCompareStatus.defaultProps = {
+  quiet: false,
 };
 
 // One product's status with its badge, e.g. "(A) Met", readable by a screen reader as "Alpha: Met"
@@ -216,6 +242,64 @@ ChplCompareListingHeader.defaultProps = {
   showMarker: true,
 };
 
+// Height of the sticky row holding the design tabs and the pager, so anything else
+// that sticks under it can start below it
+const STICKY_TABS_HEIGHT = 48;
+
+// Back / forward through the products when there are more than fit on screen.
+// It is rendered into the design tabs' row, so it is always in reach
+function ChplComparePager({
+  canBack,
+  canForward,
+  first,
+  last,
+  onBack,
+  onForward,
+  total,
+}) {
+  return (
+    <Box
+      role="group"
+      aria-label="Scroll between products"
+      sx={{
+        alignItems: 'center',
+        backgroundColor: '#fff',
+        borderRadius: '24px',
+        boxShadow: 3,
+        display: 'flex',
+        gap: '4px',
+        padding: '0 6px',
+      }}
+    >
+      <IconButton size="small" aria-label="Show previous products" disabled={!canBack} onClick={onBack} sx={{ color: '#156dac' }}>
+        <ChevronLeftIcon />
+      </IconButton>
+      <Typography
+        variant="body2"
+        aria-live="polite"
+        sx={{
+          color: '#122953', fontWeight: 600, minWidth: '140px', textAlign: 'center',
+        }}
+      >
+        { `Products ${first}–${last} of ${total}` }
+      </Typography>
+      <IconButton size="small" aria-label="Show next products" disabled={!canForward} onClick={onForward} sx={{ color: '#156dac' }}>
+        <ChevronRightIcon />
+      </IconButton>
+    </Box>
+  );
+}
+
+ChplComparePager.propTypes = {
+  canBack: bool.isRequired,
+  canForward: bool.isRequired,
+  first: number.isRequired,
+  last: number.isRequired,
+  onBack: func.isRequired,
+  onForward: func.isRequired,
+  total: number.isRequired,
+};
+
 // Share link, CSV download and print / save as PDF
 function ChplCompareToolbar({
   analytics,
@@ -309,8 +393,10 @@ export {
   ChplCompareListingHeader,
   ChplCompareListingStatus,
   ChplCompareMarker,
+  ChplComparePager,
   ChplCompareStatus,
   ChplCompareToolbar,
   getAccent,
   getLetter,
+  STICKY_TABS_HEIGHT,
 };

@@ -214,6 +214,8 @@ function ChplComparePage({ ids }) {
   const [showPracticeType, setShowPracticeType] = useState(false);
   // Demo only: lets the original table and the two new designs be shown side by side in turn
   const [design, setDesign] = useState('original');
+  // Where the designs put their product pager: the right end of the tabs' row
+  const [pagerSlot, setPagerSlot] = useState(null);
   const {
     data, isError, isLoading, isSuccess,
   } = useFetchListing({ id: activeListing });
@@ -430,16 +432,32 @@ function ChplComparePage({ ids }) {
         )}
       />
       <ChplPageBody>
-        <Tabs
-          value={design}
-          onChange={(e, value) => setDesign(value)}
-          aria-label="Compare page design"
-          sx={{ mb: 2, borderBottom: 1, borderColor: 'divider' }}
+        <Box
+          sx={{
+            alignItems: 'center',
+            backgroundColor: palette.background,
+            borderBottom: 1,
+            borderColor: 'divider',
+            display: 'flex',
+            justifyContent: 'space-between',
+            marginBottom: 2,
+            position: 'sticky',
+            top: 0,
+            zIndex: 5,
+          }}
         >
-          <Tab value="original" label="Original" id="compare-design-original" aria-controls="compare-design-panel" />
-          <Tab value="one" label="New Design 1" id="compare-design-one" aria-controls="compare-design-panel" />
-          <Tab value="two" label="New Design 2" id="compare-design-two" aria-controls="compare-design-panel" />
-        </Tabs>
+          <Tabs
+            sx={{ minHeight: 48 }}
+            value={design}
+            onChange={(e, value) => setDesign(value)}
+            aria-label="Compare page design"
+          >
+            <Tab value="original" label="Original" id="compare-design-original" aria-controls="compare-design-panel" />
+            <Tab value="one" label="New Design 1" id="compare-design-one" aria-controls="compare-design-panel" />
+            <Tab value="two" label="New Design 2" id="compare-design-two" aria-controls="compare-design-panel" />
+          </Tabs>
+          <Box ref={setPagerSlot} />
+        </Box>
         <Box role="tabpanel" id="compare-design-panel" aria-labelledby={`compare-design-${design}`}>
           { design === 'one' && (
             <ChplCompareDesignOne
@@ -449,6 +467,7 @@ function ChplComparePage({ ids }) {
               hasMoreLoading={listingsToProcess.length > 0}
               listings={listings}
               onRemove={dropListing}
+              pagerSlot={pagerSlot}
             />
           )}
           { design === 'two' && (
@@ -459,6 +478,7 @@ function ChplComparePage({ ids }) {
               hasMoreLoading={listingsToProcess.length > 0}
               listings={listings}
               onRemove={dropListing}
+              pagerSlot={pagerSlot}
             />
           )}
           { design === 'original' && (
