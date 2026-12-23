@@ -162,7 +162,7 @@ function ChplUserTriggerEdit(props) {
     <>
       <Card>
         <CardHeader
-          titleTypographyProps={{ gutterBottom: true, variant: 'h5' }}
+          slotProps={{ title: { gutterBottom: true, variant: 'h5' } }}
           title={`${trigger.name ? 'Edit' : 'Schedule'} Report: ${trigger.job.name}`}
           subheader={(
             <Typography sx={styles.subHeaderColor} variant="body1">

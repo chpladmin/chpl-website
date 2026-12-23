@@ -107,7 +107,7 @@ function ChplEditableJobEdit(props) {
     <>
       <Card>
         <CardHeader
-          titleTypographyProps={{ gutterBottom: true, variant: 'h5' }}
+          slotProps={{ title: { gutterBottom: true, variant: 'h5' } }}
           title={`Edit Job: ${job.name}`}
           subheader={(
             <Typography sx={styles.subHeaderColor} variant="body1">
