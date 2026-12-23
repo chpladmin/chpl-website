@@ -295,7 +295,7 @@ function ChplDirectReviews({
               { dr.nonConformities.map((nc) => (
                 <Card key={nc.created}>
                   <CardHeader
-                    titleTypographyProps={{ variant: 'h6' }}
+                    slotProps={{ title: { variant: 'h6' } }}
                     title={nc.nonConformityType ? nc.nonConformityType : 'Has not been determined'}
                     sx={styles.subCard}
                   />
