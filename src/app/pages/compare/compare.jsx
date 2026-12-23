@@ -5,12 +5,14 @@ import {
   Card,
   IconButton,
   Skeleton,
+  Tab,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
+  Tabs,
   Typography,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
@@ -20,6 +22,9 @@ import NotInterestedIcon from '@mui/icons-material/NotInterested';
 import IndeterminateCheckBoxOutlinedIcon from '@mui/icons-material/IndeterminateCheckBoxOutlined';
 import { useSnackbar } from 'notistack';
 import { number, string } from 'prop-types';
+
+import ChplCompareDesignOne from './compare-design-one';
+import ChplCompareDesignTwo from './compare-design-two';
 
 import { useFetchListing } from 'api/listing';
 import ChplBrowserComparedWidget from 'components/browser/browser-compared-widget';
@@ -207,6 +212,8 @@ function ChplComparePage({ ids }) {
   const [listings, setListings] = useState([]);
   const [listingsToProcess, setListingsToProcess] = useState([]);
   const [showPracticeType, setShowPracticeType] = useState(false);
+  // Demo only: lets the original table and the two new designs be shown side by side in turn
+  const [design, setDesign] = useState('original');
   const {
     data, isError, isLoading, isSuccess,
   } = useFetchListing({ id: activeListing });
@@ -423,101 +430,135 @@ function ChplComparePage({ ids }) {
         )}
       />
       <ChplPageBody>
-        <Card>
-          <TableContainer sx={styles.Table}>
-            <Table size="small" aria-busy={listingsToProcess.length > 0}>
-              <TableHead>
-                <TableRow hover={false} sx={styles.headerRow}>
-                  <TableCell sx={styles.stickyColumn}><Box component="span" sx={utilStyles.srOnly}>Data item</Box></TableCell>
-                  { listings.map((listing) => (
-                    <TableCell sx={styles.headerColumnContent} key={listing.id}>
-                      <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
-                        { listing.product.name }
-                        <ChplBrowserComparedWidget
-                          listing={listing}
-                        />
-                        <IconButton
-                          size="small"
-                          onClick={() => dropListing(listing)}
-                          disabled={listings.length <= 2}
-                        >
-                          <CloseIcon />
-                        </IconButton>
-                      </Box>
-                    </TableCell>
-                  ))}
-                  { listingsToProcess.map((id) => (
-                    <TableCell sx={styles.headerColumnContent} key={`pending-${id}`}>
-                      { renderSkeletonHeader() }
-                    </TableCell>
-                  ))}
-                  { failedIds.map((id) => (
-                    <TableCell sx={styles.headerColumnContent} key={`failed-${id}`}>
-                      <Box display="flex" alignItems="center">
-                        Not Found
-                        <ChplTooltip title="This product could not be found. It may have been removed, or the link may be incorrect.">
-                          <IconButton sx={styles.infoIcon} size="small">
-                            <InfoIcon sx={styles.infoIconColor} />
+        <Tabs
+          value={design}
+          onChange={(e, value) => setDesign(value)}
+          aria-label="Compare page design"
+          sx={{ mb: 2, borderBottom: 1, borderColor: 'divider' }}
+        >
+          <Tab value="original" label="Original" id="compare-design-original" aria-controls="compare-design-panel" />
+          <Tab value="one" label="New Design 1" id="compare-design-one" aria-controls="compare-design-panel" />
+          <Tab value="two" label="New Design 2" id="compare-design-two" aria-controls="compare-design-panel" />
+        </Tabs>
+        <Box role="tabpanel" id="compare-design-panel" aria-labelledby={`compare-design-${design}`}>
+          { design === 'one' && (
+            <ChplCompareDesignOne
+              analytics={analytics}
+              criteria={criteria}
+              cqms={cqms}
+              hasMoreLoading={listingsToProcess.length > 0}
+              listings={listings}
+              onRemove={dropListing}
+            />
+          )}
+          { design === 'two' && (
+            <ChplCompareDesignTwo
+              analytics={analytics}
+              criteria={criteria}
+              cqms={cqms}
+              hasMoreLoading={listingsToProcess.length > 0}
+              listings={listings}
+              onRemove={dropListing}
+            />
+          )}
+          { design === 'original' && (
+          <Card>
+            <TableContainer sx={styles.Table}>
+              <Table size="small" aria-busy={listingsToProcess.length > 0}>
+                <TableHead>
+                  <TableRow hover={false} sx={styles.headerRow}>
+                    <TableCell sx={styles.stickyColumn}><Box component="span" sx={utilStyles.srOnly}>Data item</Box></TableCell>
+                    { listings.map((listing) => (
+                      <TableCell sx={styles.headerColumnContent} key={listing.id}>
+                        <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
+                          { listing.product.name }
+                          <ChplBrowserComparedWidget
+                            listing={listing}
+                          />
+                          <IconButton
+                            size="small"
+                            onClick={() => dropListing(listing)}
+                            disabled={listings.length <= 2}
+                          >
+                            <CloseIcon />
                           </IconButton>
-                        </ChplTooltip>
-                      </Box>
-                    </TableCell>
+                        </Box>
+                      </TableCell>
+                    ))}
+                    { listingsToProcess.map((id) => (
+                      <TableCell sx={styles.headerColumnContent} key={`pending-${id}`}>
+                        { renderSkeletonHeader() }
+                      </TableCell>
+                    ))}
+                    { failedIds.map((id) => (
+                      <TableCell sx={styles.headerColumnContent} key={`failed-${id}`}>
+                        <Box display="flex" alignItems="center">
+                          Not Found
+                          <ChplTooltip title="This product could not be found. It may have been removed, or the link may be incorrect.">
+                            <IconButton sx={styles.infoIcon} size="small">
+                              <InfoIcon sx={styles.infoIconColor} />
+                            </IconButton>
+                          </ChplTooltip>
+                        </Box>
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  { makeRow('Developer', (listing) => (
+                    <ChplLink
+                      href={`#/organizations/developers/${listing.developer.id}`}
+                      text={listing.developer.name}
+                      analytics={{
+                        ...analytics,
+                        event: 'Navigate to Developer Page',
+                        label: listing.developer.name,
+                      }}
+                      external={false}
+                      router={{ sref: 'organizations.developers.developer', params: { id: listing.developer.id } }}
+                    />
                   ))}
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                { makeRow('Developer', (listing) => (
-                  <ChplLink
-                    href={`#/organizations/developers/${listing.developer.id}`}
-                    text={listing.developer.name}
-                    analytics={{
-                      ...analytics,
-                      event: 'Navigate to Developer Page',
-                      label: listing.developer.name,
-                    }}
-                    external={false}
-                    router={{ sref: 'organizations.developers.developer', params: { id: listing.developer.id } }}
-                  />
-                ))}
-                { makeRow('Version', (listing) => listing.version.version) }
-                { makeRow('Certification Status', (listing) => listing.currentStatus.status.name) }
-                { showPracticeType ? makeRow('Practice Type', (listing) => (listing.practiceType.name ? listing.practiceType.name : 'N/A')) : null }
-                { makeRow('Certifying Body', (listing) => listing.certifyingBody.name) }
-                { makeRow('Certification Date', (listing) => getDisplayDateFormat(listing.certificationDay)) }
-                { makeRow('Inactive/Decertified Date', (listing) => getDisplayDateFormat(listing.decertificationDay)) }
-                { makeRow(
-                  <>
-                    CHPL Product Number
-                    <br />
-                    <Typography variant="body2">Manage CMS ID Creator</Typography>
-                  </>, (listing) => (
-                    <Box display="flex" alignItems="flex-start" flexDirection="column" justifyContent="space-between" gap="8px">
-                      <ChplLink
-                        href={`#/listing/${listing.id}`}
-                        text={listing.chplProductNumber}
-                        analytics={{
-                          ...analytics,
-                          event: 'Navigate to Listing Details Page',
-                          label: listing.chplProductNumber,
-                          aggregationName: listing.product.name,
-                        }}
-                        external={false}
-                        router={{ sref: 'listing', params: { id: listing.id } }}
-                      />
-                      <CmsButton listing={listing} size="small" />
-                    </Box>
-                  ),
-                  'productNumber',
-                )}
-                { makeRow('Number of Open Non-Conformities', (listing) => listing.countOpenNonconformities) }
-                { makeRow('Certification Criteria', (listing) => `${listing.countCerts} met`) }
-                { criteria.map(makeCriterionRow) }
-                { makeRow('Clinical Quality Measures', (listing) => `${listing.countCqms} met`) }
-                { cqms.map(makeCqmRow) }
-              </TableBody>
-            </Table>
-          </TableContainer>
-        </Card>
+                  { makeRow('Version', (listing) => listing.version.version) }
+                  { makeRow('Certification Status', (listing) => listing.currentStatus.status.name) }
+                  { showPracticeType ? makeRow('Practice Type', (listing) => (listing.practiceType.name ? listing.practiceType.name : 'N/A')) : null }
+                  { makeRow('Certifying Body', (listing) => listing.certifyingBody.name) }
+                  { makeRow('Certification Date', (listing) => getDisplayDateFormat(listing.certificationDay)) }
+                  { makeRow('Inactive/Decertified Date', (listing) => getDisplayDateFormat(listing.decertificationDay)) }
+                  { makeRow(
+                    <>
+                      CHPL Product Number
+                      <br />
+                      <Typography variant="body2">Manage CMS ID Creator</Typography>
+                    </>, (listing) => (
+                      <Box display="flex" alignItems="flex-start" flexDirection="column" justifyContent="space-between" gap="8px">
+                        <ChplLink
+                          href={`#/listing/${listing.id}`}
+                          text={listing.chplProductNumber}
+                          analytics={{
+                            ...analytics,
+                            event: 'Navigate to Listing Details Page',
+                            label: listing.chplProductNumber,
+                            aggregationName: listing.product.name,
+                          }}
+                          external={false}
+                          router={{ sref: 'listing', params: { id: listing.id } }}
+                        />
+                        <CmsButton listing={listing} size="small" />
+                      </Box>
+                    ),
+                    'productNumber',
+                  )}
+                  { makeRow('Number of Open Non-Conformities', (listing) => listing.countOpenNonconformities) }
+                  { makeRow('Certification Criteria', (listing) => `${listing.countCerts} met`) }
+                  { criteria.map(makeCriterionRow) }
+                  { makeRow('Clinical Quality Measures', (listing) => `${listing.countCqms} met`) }
+                  { cqms.map(makeCqmRow) }
+                </TableBody>
+              </Table>
+            </TableContainer>
+          </Card>
+          )}
+        </Box>
       </ChplPageBody>
     </>
   );
