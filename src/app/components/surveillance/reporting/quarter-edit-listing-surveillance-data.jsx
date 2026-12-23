@@ -2,14 +2,19 @@ import React, { useEffect, useState } from 'react';
 import {
   Box,
   Checkbox,
-  CircularProgress,
   FormControlLabel,
   ListItemText,
   MenuItem,
+  Skeleton,
   Switch,
   Typography,
 } from '@mui/material';
-import { func, number, object } from 'prop-types';
+import {
+  bool,
+  func,
+  number,
+  object,
+} from 'prop-types';
 import { useSnackbar } from 'notistack';
 import { useFormik } from 'formik';
 import * as yup from 'yup';
@@ -22,7 +27,7 @@ import {
 } from 'api/data';
 import { usePutRelevantSurveillance } from 'api/surveillance';
 import { ChplActionBar, useActionBar, waitForMutationState } from 'components/action-bar';
-import { ChplTextField } from 'components/util';
+import { ChplSkeletonGate, ChplTextField } from 'components/util';
 import { compareStrings } from 'services/sort.service';
 import { utilStyles } from 'themes';
 
@@ -36,6 +41,42 @@ const styles = {
     margin: '8px 0',
     whiteSpace: 'pre-line',
   },
+  loadingFields: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '16px',
+    marginTop: '8px',
+  },
+  loadingField: {
+    borderRadius: '4px',
+  },
+};
+
+// The form's fields in order, by height: 4 dropdowns and 9 written answers
+const loadingFields = ['56px', '56px', '56px', '96px', '96px', '96px', '96px', '96px', '96px', '96px', '96px', '56px', '96px'];
+
+// Skeleton for the form while the lists it chooses from load. The surveillance
+// is already known, so the k1 switch is real, disabled and set to its value
+function ChplQuarterEditListingSurveillanceDataLoading({ k1Reviewed }) {
+  return (
+    <>
+      <Box component="span" sx={utilStyles.visuallyHidden} role="status" aria-live="polite">Loading surveillance data form</Box>
+      <FormControlLabel
+        control={<Switch color="primary" checked={k1Reviewed} disabled />}
+        label={`§170.523(k)(1) Reviewed: ${k1Reviewed ? 'Yes' : 'No'}`}
+      />
+      <Box sx={styles.loadingFields} aria-hidden="true">
+        { loadingFields.map((height, idx) => (
+          // eslint-disable-next-line react/no-array-index-key
+          <Skeleton key={idx} variant="rectangular" height={height} sx={styles.loadingField} />
+        ))}
+      </Box>
+    </>
+  );
+}
+
+ChplQuarterEditListingSurveillanceDataLoading.propTypes = {
+  k1Reviewed: bool.isRequired,
 };
 
 const validationSchema = yup.object({
@@ -191,13 +232,7 @@ function ChplQuarterEditListingSurveillanceData({ dispatch, reportId, surveillan
     isProcessing: formik.isSubmitting || isSaving,
   }, !isLoading);
 
-  if (isLoading) {
-    return (
-      <CircularProgress />
-    );
-  }
-
-  return (
+  const renderForm = () => (
     <>
       <FormControlLabel
         control={(
@@ -593,6 +628,15 @@ function ChplQuarterEditListingSurveillanceData({ dispatch, reportId, surveillan
       </Box>
       <ChplActionBar dispatch={handleDispatch} />
     </>
+  );
+
+  return (
+    <ChplSkeletonGate
+      isLoading={isLoading}
+      skeleton={<ChplQuarterEditListingSurveillanceDataLoading k1Reviewed={!!surveillance.k1Reviewed} />}
+    >
+      { renderForm }
+    </ChplSkeletonGate>
   );
 }
 

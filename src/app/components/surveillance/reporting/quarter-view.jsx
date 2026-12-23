@@ -11,11 +11,13 @@ import {
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { func, object } from 'prop-types';
 
+import ChplQuarterListingsLoading from './quarter-listings-loading';
 import ChplQuarterViewListing from './quarter-view-listing';
 
 import { useFetchRelevantListings } from 'api/surveillance';
 import ChplComplaints from 'components/surveillance/complaints/complaints';
 import { ChplActionBar, useActionBar } from 'components/action-bar';
+import { ChplSkeletonGate } from 'components/util';
 import { theme, utilStyles } from 'themes';
 
 const styles = {
@@ -67,13 +69,16 @@ const styles = {
   },
 };
 
+// Stands in for listings that haven't arrived
+const none = [];
+
 const menuItems = ['Activities, Outcomes, & Summaries', 'Listings with relevant surveillance', 'Complaints'];
 
 function ChplQuarterView({ dispatch, report }) {
   const relevantListingsQuery = useFetchRelevantListings({ id: report.id });
+  const listings = relevantListingsQuery.data ?? none;
   const [activeListing, setActiveListing] = useState(undefined);
   const [bonusQuery, setBonusQuery] = useState('');
-  const [listings, setListings] = useState([]);
   const [state, setState] = useState(menuItems[0]);
 
   useActionBar({
@@ -88,11 +93,6 @@ function ChplQuarterView({ dispatch, report }) {
       `openDuringDateRange=${report.startDay},${report.endDay}`,
     ].sort((a, b) => (a < b ? -1 : 1)).join('&'));
   }, [report]);
-
-  useEffect(() => {
-    if (relevantListingsQuery.isLoading || !relevantListingsQuery.isSuccess) { return; }
-    setListings(relevantListingsQuery.data);
-  }, [relevantListingsQuery.data, relevantListingsQuery.isLoading, relevantListingsQuery.isSuccess]);
 
   const sortListings = (a, b) => {
     if (a.certificationDate === b.certificationDate) { return a.chplProductNumber < b.chplProductNumber ? -1 : 1; }
@@ -276,14 +276,19 @@ function ChplQuarterView({ dispatch, report }) {
           <Card>
             <CardHeader title="Listings with relevant surveillance" />
             <CardContent>
-              { [...listings]
-                .sort(sortListings)
-                .map((l) => (
-                  <ChplQuarterViewListing
-                    key={l.id}
-                    listing={l}
-                  />
-                ))}
+              <ChplSkeletonGate
+                isLoading={relevantListingsQuery.isLoading}
+                skeleton={<ChplQuarterListingsLoading />}
+              >
+                { () => [...listings]
+                  .sort(sortListings)
+                  .map((l) => (
+                    <ChplQuarterViewListing
+                      key={l.id}
+                      listing={l}
+                    />
+                  ))}
+              </ChplSkeletonGate>
             </CardContent>
           </Card>
         )}

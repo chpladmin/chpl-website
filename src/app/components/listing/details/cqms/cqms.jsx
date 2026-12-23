@@ -11,9 +11,9 @@ import {
 } from '@mui/material';
 import CheckIcon from '@mui/icons-material/Check';
 import NotInterestedIcon from '@mui/icons-material/NotInterested';
-import { arrayOf, bool } from 'prop-types';
+import { arrayOf, bool, number } from 'prop-types';
 
-import { ChplTooltip } from 'components/util';
+import { ChplLoadingTable, ChplTooltip } from 'components/util';
 import { getCqmDisplayValue, sortCqms } from 'services/cqms.service';
 import { ListingContext } from 'shared/contexts';
 import {
@@ -33,6 +33,32 @@ const styles = {
     overflowX: 'auto',
     width: '100%',
   },
+};
+
+const versionNote = 'Note 170.315 (c)(3) has two versions, so please check the criterion in the “Certification Criteria” section above to determine which version applies here.';
+
+// The (c)(4) column is left out: it's being retired
+const loadingHeaders = ['Version', 'Quality Measure', '170.315 (c)(1)', '170.315 (c)(2)', '170.315 (c)(3)'];
+
+function ChplCqmsLoading({ rows = 5 }) {
+  return (
+    <>
+      <Typography sx={styles.helperText}>
+        { versionNote }
+      </Typography>
+      <ChplLoadingTable
+        cellVariants={['text', 'text', 'icon', 'icon', 'icon']}
+        headers={loadingHeaders}
+        rows={rows}
+        showControls={false}
+        sx={styles.tableScrolling}
+      />
+    </>
+  );
+}
+
+ChplCqmsLoading.propTypes = {
+  rows: number,
 };
 
 function ChplCqms({ cqms, edition: initialEdition = undefined, viewAll: initialViewAll }) {
@@ -67,7 +93,7 @@ function ChplCqms({ cqms, edition: initialEdition = undefined, viewAll: initialV
       { (edition === null || edition?.name === '2015')
         && (
           <Typography sx={styles.helperText}>
-            Note 170.315 (c)(3) has two versions, so please check the criterion in the “Certification Criteria” section above to determine which version applies here.
+            { versionNote }
           </Typography>
         )}
       <Card sx={styles.tableScrolling}>
@@ -125,6 +151,7 @@ function ChplCqms({ cqms, edition: initialEdition = undefined, viewAll: initialV
 }
 
 export default ChplCqms;
+export { ChplCqmsLoading };
 
 ChplCqms.propTypes = {
   cqms: arrayOf(cqmType).isRequired,

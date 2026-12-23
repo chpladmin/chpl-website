@@ -21,6 +21,8 @@ jest.mock('api/pending-listings', () => ({
 jest.mock('components/action-bar', () => ({
   // eslint-disable-next-line react/prop-types
   ChplActionBar: ({ dispatch }) => <button type="button" onClick={() => dispatch('confirm')}>Confirm</button>,
+  // eslint-disable-next-line react/prop-types
+  ChplActionBarLoading: ({ buttons, messageToggles }) => <div>{`Action bar skeleton with ${buttons} buttons${messageToggles ? ' and message toggles' : ''}`}</div>,
   useActionBar: () => () => {},
 }));
 // The steps have their own tests; here they only need to be told apart
@@ -56,6 +58,22 @@ describe('confirming a pending listing', () => {
     render(<ChplConfirm id={1} />);
     expect(screen.getByRole('status')).toHaveTextContent('Loading pending listing');
     expect(screen.queryByText('Developer step')).not.toBeInTheDocument();
+  });
+
+  it('shows the real page header, heading and Developer step choices while it loads', () => {
+    useFetchPendingListing.mockReturnValue({ data: undefined, isLoading: true, isSuccess: false });
+    render(<ChplConfirm id={1} />);
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+    expect(screen.getByText('Confirm Pending Listing')).toBeInTheDocument();
+    expect(screen.getByText('Inspecting Listing:')).toBeInTheDocument();
+    expect(screen.getByText('Choose A Developer To Use')).toBeInTheDocument();
+    expect(screen.getByText('Existing Developers')).toBeInTheDocument();
+  });
+
+  it('covers the footer with an action bar skeleton of three buttons and the message toggles while it loads', () => {
+    useFetchPendingListing.mockReturnValue({ data: undefined, isLoading: true, isSuccess: false });
+    render(<ChplConfirm id={1} />);
+    expect(screen.getByText('Action bar skeleton with 3 buttons and message toggles')).toBeInTheDocument();
   });
 
   it('opens on the developer step once the pending listing arrives', () => {

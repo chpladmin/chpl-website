@@ -48,7 +48,7 @@ const loaded = () => analysisWith({ data: analysis, isSuccess: true });
 const firstLoad = () => analysisWith({ isFetching: true, isLoading: true });
 const refetching = () => analysisWith({ data: analysis, isFetching: true, isSuccess: true });
 
-const renderDisplay = ({ cms = [summary(1), summary(2)], compare = [summary(9)] } = {}) => {
+const renderDisplay = ({ cms = [summary(1), summary(2)], compare = [summary(9)], onClose = jest.fn() } = {}) => {
   const store = configureStore({
     reducer: { browserInfo: browserInfoReducer, widget: widgetReducer },
     preloadedState: {
@@ -58,7 +58,7 @@ const renderDisplay = ({ cms = [summary(1), summary(2)], compare = [summary(9)] 
   });
   const view = () => (
     <Provider store={store}>
-      <ChplCmsDisplay onClose={jest.fn()} />
+      <ChplCmsDisplay onClose={onClose} />
     </Provider>
   );
   const { rerender } = render(view());
@@ -130,8 +130,8 @@ describe('the CMS ID widget', () => {
     it('shows the skeleton, announced as loading, in place of the analysis', () => {
       firstLoad();
       renderDisplay();
-      expect(screen.getByRole('status')).toHaveTextContent('Loading CMS ID analysis');
-      expect(screen.queryByText('Validation')).not.toBeInTheDocument();
+      expect(screen.getByRole('status')).toHaveTextContent(/^Loading CMS ID analysis$/);
+      expect(screen.queryByText('Your CMS EHR Certification ID')).not.toBeInTheDocument();
     });
 
     it('shows the skeleton instead of the spinner', () => {
@@ -140,12 +140,25 @@ describe('the CMS ID widget', () => {
       expect(spinner()).not.toBeInTheDocument();
     });
 
-    it('shows none of the real widget until the analysis arrives', () => {
+    it('shows the real header, section labels, help and selected products, with the chips and buttons disabled', () => {
       firstLoad();
       renderDisplay();
-      expect(screen.queryByText('CMS Certification ID Creator')).not.toBeInTheDocument();
-      expect(screen.queryByText('Product 1')).not.toBeInTheDocument();
-      expect(screen.queryByText('Product Selected')).not.toBeInTheDocument();
+      expect(screen.getByText('CMS Certification ID Creator')).toBeInTheDocument();
+      expect(screen.getByText('Validation')).toBeInTheDocument();
+      expect(screen.getByText('Product Selected')).toBeInTheDocument();
+      expect(screen.getByText('Product 1').closest('.MuiChip-root')).toHaveClass('Mui-disabled');
+      expect(screen.getByText('Product 2').closest('.MuiChip-root')).toHaveClass('Mui-disabled');
+      ['Create Certification ID', 'Compare All', 'Remove All'].forEach((name) => {
+        expect(screen.getByRole('button', { name })).toBeDisabled();
+      });
+    });
+
+    it('can still be closed', () => {
+      const onClose = jest.fn();
+      firstLoad();
+      renderDisplay({ onClose });
+      fireEvent.click(screen.getByRole('button', { name: 'Close widget' }));
+      expect(onClose).toHaveBeenCalled();
     });
 
     it('hides the analysis for the previous products until the new one arrives', () => {
@@ -155,7 +168,6 @@ describe('the CMS ID widget', () => {
       firstLoad();
       rerender();
       expect(screen.queryByText('0015EABCDEFGHIJ')).not.toBeInTheDocument();
-      expect(screen.queryByText('Validation')).not.toBeInTheDocument();
       expect(loadingStatus()).toBeInTheDocument();
     });
   });

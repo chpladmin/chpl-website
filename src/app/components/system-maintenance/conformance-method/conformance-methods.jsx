@@ -19,6 +19,7 @@ import {
   usePutConformanceMethod,
 } from 'api/standards';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
+import { ChplSkeletonGate } from 'components/util';
 import { cardSx } from 'components/util/results-styles';
 
 function ChplConformanceMethods() {
@@ -122,39 +123,44 @@ function ChplConformanceMethods() {
     );
   }
 
-  if (isLoading) {
-    return (
-      <ChplSystemMaintenanceLoading
-        controls={2}
-        editable
-        fieldGroups={[2]}
-        label="Loading conformance methods"
-      />
-    );
-  }
-
   return (
-    <Card sx={cardSx}>
-      <CardHeader
-        style={{ paddingLeft: '16px' }}
-        title={(
-          <>
-            Conformance Methods
-            <AccountBalanceOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
-          </>
-)}
-      />
-      <CardContent sx={cardSx}>
-        { (deleteConformanceMethod.isLoading || postConformanceMethod.isLoading || putConformanceMethod.isLoading)
-            && (
-              <CircularProgress />
-            )}
-        <ChplConformanceMethodsView
-          conformanceMethods={conformanceMethods}
-          dispatch={handleDispatch}
+    <ChplSkeletonGate
+      isLoading={isLoading}
+      skeleton={(
+        <ChplSystemMaintenanceLoading
+          controls={2}
+          editable
+          fieldGroups={[2]}
+          icon={AccountBalanceOutlinedIcon}
+          label="Loading conformance methods"
+          title="Conformance Methods"
         />
-      </CardContent>
-    </Card>
+      )}
+    >
+      { () => (
+        <Card sx={cardSx}>
+          <CardHeader
+            style={{ paddingLeft: '16px' }}
+            title={(
+              <>
+                Conformance Methods
+                <AccountBalanceOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
+              </>
+    )}
+          />
+          <CardContent sx={cardSx}>
+            { (deleteConformanceMethod.isLoading || postConformanceMethod.isLoading || putConformanceMethod.isLoading)
+                && (
+                  <CircularProgress />
+                )}
+            <ChplConformanceMethodsView
+              conformanceMethods={conformanceMethods}
+              dispatch={handleDispatch}
+            />
+          </CardContent>
+        </Card>
+      )}
+    </ChplSkeletonGate>
   );
 }
 

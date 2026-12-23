@@ -19,7 +19,7 @@ import * as yup from 'yup';
 import ChplConfirmStepLoading from './confirm-step-loading';
 
 import { useFetchVersionsByProduct } from 'api/version';
-import { ChplTextField } from 'components/util';
+import { ChplSkeletonGate, ChplTextField } from 'components/util';
 import { compareStrings } from 'services/sort.service';
 import { version as versionProp } from 'shared/prop-types';
 
@@ -172,94 +172,97 @@ function ChplConfirmVersion({ product, version: initialVersion, dispatch }) {
   // The query is disabled when the product is new, so wait on isInitialLoading.
   // Until the effect above has copied the versions into state, the step would
   // open on the create form and then jump to the select
-  if (isInitialLoading || (data?.length > 0 && versions.length === 0)) {
-    return <ChplConfirmStepLoading label="Loading versions" />;
-  }
-
   return (
-    <Container maxWidth="md">
-      <Box sx={styles.developerConfirm}>
-        <Box sx={styles.developerSubContainer}>
-          <Button
-            variant="outlined"
-            fullWidth
-            disabled={versions?.length === 0}
-            sx={[styles.buttonCard, !isCreating && styles.buttonCardFocused]}
-            onClick={() => handleCreationToggle(false)}
-          >
-            <Box component="span" sx={styles.buttonContent}>
-              <CheckCircleIcon color="primary" sx={styles.extraLargeIcons} />
-              { selectedVersion
-                ? (
-                  <>
-                    {`Use "${selectedVersion.version}"`}
-                  </>
-                ) : (
-                  <>
-                    Choose A Version To Use
-                  </>
-                )}
+    <ChplSkeletonGate
+      isLoading={isInitialLoading || (data?.length > 0 && versions.length === 0)}
+      skeleton={<ChplConfirmStepLoading entity="version" isCreating={isCreating} label="Loading versions" />}
+    >
+      { () => (
+        <Container maxWidth="md">
+          <Box sx={styles.developerConfirm}>
+            <Box sx={styles.developerSubContainer}>
+              <Button
+                variant="outlined"
+                fullWidth
+                disabled={versions?.length === 0}
+                sx={[styles.buttonCard, !isCreating && styles.buttonCardFocused]}
+                onClick={() => handleCreationToggle(false)}
+              >
+                <Box component="span" sx={styles.buttonContent}>
+                  <CheckCircleIcon color="primary" sx={styles.extraLargeIcons} />
+                  { selectedVersion
+                    ? (
+                      <>
+                        {`Use "${selectedVersion.version}"`}
+                      </>
+                    ) : (
+                      <>
+                        Choose A Version To Use
+                      </>
+                    )}
+                </Box>
+              </Button>
+              <Box sx={styles.orContainer}>
+                <Divider />
+                <Typography>OR</Typography>
+                <Divider />
+              </Box>
+              <Button
+                variant="outlined"
+                fullWidth
+                sx={[styles.buttonCard, isCreating && styles.buttonCardFocused]}
+                onClick={() => handleCreationToggle(true)}
+              >
+                <Box component="span" sx={styles.buttonContent}>
+                  <AddCircleIcon color="primary" sx={styles.extraLargeIcons} />
+                  Create A Version
+                </Box>
+              </Button>
             </Box>
-          </Button>
-          <Box sx={styles.orContainer}>
             <Divider />
-            <Typography>OR</Typography>
-            <Divider />
+            { isCreating
+              ? (
+                <Card>
+                  <CardHeader title="Create A New Version" />
+                  <CardContent>
+                    <ChplTextField
+                      id="version"
+                      name="version"
+                      label="Version"
+                      value={formik.values.version}
+                      error={formik.touched.version && !!formik.errors.version}
+                      helperText={formik.touched.version && formik.errors.version}
+                      onChange={handleChange}
+                      onBlur={formik.handleBlur}
+                    />
+                  </CardContent>
+                </Card>
+              ) : (
+                <Card>
+                  <CardHeader title="Existing Versions" />
+                  <CardContent>
+                    <ChplTextField
+                      select
+                      id="selected-version"
+                      name="selectedVersion"
+                      label="Select a Version"
+                      required
+                      value={selectedVersion}
+                      onChange={handleSelectOnChange}
+                    >
+                      { versions.map((item) => (
+                        <MenuItem value={item} key={item.id}>
+                          { item.version }
+                        </MenuItem>
+                      ))}
+                    </ChplTextField>
+                  </CardContent>
+                </Card>
+              )}
           </Box>
-          <Button
-            variant="outlined"
-            fullWidth
-            sx={[styles.buttonCard, isCreating && styles.buttonCardFocused]}
-            onClick={() => handleCreationToggle(true)}
-          >
-            <Box component="span" sx={styles.buttonContent}>
-              <AddCircleIcon color="primary" sx={styles.extraLargeIcons} />
-              Create A Version
-            </Box>
-          </Button>
-        </Box>
-        <Divider />
-        { isCreating
-          ? (
-            <Card>
-              <CardHeader title="Create A New Version" />
-              <CardContent>
-                <ChplTextField
-                  id="version"
-                  name="version"
-                  label="Version"
-                  value={formik.values.version}
-                  error={formik.touched.version && !!formik.errors.version}
-                  helperText={formik.touched.version && formik.errors.version}
-                  onChange={handleChange}
-                  onBlur={formik.handleBlur}
-                />
-              </CardContent>
-            </Card>
-          ) : (
-            <Card>
-              <CardHeader title="Existing Versions" />
-              <CardContent>
-                <ChplTextField
-                  select
-                  id="selected-version"
-                  name="selectedVersion"
-                  label="Select a Version"
-                  required
-                  value={selectedVersion}
-                  onChange={handleSelectOnChange}
-                >
-                  { versions.map((item) => (
-                    <MenuItem value={item} key={item.id}>
-                      { item.version }
-                    </MenuItem>
-                  ))}
-                </ChplTextField>
-              </CardContent>
-            </Card>
-          )}
-      </Box>
-    </Container>
+        </Container>
+      )}
+    </ChplSkeletonGate>
   );
 }
 

@@ -85,7 +85,7 @@ function ChplUserTriggersView({
                     onSort={handleSort}
                   />
                 </ChplSearchResultControls>
-                <Box sx={{ padding: '0 16px' }}>
+                <Box>
                   { triggers.map((item) => {
                     const fieldGroups = [
                       [

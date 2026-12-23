@@ -17,7 +17,7 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
-import { func } from 'prop-types';
+import { bool, func } from 'prop-types';
 import AddIcon from '@mui/icons-material/Add';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 
@@ -25,7 +25,7 @@ import ChplAttestationCreateException from './attestation-create-exception';
 import ChplAttestationView from './attestation-view';
 
 import { useFetchAttestations } from 'api/developer';
-import { ChplDialogTitle, ChplLink } from 'components/util';
+import { ChplDialogTitle, ChplLink, ChplLoadingTable } from 'components/util';
 import { eventTrack } from 'services/analytics.service';
 import { getDisplayDateFormat } from 'services/date-util';
 import { UserContext, useAnalyticsContext } from 'shared/contexts';
@@ -37,6 +37,113 @@ const styles = {
     display: 'grid',
     gap: '16px',
   },
+};
+
+function ChplAttestationsIntro({ linksAsText = false }) {
+  const { analytics } = useAnalyticsContext();
+
+  return (
+    <Typography variant="body1">
+      Attestations information is displayed here if a health IT developer’s attestation of compliance with the
+      {' '}
+      { linksAsText
+        ? 'Conditions and Maintenance of Certification requirements'
+        : (
+          <ChplLink
+            href="https://www.healthit.gov/topic/certification-ehrs/conditions-maintenance-certification"
+            text="Conditions and Maintenance of Certification requirements"
+            analytics={{
+              ...analytics,
+              event: 'Go to Conditions and Maintenance of Certification requirements',
+            }}
+            external={false}
+            inline
+          />
+        )}
+      {' '}
+      was submitted. For more information, please visit the
+      {' '}
+      { linksAsText
+        ? 'Attestations Resource Guide'
+        : (
+          <ChplLink
+            href="https://www.healthit.gov/sites/default/files/2022-08/Attestations-Condition-Resource-Guide.pdf"
+            text="Attestations Resource Guide"
+            analytics={{
+              ...analytics,
+              event: 'Go to Attestations Resource Guide',
+            }}
+            external={false}
+            inline
+          />
+        )}
+      .
+    </Typography>
+  );
+}
+
+ChplAttestationsIntro.propTypes = {
+  linksAsText: bool,
+};
+
+function ChplAttestationsSubmitButton({ disabled, onClick = undefined }) {
+  return (
+    <CardActions>
+      <Button
+        color="primary"
+        id="create-attestation-change-request-button"
+        variant="contained"
+        onClick={onClick}
+        disabled={disabled}
+      >
+        Submit Attestations
+      </Button>
+    </CardActions>
+  );
+}
+
+ChplAttestationsSubmitButton.propTypes = {
+  disabled: bool.isRequired,
+  onClick: func,
+};
+
+// The attestations come with the developer, so this card only waits as part of
+// the developer page. It assumes the developer has attestations to list. Set
+// `announce` false when an enclosing skeleton already reports the loading status
+// to assistive technology, and `linksAsText` when that skeleton hides its content
+// from assistive technology, so there's no link to tab to that screen readers
+// can't see
+function ChplAttestationsViewLoading({
+  announce = true, canSeeDetails = false, canSubmit = false, linksAsText = false,
+}) {
+  return (
+    <Box>
+      { announce
+        && <Box component="span" sx={utilStyles.visuallyHidden} role="status" aria-live="polite">Loading attestations</Box>}
+      <Card>
+        <CardHeader title="Attestations" />
+        <CardContent sx={styles.content}>
+          <ChplAttestationsIntro linksAsText={linksAsText} />
+          <Box aria-hidden="true">
+            <ChplLoadingTable
+              headers={canSeeDetails ? ['Attestation Period', 'Status', ''] : ['Attestation Period', 'Status']}
+              cellVariants={canSeeDetails ? ['text', 'text', 'icon'] : []}
+              rows={2}
+              showControls={false}
+            />
+          </Box>
+        </CardContent>
+        { canSubmit && <ChplAttestationsSubmitButton disabled /> }
+      </Card>
+    </Box>
+  );
+}
+
+ChplAttestationsViewLoading.propTypes = {
+  announce: bool,
+  canSeeDetails: bool,
+  canSubmit: bool,
+  linksAsText: bool,
 };
 
 function ChplAttestationsView({ developer: initialDeveloper, dispatch }) {
@@ -96,34 +203,7 @@ function ChplAttestationsView({ developer: initialDeveloper, dispatch }) {
         <CardHeader title="Attestations" />
         <CardContent sx={styles.content}>
           <>
-            <Typography variant="body1">
-              Attestations information is displayed here if a health IT developer’s attestation of compliance with the
-              {' '}
-              <ChplLink
-                href="https://www.healthit.gov/topic/certification-ehrs/conditions-maintenance-certification"
-                text="Conditions and Maintenance of Certification requirements"
-                analytics={{
-                  ...analytics,
-                  event: 'Go to Conditions and Maintenance of Certification requirements',
-                }}
-                external={false}
-                inline
-              />
-              {' '}
-              was submitted. For more information, please visit the
-              {' '}
-              <ChplLink
-                href="https://www.healthit.gov/sites/default/files/2022-08/Attestations-Condition-Resource-Guide.pdf"
-                text="Attestations Resource Guide"
-                analytics={{
-                  ...analytics,
-                  event: 'Go to Attestations Resource Guide',
-                }}
-                external={false}
-                inline
-              />
-              .
-            </Typography>
+            <ChplAttestationsIntro />
             { attestations.filter((att) => att.status === 'ATTESTATIONS_SUBMITTED' || canSeeUnsubmittedAttestationData()).length > 0
             && (
               <Card>
@@ -204,19 +284,12 @@ function ChplAttestationsView({ developer: initialDeveloper, dispatch }) {
           )}
         </CardContent>
         { hasAnyRole(['chpl-developer']) && hasAuthorityOn({ id: developer.id })
-        && (
-          <CardActions>
-            <Button
-              color="primary"
-              id="create-attestation-change-request-button"
-              variant="contained"
-              onClick={createAttestationChangeRequest}
+          && (
+            <ChplAttestationsSubmitButton
               disabled={!submittablePeriod}
-            >
-              Submit Attestations
-            </Button>
-          </CardActions>
-        )}
+              onClick={createAttestationChangeRequest}
+            />
+          )}
       </Card>
       { activeAttestations
       && (
@@ -249,6 +322,7 @@ function ChplAttestationsView({ developer: initialDeveloper, dispatch }) {
 }
 
 export default ChplAttestationsView;
+export { ChplAttestationsViewLoading };
 
 ChplAttestationsView.propTypes = {
   dispatch: func.isRequired,

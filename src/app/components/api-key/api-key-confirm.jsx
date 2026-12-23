@@ -7,10 +7,10 @@ import {
   Skeleton,
   Typography,
 } from '@mui/material';
-import { string } from 'prop-types';
+import { node, string } from 'prop-types';
 
 import { usePostConfirmApiKey } from 'api/api-keys';
-import { ChplSkeletonCard } from 'components/util';
+import { ChplSkeletonGate } from 'components/util';
 import { utilStyles } from 'themes';
 
 const styles = {
@@ -24,47 +24,63 @@ const styles = {
   },
 };
 
-// Same layout as ChplApiKeyConfirm: the API Key Confirmation card in the middle
-// two of four columns, with the lines of the confirmation and the key
 const loadingStyles = {
-  grid: {
-    display: 'grid',
-    gridTemplateColumns: '1fr 1fr 1fr 1fr',
-    gridRowGap: '8px',
-  },
-  centeredGridItem: {
-    gridColumn: '2 / 4',
-  },
-  header: {
-    padding: '16px',
-  },
-  content: {
-    display: 'flex',
-    flexDirection: 'column',
-    padding: '16px',
+  key: {
+    display: 'inline-block',
+    verticalAlign: 'middle',
   },
 };
 
-const lineWidths = ['100%', '70%', '45%', '100%', '85%'];
-
-function ChplApiKeyConfirmLoading() {
+function ChplApiKeySuccess({ apiKey }) {
   return (
-    <Box sx={loadingStyles.grid} role="status" aria-live="polite">
-      <Box component="span" sx={utilStyles.visuallyHidden}>Confirming your API key</Box>
-      <Box sx={loadingStyles.centeredGridItem} aria-hidden="true">
-        <ChplSkeletonCard>
-          <Box sx={loadingStyles.header}>
-            <Skeleton variant="text" width="45%" height="32px" />
-          </Box>
-          <Box sx={loadingStyles.content}>
-            { lineWidths.map((width, idx) => (
-              // eslint-disable-next-line react/no-array-index-key
-              <Skeleton key={idx} variant="text" width={width} height="24px" />
-            ))}
-          </Box>
-        </ChplSkeletonCard>
+    <>
+      <Typography variant="body1" gutterBottom>
+        Congratulations on sucessfully registering your email for use with CHPL API.  CHPL has sent you an email containing your new API key.
+      </Typography>
+      <Typography variant="body1" gutterBottom data-testid="api-key-display">
+        Your API key is: &nbsp;
+        { apiKey }
+      </Typography>
+      <Typography variant="body1" gutterBottom>
+        Your API key must be included in all API calls via either a header with the name &quot;API-Key&quot; or as a URL parameter named &quot;api_key&quot;.
+      </Typography>
+    </>
+  );
+}
+
+ChplApiKeySuccess.propTypes = {
+  apiKey: node.isRequired,
+};
+
+function ChplApiKeyFrame({ children }) {
+  return (
+    <Box sx={styles.grid}>
+      <Box sx={styles.centeredGridItem}>
+        <Card>
+          <CardHeader title="API Key Confirmation" />
+          <CardContent>
+            { children }
+          </CardContent>
+        </Card>
       </Box>
     </Box>
+  );
+}
+
+ChplApiKeyFrame.propTypes = {
+  children: node.isRequired,
+};
+
+// Skeleton while the key is confirmed. Almost every confirmation succeeds, so
+// it shows the success text, with a shape for the key
+function ChplApiKeyConfirmLoading() {
+  return (
+    <>
+      <Box component="span" sx={utilStyles.visuallyHidden} role="status" aria-live="polite">Confirming your API key</Box>
+      <ChplApiKeyFrame>
+        <ChplApiKeySuccess apiKey={<Skeleton variant="text" width="280px" sx={loadingStyles.key} aria-hidden="true" />} />
+      </ChplApiKeyFrame>
+    </>
   );
 }
 
@@ -88,49 +104,36 @@ function ChplApiKeyConfirm({ hash }) {
   }, []);
 
   // Without this, "Your API key is:" shows with no key until the request answers
-  if (isConfirming) {
-    return <ChplApiKeyConfirmLoading />;
-  }
+  const renderConfirmation = () => (
+    <ChplApiKeyFrame>
+      { confirmError
+        ? (
+          <>
+            <Typography component="div" data-testid="api-key-error">
+              There was an error confirming your email!
+            </Typography>
+            <Typography variant="body1" component="div">
+              Possible reasons:
+              <ul>
+                <li>This email confirmation request has already been processed. Be sure to check your email for an email with your API key.</li>
+                <li>The confirmation token in the URL is not correct.</li>
+                <li>The confirmation succeeded, but the acknowledgement email was unable to be sent.</li>
+              </ul>
+            </Typography>
+          </>
+        ) : (
+          <ChplApiKeySuccess apiKey={<strong>{ apiKey.key }</strong>} />
+        )}
+    </ChplApiKeyFrame>
+  );
 
   return (
-    <Box sx={styles.grid}>
-      <Box sx={styles.centeredGridItem}>
-        <Card>
-          <CardHeader title="API Key Confirmation" />
-          <CardContent>
-            { confirmError
-              ? (
-                <>
-                  <Typography component="div" data-testid="api-key-error">
-                    There was an error confirming your email!
-                  </Typography>
-                  <Typography variant="body1" component="div">
-                    Possible reasons:
-                    <ul>
-                      <li>This email confirmation request has already been processed. Be sure to check your email for an email with your API key.</li>
-                      <li>The confirmation token in the URL is not correct.</li>
-                      <li>The confirmation succeeded, but the acknowledgement email was unable to be sent.</li>
-                    </ul>
-                  </Typography>
-                </>
-              ) : (
-                <>
-                  <Typography variant="body1" gutterBottom>
-                    Congratulations on sucessfully registering your email for use with CHPL API.  CHPL has sent you an email containing your new API key.
-                  </Typography>
-                  <Typography variant="body1" gutterBottom data-testid="api-key-display">
-                    Your API key is: &nbsp;
-                    <strong>{ apiKey.key }</strong>
-                  </Typography>
-                  <Typography variant="body1" gutterBottom>
-                    Your API key must be included in all API calls via either a header with the name &quot;API-Key&quot; or as a URL parameter named &quot;api_key&quot;.
-                  </Typography>
-                </>
-              )}
-          </CardContent>
-        </Card>
-      </Box>
-    </Box>
+    <ChplSkeletonGate
+      isLoading={isConfirming}
+      skeleton={<ChplApiKeyConfirmLoading />}
+    >
+      { renderConfirmation }
+    </ChplSkeletonGate>
   );
 }
 

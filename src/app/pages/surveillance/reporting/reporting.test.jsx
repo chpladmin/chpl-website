@@ -56,16 +56,19 @@ describe('the surveillance reporting page', () => {
       useFetchAcbs.mockReturnValue({ data: undefined, isLoading: true, isSuccess: false });
     });
 
-    it('shows ONC staff a skeleton of the menu and introduction, without the real ones', () => {
+    it('shows ONC staff a skeleton of the menu, with nothing to press, beside the real introduction', () => {
       render(
         <UserContext.Provider value={{ hasAnyRole: (roles) => roles.includes('chpl-onc') }}>
           <ChplSurveillanceReporting />
         </UserContext.Provider>,
       );
 
-      expect(screen.getByRole('status')).toHaveTextContent('Loading ONC-ACBs');
+      expect(screen.getByRole('status')).toHaveTextContent(/^Loading ONC-ACBs$/);
       expect(acbButtonNames()).toEqual([]);
-      expect(screen.queryByText('Quarterly and Annual Surveillance Reporting')).not.toBeInTheDocument();
+      expect(screen.queryAllByRole('button')).toHaveLength(0);
+      expect(screen.getByRole('heading', { name: 'Quarterly and Annual Surveillance Reporting' })).toBeInTheDocument();
+      expect(screen.getByText(/start by selecting an ONC-ACB from the menu on the left/)).toBeInTheDocument();
+      expect(screen.getByText(/Once selected, the corresponding reports will appear here/)).toBeInTheDocument();
       expect(screen.getByText('Surveillance Reporting')).toBeInTheDocument();
     });
 

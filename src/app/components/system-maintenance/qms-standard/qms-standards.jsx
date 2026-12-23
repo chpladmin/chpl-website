@@ -18,6 +18,7 @@ import {
   usePutQmsStandard,
 } from 'api/standards';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
+import { ChplSkeletonGate } from 'components/util';
 import { cardSx } from 'components/util/results-styles';
 
 function ChplQmsStandards() {
@@ -113,37 +114,42 @@ function ChplQmsStandards() {
     );
   }
 
-  if (isLoading) {
-    return (
-      <ChplSystemMaintenanceLoading
-        editable
-        label="Loading QMS standards"
-      />
-    );
-  }
-
   return (
-    <Card sx={cardSx}>
-      <CardHeader
-        style={{ paddingLeft: '16px' }}
-        title={(
-          <>
-            QMS Standards
-            <AssignmentTurnedInOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
-          </>
-)}
-      />
-      <CardContent sx={cardSx}>
-        { (deleteQmsStandard.isLoading || postQmsStandard.isLoading || putQmsStandard.isLoading)
-          && (
-            <CircularProgress />
-          )}
-        <ChplQmsStandardsView
-          qmsStandards={qmsStandards}
-          dispatch={handleDispatch}
+    <ChplSkeletonGate
+      isLoading={isLoading}
+      skeleton={(
+        <ChplSystemMaintenanceLoading
+          editable
+          icon={AssignmentTurnedInOutlinedIcon}
+          label="Loading QMS standards"
+          title="QMS Standards"
         />
-      </CardContent>
-    </Card>
+      )}
+    >
+      { () => (
+        <Card sx={cardSx}>
+          <CardHeader
+            style={{ paddingLeft: '16px' }}
+            title={(
+              <>
+                QMS Standards
+                <AssignmentTurnedInOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
+              </>
+    )}
+          />
+          <CardContent sx={cardSx}>
+            { (deleteQmsStandard.isLoading || postQmsStandard.isLoading || putQmsStandard.isLoading)
+              && (
+                <CircularProgress />
+              )}
+            <ChplQmsStandardsView
+              qmsStandards={qmsStandards}
+              dispatch={handleDispatch}
+            />
+          </CardContent>
+        </Card>
+      )}
+    </ChplSkeletonGate>
   );
 }
 

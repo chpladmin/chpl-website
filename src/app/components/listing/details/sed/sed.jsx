@@ -6,6 +6,7 @@ import {
   CardHeader,
   List,
   ListItem,
+  Skeleton,
   Table,
   TableBody,
   TableCell,
@@ -57,6 +58,47 @@ const styles = {
 const sortTestTasks = (a, b) => compareStrings(a.description, b.description);
 
 const sortUcdProcesses = (a, b) => compareStrings(a.name, b.name);
+
+const loadingStyles = {
+  table: {
+    // Shrinks the criteria column to its wrapped header, leaving the rest to UCD Process
+    '& th:first-of-type, & td:first-of-type': {
+      width: '1%',
+    },
+  },
+};
+
+// Drawn only as the section looks with hti-5-erd on, since the flag is on
+// everywhere this ships
+function ChplSedLoading() {
+  return (
+    <Table sx={loadingStyles.table}>
+      <TableHead>
+        <TableRow>
+          <TableCell>Certification Criteria</TableCell>
+          <TableCell>UCD Process</TableCell>
+        </TableRow>
+      </TableHead>
+      <TableBody sx={styles.tableBody}>
+        <TableRow>
+          <TableCell>
+            <Skeleton variant="text" width="80%" height="24px" />
+            <Skeleton variant="text" width="80%" height="24px" />
+            <Skeleton variant="text" width="80%" height="24px" />
+          </TableCell>
+          <TableCell>
+            <Skeleton variant="text" width="26ch" height="24px" />
+            <Box>
+              <Skeleton variant="text" width="100%" height="24px" />
+              <Skeleton variant="text" width="100%" height="24px" />
+              <Skeleton variant="text" width="100%" height="24px" />
+            </Box>
+          </TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
+  );
+}
 
 function ChplSed({ listing }) {
   const {
@@ -246,6 +288,7 @@ function ChplSed({ listing }) {
 }
 
 export default ChplSed;
+export { ChplSedLoading };
 
 ChplSed.propTypes = {
   listing: listingType.isRequired,

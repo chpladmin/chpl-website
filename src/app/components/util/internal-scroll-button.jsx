@@ -58,6 +58,7 @@ const InternalScrollButton = ({
 };
 
 export default InternalScrollButton;
+export { styles as internalScrollButtonStyles };
 
 InternalScrollButton.propTypes = {
   id: string.isRequired,

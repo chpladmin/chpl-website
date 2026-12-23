@@ -28,6 +28,7 @@ import {
 import { certificationCriteriaIds } from 'components/filter/filters';
 import { getRadioValueEntry } from 'components/filter/filters/value-entries';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
+import { ChplSkeletonGate } from 'components/util';
 import { cardSx } from 'components/util/results-styles';
 
 const staticFilters = [{
@@ -241,46 +242,51 @@ function ChplStandards() {
   // skeleton waits for them as well as for the list
   const filtersLoading = criterionOptionsQuery.isLoading;
 
-  if (isLoading || filtersLoading) {
-    return (
-      <ChplSystemMaintenanceLoading
-        controls={2}
-        editable
-        fieldGroups={[4, 4]}
-        filter
-        label="Loading standards"
-      />
-    );
-  }
-
   return (
-    <FilterProvider
-      filters={filters}
-      isLoading={filtersLoading}
-      storageKey="storageKey-standardsManagement"
-    >
-      <Card sx={cardSx}>
-        <CardHeader
-          style={{ paddingLeft: '16px' }}
-          title={(
-            <>
-              Standards
-              <PlaylistAddCheckOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
-            </>
-)}
+    <ChplSkeletonGate
+      isLoading={isLoading || filtersLoading}
+      skeleton={(
+        <ChplSystemMaintenanceLoading
+          controls={2}
+          editable
+          fieldGroups={[4, 4]}
+          filter
+          icon={PlaylistAddCheckOutlinedIcon}
+          label="Loading standards"
+          title="Standards"
         />
-        <CardContent sx={cardSx}>
-          { (deleteStandard.isLoading || postStandard.isLoading || putStandard.isLoading)
-            && (
-              <CircularProgress />
-            )}
-          <ChplStandardsView
-            standards={standards}
-            dispatch={handleDispatch}
-          />
-        </CardContent>
-      </Card>
-    </FilterProvider>
+      )}
+    >
+      { () => (
+        <FilterProvider
+          filters={filters}
+          isLoading={filtersLoading}
+          storageKey="storageKey-standardsManagement"
+        >
+          <Card sx={cardSx}>
+            <CardHeader
+              style={{ paddingLeft: '16px' }}
+              title={(
+                <>
+                  Standards
+                  <PlaylistAddCheckOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
+                </>
+    )}
+            />
+            <CardContent sx={cardSx}>
+              { (deleteStandard.isLoading || postStandard.isLoading || putStandard.isLoading)
+                && (
+                  <CircularProgress />
+                )}
+              <ChplStandardsView
+                standards={standards}
+                dispatch={handleDispatch}
+              />
+            </CardContent>
+          </Card>
+        </FilterProvider>
+      )}
+    </ChplSkeletonGate>
   );
 }
 

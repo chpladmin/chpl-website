@@ -14,6 +14,7 @@ import {
   usePutCodeSet,
 } from 'api/standards';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
+import { ChplSkeletonGate } from 'components/util';
 import { cardSx } from 'components/util/results-styles';
 
 function ChplCodeSets() {
@@ -117,34 +118,39 @@ function ChplCodeSets() {
     );
   }
 
-  if (isLoading) {
-    return (
-      <ChplSystemMaintenanceLoading
-        editable
-        fieldGroups={[3, 1]}
-        label="Loading code sets"
-      />
-    );
-  }
-
   return (
-    <Card sx={cardSx}>
-      <CardHeader
-        style={{ paddingLeft: '16px' }}
-        title={(
-          <>
-            Code Sets
-            <SettingsEthernetIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
-          </>
-)}
-      />
-      <CardContent sx={cardSx}>
-        <ChplCodeSetsView
-          codeSets={codeSets}
-          dispatch={handleDispatch}
+    <ChplSkeletonGate
+      isLoading={isLoading}
+      skeleton={(
+        <ChplSystemMaintenanceLoading
+          editable
+          fieldGroups={[3, 1]}
+          icon={SettingsEthernetIcon}
+          label="Loading code sets"
+          title="Code Sets"
         />
-      </CardContent>
-    </Card>
+      )}
+    >
+      { () => (
+        <Card sx={cardSx}>
+          <CardHeader
+            style={{ paddingLeft: '16px' }}
+            title={(
+              <>
+                Code Sets
+                <SettingsEthernetIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
+              </>
+    )}
+          />
+          <CardContent sx={cardSx}>
+            <ChplCodeSetsView
+              codeSets={codeSets}
+              dispatch={handleDispatch}
+            />
+          </CardContent>
+        </Card>
+      )}
+    </ChplSkeletonGate>
   );
 }
 

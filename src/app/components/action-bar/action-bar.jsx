@@ -1,8 +1,14 @@
 import React, { useContext, useState } from 'react';
 import {
-  Box, Button, Checkbox, CircularProgress, FormControlLabel, Typography,
+  Box,
+  Button,
+  Checkbox,
+  CircularProgress,
+  FormControlLabel,
+  Skeleton,
+  Typography,
 } from '@mui/material';
-import { func } from 'prop-types';
+import { bool, func, number } from 'prop-types';
 import { useSelector } from 'react-redux';
 import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
@@ -58,6 +64,51 @@ const styles = {
   errorCheckbox: {
     color: palette.white,
   },
+};
+
+// The message toggles' place and size, from ChplActionBarMessages
+const loadingToggleStyles = {
+  toggle: {
+    position: 'fixed',
+    right: '32px',
+    zIndex: 1299,
+  },
+  error: {
+    bottom: '125px',
+  },
+  warning: {
+    bottom: '80px',
+  },
+};
+
+// The bar itself is real, so the page's footer stays covered while it loads;
+// only its buttons are shapes, since which ones show depends on the page.
+// `messageToggles` adds the error and warning toggles a page with messages shows
+function ChplActionBarLoading({ buttons = 2, messageToggles = false }) {
+  return (
+    <>
+      <Box sx={styles.actionBar} id="action-bar-loading" aria-hidden="true">
+        <Box sx={styles.actionBarButtons}>
+          {[...Array(buttons)].map((_button, idx) => (
+            // eslint-disable-next-line react/no-array-index-key
+            <Skeleton key={idx} variant="rectangular" height="40px" sx={{ ...styles.actionBarButton, borderRadius: '4px' }} />
+          ))}
+        </Box>
+      </Box>
+      { messageToggles
+        && (
+          <Box aria-hidden="true">
+            <Skeleton variant="circular" width="32px" height="32px" sx={{ ...loadingToggleStyles.toggle, ...loadingToggleStyles.error }} />
+            <Skeleton variant="circular" width="32px" height="32px" sx={{ ...loadingToggleStyles.toggle, ...loadingToggleStyles.warning }} />
+          </Box>
+        )}
+    </>
+  );
+}
+
+ChplActionBarLoading.propTypes = {
+  buttons: number,
+  messageToggles: bool,
 };
 
 function ChplActionBar({
@@ -330,6 +381,7 @@ function ChplActionBar({
 }
 
 export default ChplActionBar;
+export { ChplActionBarLoading };
 
 ChplActionBar.propTypes = {
   dispatch: func.isRequired,

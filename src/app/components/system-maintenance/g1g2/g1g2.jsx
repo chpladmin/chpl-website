@@ -5,13 +5,11 @@ import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
 import ChplG1g2View from './g1g2-view';
 
 import { useFetchCriteria, useFetchG1g2 } from 'api/standards';
-import {
-  FilterProvider,
-  defaultFilter,
-} from 'components/filter';
+import { FilterProvider, defaultFilter } from 'components/filter';
 import { certificationCriteriaIds } from 'components/filter/filters';
 import { getRadioValueEntry } from 'components/filter/filters/value-entries';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
+import { ChplSkeletonGate } from 'components/util';
 import { cardSx } from 'components/util/results-styles';
 
 const staticFilters = [{
@@ -66,39 +64,44 @@ function ChplG1g2() { // to delete when hti520270101IsOn is turned on
   // skeleton waits for them as well as for the list
   const filtersLoading = criteriaQuery.isLoading;
 
-  if (isLoading || filtersLoading) {
-    return (
-      <ChplSystemMaintenanceLoading
-        fieldGroups={[4]}
-        filter
-        label="Loading G1/G2 measures"
-      />
-    );
-  }
-
   return (
-    <FilterProvider
-      filters={filters}
-      isLoading={filtersLoading}
-      storageKey="storageKey-g1g2Management"
-    >
-      <Card sx={cardSx}>
-        <CardHeader
-          style={{ paddingLeft: '16px' }}
-          title={(
-            <>
-              G1/G2 Measures
-              <AssessmentOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
-            </>
-)}
+    <ChplSkeletonGate
+      isLoading={isLoading || filtersLoading}
+      skeleton={(
+        <ChplSystemMaintenanceLoading
+          fieldGroups={[4]}
+          filter
+          icon={AssessmentOutlinedIcon}
+          label="Loading G1/G2 measures"
+          title="G1/G2 Measures"
         />
-        <CardContent sx={cardSx}>
-          <ChplG1g2View
-            g1g2={g1g2}
-          />
-        </CardContent>
-      </Card>
-    </FilterProvider>
+      )}
+    >
+      { () => (
+        <FilterProvider
+          filters={filters}
+          isLoading={filtersLoading}
+          storageKey="storageKey-g1g2Management"
+        >
+          <Card sx={cardSx}>
+            <CardHeader
+              style={{ paddingLeft: '16px' }}
+              title={(
+                <>
+                  G1/G2 Measures
+                  <AssessmentOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
+                </>
+    )}
+            />
+            <CardContent sx={cardSx}>
+              <ChplG1g2View
+                g1g2={g1g2}
+              />
+            </CardContent>
+          </Card>
+        </FilterProvider>
+      )}
+    </ChplSkeletonGate>
   );
 }
 

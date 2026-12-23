@@ -60,6 +60,14 @@ describe('the CHPL overview', () => {
     expect(screen.queryByText('An ACB')).not.toBeInTheDocument();
   });
 
+  it('shows the real announcements box and heading, with shapes for the announcements, while they load', () => {
+    mockQueries({ announcements: loading, orgs: true });
+    render(<ChplResourcesOverview />);
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+    expect(screen.getByRole('heading', { name: 'Announcements' })).toBeInTheDocument();
+    expect(screen.queryByText('An Announcement')).not.toBeInTheDocument();
+  });
+
   it('shows the announcements and organizations once they arrive', () => {
     mockQueries({ announcements: loaded([{ id: 3, title: 'An Announcement', startDate: 1 }]), orgs: true });
     render(<ChplResourcesOverview />);

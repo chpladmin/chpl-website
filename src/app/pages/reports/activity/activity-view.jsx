@@ -14,6 +14,7 @@ import {
   ChplResultsUpdating,
   ChplSearchResultCard,
   ChplSearchResultControls,
+  ChplSkeletonGate,
   ChplSortControls,
   useResultsUpdating,
 } from 'components/util';
@@ -182,69 +183,72 @@ function ChplActivityView() {
           placeholder="Search by Description or Reason..."
         />
         <ChplFilterLayout>
-          { showLoading && (<ChplLoadingCards title fieldGroups={[[{}, {}, {}], [{ flex: '2 1 320px' }, { flex: '2 1 320px' }]]} actions={1} controls={1} />)}
-          { !showLoading
-          && (
-            <>
-              <ChplSearchResultControls
-                recordCount={recordCount}
-                pageStart={pageStart}
-                pageEnd={pageEnd}
-              >
-                <ChplSortControls
-                  sortOptions={sortOptions}
-                  orderBy={orderBy}
-                  order={sortDescending ? 'desc' : 'asc'}
-                  onSort={handleSort}
-                  isUpdating={isUpdating}
-                />
-              </ChplSearchResultControls>
-              <ChplResultsUpdating isUpdating={isUpdating}>
-                { activities.length > 0
-                  && (
-                    <>
-                      <Box>
-                        { activities.map((item) => (
-                          <ChplSearchResultCard
-                            key={item.id}
-                            cardTitle="User"
-                            cardTitleValue={item.username}
-                            fieldGroups={[
-                              [
-                                { label: 'Concept', value: item.concept },
-                                { label: 'Activity Date', value: getDisplayDateFormat(item.activityDate) },
-                                { label: 'CHPL Link', value: getLink(item) || 'N/A' },
-                              ],
-                              [
-                                {
-                                  label: 'Description',
-                                  style: { flex: '2 1 320px' },
-                                  value: item.description || 'N/A',
-                                },
-                                {
-                                  label: 'Reason',
-                                  style: { flex: '2 1 320px' },
-                                  value: item.reason || 'N/A',
-                                },
-                              ],
-                            ]}
-                            actions={<ChplActivityDetails activity={item} />}
-                          />
-                        ))}
-                      </Box>
-                      <ChplPagination
-                        count={recordCount}
-                        page={pageNumber}
-                        rowsPerPage={pageSize}
-                        rowsPerPageOptions={[25, 50, 100]}
-                        setPage={setPageNumber}
-                        setRowsPerPage={setPageSize}
-                      />
-                    </>
-                  )}
-              </ChplResultsUpdating>
-            </>
-          )}
+          <ChplSkeletonGate
+            isLoading={showLoading}
+            skeleton={<ChplLoadingCards title fieldGroups={[[{}, {}, {}], [{ flex: '2 1 320px' }, { flex: '2 1 320px' }]]} actions={1} controls={1} />}
+          >
+            { () => (
+              <>
+                <ChplSearchResultControls
+                  recordCount={recordCount}
+                  pageStart={pageStart}
+                  pageEnd={pageEnd}
+                >
+                  <ChplSortControls
+                    sortOptions={sortOptions}
+                    orderBy={orderBy}
+                    order={sortDescending ? 'desc' : 'asc'}
+                    onSort={handleSort}
+                    isUpdating={isUpdating}
+                  />
+                </ChplSearchResultControls>
+                <ChplResultsUpdating isUpdating={isUpdating}>
+                  { activities.length > 0
+                    && (
+                      <>
+                        <Box>
+                          { activities.map((item) => (
+                            <ChplSearchResultCard
+                              key={item.id}
+                              cardTitle="User"
+                              cardTitleValue={item.username}
+                              fieldGroups={[
+                                [
+                                  { label: 'Concept', value: item.concept },
+                                  { label: 'Activity Date', value: getDisplayDateFormat(item.activityDate) },
+                                  { label: 'CHPL Link', value: getLink(item) || 'N/A' },
+                                ],
+                                [
+                                  {
+                                    label: 'Description',
+                                    style: { flex: '2 1 320px' },
+                                    value: item.description || 'N/A',
+                                  },
+                                  {
+                                    label: 'Reason',
+                                    style: { flex: '2 1 320px' },
+                                    value: item.reason || 'N/A',
+                                  },
+                                ],
+                              ]}
+                              actions={<ChplActivityDetails activity={item} />}
+                            />
+                          ))}
+                        </Box>
+                        <ChplPagination
+                          count={recordCount}
+                          page={pageNumber}
+                          rowsPerPage={pageSize}
+                          rowsPerPageOptions={[25, 50, 100]}
+                          setPage={setPageNumber}
+                          setRowsPerPage={setPageSize}
+                        />
+                      </>
+                    )}
+                </ChplResultsUpdating>
+              </>
+            )}
+          </ChplSkeletonGate>
         </ChplFilterLayout>
       </ChplPageBody>
     </>

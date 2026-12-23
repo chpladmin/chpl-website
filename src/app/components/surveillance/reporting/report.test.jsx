@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 
-import ChplReport from './report';
+import ChplReport, { ChplReportLoading } from './report';
 
 import { useFetchAnnual, useFetchQuarterly, useFetchQuarters } from 'api/surveillance';
 
@@ -33,13 +33,30 @@ describe('the surveillance report for an ONC-ACB', () => {
     useFetchQuarterly.mockReturnValue(loaded([{ acb, year: 2026, quarter: 'Q1' }]));
   });
 
-  it('shows a skeleton of its cards, and none of the real ones, while any part of it loads', () => {
+  it('shows the skeleton, and none of the report cards, while any part of it loads', () => {
     useFetchQuarterly.mockReturnValue(loading);
     renderReport();
 
-    expect(screen.getByRole('status')).toHaveTextContent('Loading surveillance reports');
-    expect(screen.queryByText('ICSA Labs')).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(/^Loading surveillance reports$/);
     expect(screen.queryAllByTestId('quarter')).toHaveLength(0);
+    expect(screen.queryByTestId('annual')).not.toBeInTheDocument();
+  });
+
+  it('shows the real ONC-ACB, year, quarter titles and Annual Summary in the skeleton', () => {
+    const year = new Date().getFullYear();
+    useFetchQuarterly.mockReturnValue(loading);
+    renderReport();
+
+    expect(screen.getByText('ICSA Labs')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: /Active Year/ })).toHaveAttribute('aria-disabled', 'true');
+    ['Q1', 'Q2', 'Q3', 'Q4'].forEach((quarter) => expect(screen.getByText(`${quarter} ${year}`)).toBeInTheDocument());
+    expect(screen.getByRole('heading', { name: 'Annual Summary' })).toBeInTheDocument();
+  });
+
+  it('has a shape for the ONC-ACB name when the page skeleton stands in before one is chosen', () => {
+    const { container } = render(<ChplReportLoading />);
+
+    expect(container.querySelector('.MuiCardHeader-title .MuiSkeleton-root')).not.toBeNull();
   });
 
   it('shows the year, each quarter and the annual report once it has loaded', () => {
@@ -51,8 +68,7 @@ describe('the surveillance report for an ONC-ACB', () => {
     expect(screen.getByTestId('annual')).toBeInTheDocument();
   });
 
-  // It used to wait for every part to be non-empty, so a year without any
-  // reports yet never got past its spinner
+  // A year with no reports yet still needs the cards, to start them from
   it('still shows the cards when no reports have been started', () => {
     useFetchAnnual.mockReturnValue(loaded([]));
     useFetchQuarterly.mockReturnValue(loaded([]));

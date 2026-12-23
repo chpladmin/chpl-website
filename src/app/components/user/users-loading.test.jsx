@@ -59,11 +59,12 @@ beforeEach(() => {
 });
 
 describe('the Manage Users card', () => {
-  it('shows a skeleton of the card while its users load', () => {
+  it('shows a skeleton of the card, with its real title, while its users load', () => {
     renderAs(['chpl-onc'], <ChplUsersView users={[]} dispatch={jest.fn()} groupNames={[]} isLoading />);
 
-    expect(screen.getByRole('status')).toHaveTextContent('Loading users');
-    expect(screen.queryByText('Manage Users')).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(/^Loading users$/);
+    expect(screen.getByText('Manage Users')).toBeInTheDocument();
+    expect(screen.queryByText('Pat Example')).not.toBeInTheDocument();
   });
 
   it('still shows the users once they have loaded', () => {

@@ -15,7 +15,7 @@ import {
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { string } from 'prop-types';
+import { node, string } from 'prop-types';
 import { useSnackbar } from 'notistack';
 
 import Image from '../../../assets/images/mySubsriptions.png';
@@ -26,7 +26,11 @@ import {
   useFetchSubscriber,
   useFetchSubscriptions,
 } from 'api/subscriptions';
-import { ChplLink, ChplSkeletonCard, ChplTooltip } from 'components/util';
+import {
+  ChplLink,
+  ChplSkeletonGate,
+  ChplTooltip,
+} from 'components/util';
 import { palette, theme, utilStyles } from 'themes';
 
 const styles = {
@@ -147,109 +151,114 @@ const styles = {
   },
 };
 
-// Same layout as ChplManageSubscription, which has its own header rather than a
-// ChplPageHeader: the welcome card beside the total and the row per product
 const loadingStyles = {
-  page: {
-    backgroundColor: palette.background,
-    width: '100%',
-  },
-  header: {
-    padding: '16px 0',
-    marginTop: '-8px',
-  },
-  headerContent: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: '16px',
-  },
-  layout: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'stretch',
-    gap: '16px',
-    padding: '32px 0',
-    [theme.breakpoints.up('md')]: {
-      display: 'grid',
-      gridTemplateColumns: '1fr 3fr',
-      alignItems: 'start',
-    },
-  },
-  welcome: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: theme.spacing(1),
-    padding: '16px',
-  },
   total: {
-    paddingBottom: '16px',
-  },
-  rows: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '8px',
+    justifyContent: 'flex-start',
+    gap: '4px',
   },
   row: {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: '16px',
-    padding: '12px 16px',
+    minHeight: '48px',
+    padding: '0 16px',
+    backgroundColor: palette.white,
   },
   rowData: {
     display: 'flex',
     alignItems: 'center',
-    gap: '32px',
+    gap: '16px',
     flex: 1,
+  },
+  productNumber: {
+    width: '140px',
+    flexShrink: 0,
+  },
+  rowActions: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '16px',
+  },
+  showDetails: {
+    display: 'flex',
+    alignItems: 'center',
   },
 };
 
-const rowWidths = ['30%', '25%', '35%', '28%'];
+const rowWidths = ['132px', '120px', '140px', '128px'];
+
+function ChplManageSubscriptionFrame({ children, subscriber }) {
+  return (
+    <Box sx={styles.page}>
+      <Box sx={styles.header}>
+        <Container sx={styles.headerContent}>
+          <Typography variant="h1">
+            My Subscriptions
+          </Typography>
+          { subscriber }
+        </Container>
+      </Box>
+      <Container>
+        <Box sx={styles.chplLeftHandFormat}>
+          <Card>
+            <Box sx={styles.mySubsciptionImagery} />
+            <CardContent>
+              <Typography gutterBottom variant="h4" component="h2"><strong>Welcome to your subscription page!</strong></Typography>
+              <Typography>Here, you can easily view and manage your subscriptions.</Typography>
+            </CardContent>
+          </Card>
+          { children }
+        </Box>
+      </Container>
+    </Box>
+  );
+}
+
+ChplManageSubscriptionFrame.propTypes = {
+  children: node.isRequired,
+  subscriber: node,
+};
 
 function ChplManageSubscriptionLoading() {
   return (
-    <Box sx={loadingStyles.page} role="status" aria-live="polite">
-      <Box component="span" sx={utilStyles.visuallyHidden}>Loading your subscriptions</Box>
-      <Box aria-hidden="true">
-        <Box sx={loadingStyles.header}>
-          <Container sx={loadingStyles.headerContent}>
-            <Skeleton variant="text" width="35%" height="56px" />
-            <Skeleton variant="text" width="25%" height="24px" />
-          </Container>
-        </Box>
-        <Container>
-          <Box sx={loadingStyles.layout}>
-            <ChplSkeletonCard>
-              <Skeleton variant="rectangular" height="164px" />
-              <Box sx={loadingStyles.welcome}>
-                <Skeleton variant="text" width="85%" height="36px" />
-                <Skeleton variant="text" width="95%" height="22px" />
-                <Skeleton variant="text" width="60%" height="22px" />
-              </Box>
-            </ChplSkeletonCard>
-            <Box>
-              <Box sx={loadingStyles.total}>
-                <Skeleton variant="text" width="30%" height="32px" />
-              </Box>
-              <Box sx={loadingStyles.rows}>
-                { rowWidths.map((width) => (
-                  <ChplSkeletonCard key={width}>
-                    <Box sx={loadingStyles.row}>
-                      <Box sx={loadingStyles.rowData}>
-                        <Skeleton variant="text" width={width} height="24px" />
-                        <Skeleton variant="text" width="15%" height="22px" />
-                      </Box>
-                      <Skeleton variant="circular" width="24px" height="24px" />
-                    </Box>
-                  </ChplSkeletonCard>
-                ))}
-              </Box>
-            </Box>
+    <>
+      <Box component="span" role="status" sx={utilStyles.visuallyHidden}>Loading your subscriptions</Box>
+      <ChplManageSubscriptionFrame
+        subscriber={<Skeleton variant="text" width="25%" height="24px" aria-hidden="true" />}
+      >
+        <Box>
+          <Box sx={[styles.subscriptionTotalContainer, loadingStyles.total]}>
+            <Skeleton variant="text" width="24px" aria-hidden="true" />
+            <Typography variant="h5" component="h3">
+              <strong>Total Subscriptions</strong>
+            </Typography>
           </Box>
-        </Container>
-      </Box>
-    </Box>
+          <Box aria-hidden="true">
+            { rowWidths.map((width) => (
+              <Box key={width} sx={[styles.chplAccordion, loadingStyles.row]}>
+                <Box sx={loadingStyles.rowData}>
+                  <Box sx={loadingStyles.productNumber}>
+                    <Skeleton variant="text" width={width} height="24px" />
+                  </Box>
+                  <Box sx={loadingStyles.showDetails}>
+                    <Skeleton variant="text" width="12px" sx={{ marginRight: '4px' }} />
+                    <Typography>subscriptions</Typography>
+                  </Box>
+                </Box>
+                <Box sx={loadingStyles.rowActions}>
+                  <Typography color="text.disabled" variant="button" sx={{ textTransform: 'capitalize' }}>Unsubscribe from listing</Typography>
+                  <Box sx={loadingStyles.showDetails}>
+                    <Typography color="text.disabled" variant="body2">Show Details</Typography>
+                    <ExpandMoreIcon color="disabled" fontSize="large" />
+                  </Box>
+                </Box>
+              </Box>
+            ))}
+          </Box>
+        </Box>
+      </ChplManageSubscriptionFrame>
+    </>
   );
 }
 
@@ -330,184 +339,172 @@ function ChplManageSubscription({ hash }) {
 
   // Without this, "You have no current subscriptions" shows until they arrive.
   // isInitialLoading, since a query disabled for want of a hash stays isLoading
-  if (subscriberQuery.isInitialLoading || subscriptionQuery.isInitialLoading) {
-    return <ChplManageSubscriptionLoading />;
-  }
+  const renderManage = () => (
+    <ChplManageSubscriptionFrame
+      subscriber={subscriber
+        && (
+          <Typography>
+            {subscriber.email}
+            {' | '}
+            {subscriber.role.name}
+          </Typography>
+        )}
+    >
+      { subscriptions.length === 0
+        && (
+          <Box sx={styles.subscriptionTotalContainer}>
+            <Typography variant="h5" component="h3">
+              <strong>
+                You have no current subscriptions
+              </strong>
+            </Typography>
+          </Box>
+        )}
+      { subscriptions.length > 0
+        && (
+          <Box>
+            <Box sx={styles.subscriptionTotalContainer}>
+              <Typography variant="h5" component="h3">
+                <strong>
+                  {subscriptions.reduce((sum, subscription) => sum + subscription.subscriptions.length, 0)}
+                  {' '}
+                  Total Subscriptions
+                </strong>
+              </Typography>
+            </Box>
+            { subscriptions.map((subscription) => (
+              <Accordion
+                sx={styles.chplAccordion}
+                onChange={() => handleAccordionChange(subscription)}
+                id={`subscription-${subscription.certifiedProductId}`}
+                key={`subscription-${subscription.certifiedProductId}`}
+              >
+                <AccordionSummary
+                  sx={styles.chplAccordionSummary}
+                  expandIcon={getIcon(subscription)}
+                  id={`subscription-id-${subscription.certifiedProductId}-header`}
+                >
+                  <Box sx={styles.chplAccordionSummaryHeader}>
+                    <Box sx={styles.chplAccordionSummarySubBox}>
+                      <Box sx={styles.chplAccordionSummaryData}>
+                        <Typography variant="subtitle1">
+                          {subscription.chplProductNumber}
+                        </Typography>
+                      </Box>
+                      <Box sx={styles.chplAccordionSummaryData}>
+                        <Typography variant="body1">
+                          {subscription.subscriptions.length}
+                          {' '}
+                          subscription
+                          {subscription.subscriptions.length !== 1 && 's'}
+                        </Typography>
+                      </Box>
+                    </Box>
+                    <Box sx={styles.chplAccordionSummaryData}>
+                      <FormControlLabel
+                        onClick={(event) => event.stopPropagation()}
+                        onFocus={(event) => event.stopPropagation()}
+                        control={(
+                          <Button
+                            variant="text"
+                            sx={styles.deleteTextButton}
+                            onClick={() => deleteSubscriptions(subscription)}
+                          >
+                            Unsubscribe from listing
+                          </Button>
+                        )}
+                      />
+                    </Box>
+                  </Box>
+                </AccordionSummary>
+                <AccordionDetails
+                  sx={styles.chplAccordionDetails}
+                  id={`subscription-id-${subscription.certifiedProductId}-details`}
+                >
+                  <Box sx={styles.subscriptionMetaDataContainer}>
+                    <Box sx={styles.metaDataRow}>
+                      <Box sx={styles.metaDataBox}>
+                        <Typography variant="subtitle1">
+                          Developer
+                        </Typography>
+                        <ChplLink
+                          href={`#/organizations/developers/${subscription.developerId}`}
+                          text={subscription.developerName}
+                          external={false}
+                          router={{ sref: 'organizations.developers.developer', params: { id: subscription.developerId } }}
+                        />
+                      </Box>
+                      <Box sx={styles.metaDataBox}>
+                        <Typography variant="subtitle1">
+                          Product
+                        </Typography>
+                        <Typography>
+                          {subscription.productName}
+                        </Typography>
+                      </Box>
+                    </Box>
+                    <Box sx={styles.metaDataRow}>
+                      <Box sx={styles.metaDataBox}>
+                        <Typography variant="subtitle1">
+                          CHPL ID
+                        </Typography>
+                        <ChplLink
+                          href={`#/listing/${subscription.certifiedProductId}`}
+                          text={`${subscription.chplProductNumber}`}
+                          external={false}
+                          router={{ sref: 'listing', params: { id: subscription.certifiedProductId } }}
+                        />
+                      </Box>
+                      <Box sx={styles.metaDataBox}>
+                        <Typography variant="subtitle1">
+                          Version
+                        </Typography>
+                        <Typography>
+                          {subscription.version}
+                        </Typography>
+                      </Box>
+                    </Box>
+                  </Box>
+                  <Typography variant="subtitle1">
+                    Subscriptions
+                  </Typography>
+                  { subscription.subscriptions.map((s) => (
+                    <Card
+                      key={s.id}
+                    >
+                      <CardContent>
+                        <Box
+                          sx={styles.subscriptionTypeContainer}
+                        >
+                          <Typography>
+                            {s.subject.type.name}
+                            {' | '}
+                            {s.subject.subject}
+                          </Typography>
+                          <ChplTooltip title="Unsubscribe from subscription type">
+                            <IconButton onClick={() => deleteSubscription(s)} size="large">
+                              <DeleteIcon sx={styles.deleteTextButton} />
+                            </IconButton>
+                          </ChplTooltip>
+                        </Box>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </AccordionDetails>
+              </Accordion>
+            ))}
+          </Box>
+        )}
+    </ChplManageSubscriptionFrame>
+  );
 
   return (
-    <Box sx={styles.page}>
-      <Box sx={styles.header}>
-        <Container sx={styles.headerContent}>
-          <Typography variant="h1">
-            My Subscriptions
-          </Typography>
-          { subscriber
-            && (
-              <Typography>
-                {subscriber.email}
-                {' | '}
-                {subscriber.role.name}
-              </Typography>
-            )}
-        </Container>
-      </Box>
-      <Container>
-        <Box sx={styles.chplLeftHandFormat}>
-          <Card>
-            <Box sx={styles.mySubsciptionImagery} />
-            <CardContent>
-              <Typography gutterBottom variant="h4" component="h2"><strong>Welcome to your subscription page!</strong></Typography>
-              <Typography>Here, you can easily view and manage your subscriptions.</Typography>
-            </CardContent>
-          </Card>
-          { subscriptions.length === 0
-            && (
-              <Box sx={styles.subscriptionTotalContainer}>
-                <Typography variant="h5" component="h3">
-                  <strong>
-                    You have no current subscriptions
-                  </strong>
-                </Typography>
-              </Box>
-            )}
-          { subscriptions.length > 0
-            && (
-              <Box>
-                <Box sx={styles.subscriptionTotalContainer}>
-                  <Typography variant="h5" component="h3">
-                    <strong>
-                      {subscriptions.reduce((sum, subscription) => sum + subscription.subscriptions.length, 0)}
-                      {' '}
-                      Total Subscriptions
-                    </strong>
-                  </Typography>
-                </Box>
-                { subscriptions.map((subscription) => (
-                  <Accordion
-                    sx={styles.chplAccordion}
-                    onChange={() => handleAccordionChange(subscription)}
-                    id={`subscription-${subscription.certifiedProductId}`}
-                    key={`subscription-${subscription.certifiedProductId}`}
-                  >
-                    <AccordionSummary
-                      sx={styles.chplAccordionSummary}
-                      expandIcon={getIcon(subscription)}
-                      id={`subscription-id-${subscription.certifiedProductId}-header`}
-                    >
-                      <Box sx={styles.chplAccordionSummaryHeader}>
-                        <Box sx={styles.chplAccordionSummarySubBox}>
-                          <Box sx={styles.chplAccordionSummaryData}>
-                            <Typography variant="subtitle1">
-                              {subscription.chplProductNumber}
-                            </Typography>
-                          </Box>
-                          <Box sx={styles.chplAccordionSummaryData}>
-                            <Typography variant="body1">
-                              {subscription.subscriptions.length}
-                              {' '}
-                              subscription
-                              {subscription.subscriptions.length !== 1 && 's'}
-                            </Typography>
-                          </Box>
-                        </Box>
-                        <Box sx={styles.chplAccordionSummaryData}>
-                          <FormControlLabel
-                            onClick={(event) => event.stopPropagation()}
-                            onFocus={(event) => event.stopPropagation()}
-                            control={(
-                              <Button
-                                variant="text"
-                                sx={styles.deleteTextButton}
-                                onClick={() => deleteSubscriptions(subscription)}
-                              >
-                                Unsubscribe from listing
-                              </Button>
-                            )}
-                          />
-                        </Box>
-                      </Box>
-                    </AccordionSummary>
-                    <AccordionDetails
-                      sx={styles.chplAccordionDetails}
-                      id={`subscription-id-${subscription.certifiedProductId}-details`}
-                    >
-                      <Box sx={styles.subscriptionMetaDataContainer}>
-                        <Box sx={styles.metaDataRow}>
-                          <Box sx={styles.metaDataBox}>
-                            <Typography variant="subtitle1">
-                              Developer
-                            </Typography>
-                            <ChplLink
-                              href={`#/organizations/developers/${subscription.developerId}`}
-                              text={subscription.developerName}
-                              external={false}
-                              router={{ sref: 'organizations.developers.developer', params: { id: subscription.developerId } }}
-                            />
-                          </Box>
-                          <Box sx={styles.metaDataBox}>
-                            <Typography variant="subtitle1">
-                              Product
-                            </Typography>
-                            <Typography>
-                              {subscription.productName}
-                            </Typography>
-                          </Box>
-                        </Box>
-                        <Box sx={styles.metaDataRow}>
-                          <Box sx={styles.metaDataBox}>
-                            <Typography variant="subtitle1">
-                              CHPL ID
-                            </Typography>
-                            <ChplLink
-                              href={`#/listing/${subscription.certifiedProductId}`}
-                              text={`${subscription.chplProductNumber}`}
-                              external={false}
-                              router={{ sref: 'listing', params: { id: subscription.certifiedProductId } }}
-                            />
-                          </Box>
-                          <Box sx={styles.metaDataBox}>
-                            <Typography variant="subtitle1">
-                              Version
-                            </Typography>
-                            <Typography>
-                              {subscription.version}
-                            </Typography>
-                          </Box>
-                        </Box>
-                      </Box>
-                      <Typography variant="subtitle1">
-                        Subscriptions
-                      </Typography>
-                      { subscription.subscriptions.map((s) => (
-                        <Card
-                          key={s.id}
-                        >
-                          <CardContent>
-                            <Box
-                              sx={styles.subscriptionTypeContainer}
-                            >
-                              <Typography>
-                                {s.subject.type.name}
-                                {' | '}
-                                {s.subject.subject}
-                              </Typography>
-                              <ChplTooltip title="Unsubscribe from subscription type">
-                                <IconButton onClick={() => deleteSubscription(s)} size="large">
-                                  <DeleteIcon sx={styles.deleteTextButton} />
-                                </IconButton>
-                              </ChplTooltip>
-                            </Box>
-                          </CardContent>
-                        </Card>
-                      ))}
-                    </AccordionDetails>
-                  </Accordion>
-                ))}
-              </Box>
-            )}
-        </Box>
-      </Container>
-    </Box>
+    <ChplSkeletonGate
+      isLoading={subscriberQuery.isInitialLoading || subscriptionQuery.isInitialLoading}
+      skeleton={<ChplManageSubscriptionLoading />}
+    >
+      { renderManage }
+    </ChplSkeletonGate>
   );
 }
 

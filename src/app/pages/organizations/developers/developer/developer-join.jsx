@@ -23,12 +23,12 @@ import {
 import ClearIcon from '@mui/icons-material/Clear';
 import AddIcon from '@mui/icons-material/Add';
 import Autocomplete from '@mui/material/Autocomplete';
-import { func } from 'prop-types';
+import { func, node, string } from 'prop-types';
 import { useSnackbar } from 'notistack';
 
 import { useFetchDevelopers, usePutJoinDevelopers } from 'api/developer';
-import { ChplActionBar, useActionBar } from 'components/action-bar';
-import { ChplLoadingTable, ChplSkeletonCard, ChplTextField } from 'components/util';
+import { ChplActionBar, ChplActionBarLoading, useActionBar } from 'components/action-bar';
+import { ChplLoadingTable, ChplSkeletonGate, ChplTextField } from 'components/util';
 import { compareStrings } from 'services/sort.service';
 import { DeveloperContext } from 'shared/contexts';
 import { theme, utilStyles } from 'themes';
@@ -67,54 +67,112 @@ const styles = {
 };
 
 const loadingStyles = {
-  // The width of each real card, without the scrolling the selector card has
-  cards: {
-    width: '100%',
-    [theme.breakpoints.up('md')]: {
-      width: '50vw',
+  table: {
+    '& .MuiTableBody-root .MuiTableCell-root:last-child .MuiSkeleton-root': {
+      marginLeft: 'auto',
     },
-  },
-  section: {
-    padding: '16px',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '16px',
-  },
-  text: {
-    padding: '16px',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '8px',
   },
 };
 
-// The developer selector and its table of developers, beside the instructions
-function ChplJoinDevelopersLoading() {
+// The retained developer comes from the developer page, which has already
+// loaded, so a shape stands in for its name only if it's somehow missing
+const joiningTitle = (prefix, name) => (name ? `${prefix} ${name}` : (
+  <>
+    { prefix }
+    {' '}
+    <Skeleton variant="text" width="30%" sx={{ display: 'inline-block' }} aria-hidden="true" />
+  </>
+));
+
+function ChplDevelopersTableHead() {
   return (
-    <Container disableGutters maxWidth="xl" role="status" aria-live="polite">
-      <Box component="span" sx={utilStyles.visuallyHidden}>Loading developers</Box>
-      <Box sx={styles.pageContainer} aria-hidden="true">
-        <ChplSkeletonCard sx={loadingStyles.cards}>
-          <Box sx={loadingStyles.section}>
-            <Skeleton variant="text" width="50%" height="32px" />
-            <Skeleton variant="rectangular" height="40px" sx={{ borderRadius: '4px' }} />
-            <ChplLoadingTable columns={4} rows={8} showControls={false} framed={false} />
-          </Box>
-        </ChplSkeletonCard>
-        <ChplSkeletonCard sx={loadingStyles.cards}>
-          <Box sx={loadingStyles.text}>
-            <Skeleton variant="text" width="50%" height="32px" />
-            <Skeleton variant="text" width="25%" height="32px" />
-            {['95%', '90%', '85%', '95%', '70%', '90%', '60%'].map((width, idx) => (
-              // eslint-disable-next-line react/no-array-index-key
-              <Skeleton key={idx} variant="text" width={width} height="24px" />
-            ))}
-          </Box>
-        </ChplSkeletonCard>
-      </Box>
-    </Container>
+    <TableHead>
+      <TableRow>
+        <TableCell>Code</TableCell>
+        <TableCell>Name</TableCell>
+        <TableCell>Status</TableCell>
+        <TableCell><Box component="span" sx={utilStyles.srOnly}>Action</Box></TableCell>
+      </TableRow>
+    </TableHead>
   );
 }
+
+// `children` is the table of developers selected to join, once there are any
+function ChplJoinDevelopersInstructions({ children = null, name = undefined }) {
+  return (
+    <Card sx={styles.stickyCardContainer}>
+      <CardHeader title={joiningTitle('Developers joining', name)} />
+      <CardContent>
+        <Box display="flex" flexDirection="column" gap="8px">
+          <Typography variant="h6" gutterBottom>
+            <strong>Instructions</strong>
+          </Typography>
+          <Typography variant="body1" gutterBottom>
+            &quot;Join Developers&quot; allows you to merge the content of one developer into another. This means that certain information about the selected &quot;old&quot; developer will no longer be present, including any demographic data, Attestations previously submitted, Direct Reviews associated with the developer or any of their listings, and any users that may have been associated with the developer.
+          </Typography>
+          <Typography variant="body1" gutterBottom>
+            To use the &quot;Join Developers&quot; feature, please select one or more developers that you want to join with the retained developer. This action will combine all the products, versions, and listings with the selected developer(s) under the retained developer.
+          </Typography>
+          <Typography variant="body1" gutterBottom>
+            Once the action is completed, the retained developer will be updated with the appropriate data from the selected developer(s), and the selected developer(s) will be deleted.
+          </Typography>
+          <Typography variant="body1" gutterBottom>
+            <strong>*** Please note that this action cannot be undone, so be sure to carefully review your selections before proceeding with the Join Developers action. ***</strong>
+          </Typography>
+          { children }
+        </Box>
+      </CardContent>
+    </Card>
+  );
+}
+
+ChplJoinDevelopersInstructions.propTypes = {
+  children: node,
+  name: string,
+};
+
+// The selector waits on the list of developers; its card, the instructions and
+// the action bar don't
+function ChplJoinDevelopersLoading({ name = undefined }) {
+  return (
+    <>
+      <Container disableGutters maxWidth="xl">
+        <Box component="span" sx={utilStyles.visuallyHidden} role="status" aria-live="polite">Loading developers</Box>
+        <Box sx={styles.pageContainer}>
+          <Card sx={styles.cardContainer}>
+            <CardHeader title={joiningTitle('Select Developers joining', name)} />
+            <CardContent>
+              <Box display="flex" flexDirection="column" gap="16px">
+                <ChplTextField
+                  id="developers"
+                  name="developers"
+                  label={name ? `Select Developers joining ${name}` : 'Select Developers joining'}
+                  disabled
+                />
+                <Box aria-hidden="true">
+                  <ChplLoadingTable
+                    headers={['Code', 'Name', 'Status', '']}
+                    cellVariants={['text', 'text', 'text', 'button']}
+                    rows={8}
+                    showControls={false}
+                    framed={false}
+                    sx={loadingStyles.table}
+                  />
+                </Box>
+              </Box>
+            </CardContent>
+          </Card>
+          <ChplJoinDevelopersInstructions name={name} />
+        </Box>
+      </Container>
+      <ChplActionBarLoading buttons={2} />
+    </>
+  );
+}
+
+ChplJoinDevelopersLoading.propTypes = {
+  name: string,
+};
 
 function ChplJoinDevelopers({ dispatch }) {
   const { developer: activeDeveloper } = useContext(DeveloperContext);
@@ -196,9 +254,7 @@ function ChplJoinDevelopers({ dispatch }) {
     isProcessing,
   }, !isLoading && !!activeDeveloper);
 
-  if (isLoading || !activeDeveloper) { return <ChplJoinDevelopersLoading />; }
-
-  return (
+  const renderJoin = () => (
     <>
       <Container disableGutters maxWidth="xl">
         <Box sx={styles.pageContainer}>
@@ -222,14 +278,7 @@ function ChplJoinDevelopers({ dispatch }) {
                 { /* eslint-enable react/jsx-props-no-spreading */}
                 <TableContainer>
                   <Table>
-                    <TableHead>
-                      <TableRow>
-                        <TableCell>Code</TableCell>
-                        <TableCell>Name</TableCell>
-                        <TableCell>Status</TableCell>
-                        <TableCell><Box component="span" sx={utilStyles.srOnly}>Action</Box></TableCell>
-                      </TableRow>
-                    </TableHead>
+                    <ChplDevelopersTableHead />
                     <TableBody>
                       {developers.map((developer) => (
                         <TableRow key={developer.id}>
@@ -255,66 +304,48 @@ function ChplJoinDevelopers({ dispatch }) {
               </Box>
             </CardContent>
           </Card>
-          <Card sx={styles.stickyCardContainer}>
-            <CardHeader title={`Developers joining ${activeDeveloper.name}`} />
-            <CardContent>
-              <Box display="flex" flexDirection="column" gap="8px">
-                <Typography variant="h6" gutterBottom>
-                  <strong>Instructions</strong>
-                </Typography>
-                <Typography variant="body1" gutterBottom>
-                  &quot;Join Developers&quot; allows you to merge the content of one developer into another. This means that certain information about the selected &quot;old&quot; developer will no longer be present, including any demographic data, Attestations previously submitted, Direct Reviews associated with the developer or any of their listings, and any users that may have been associated with the developer.
-                </Typography>
-                <Typography variant="body1" gutterBottom>
-                  To use the &quot;Join Developers&quot; feature, please select one or more developers that you want to join with the retained developer. This action will combine all the products, versions, and listings with the selected developer(s) under the retained developer.
-                </Typography>
-                <Typography variant="body1" gutterBottom>
-                  Once the action is completed, the retained developer will be updated with the appropriate data from the selected developer(s), and the selected developer(s) will be deleted.
-                </Typography>
-                <Typography variant="body1" gutterBottom>
-                  <strong>*** Please note that this action cannot be undone, so be sure to carefully review your selections before proceeding with the Join Developers action. ***</strong>
-                </Typography>
-                {developersToJoin.length > 0
-               && (
-                 <TableContainer>
-                   <Table>
-                     <TableHead>
-                       <TableRow>
-                         <TableCell>Code</TableCell>
-                         <TableCell>Name</TableCell>
-                         <TableCell>Status</TableCell>
-                         <TableCell><Box component="span" sx={utilStyles.srOnly}>Action</Box></TableCell>
-                       </TableRow>
-                     </TableHead>
-                     <TableBody>
-                       {developersToJoin.map((developer) => (
-                         <TableRow key={developer.id}>
-                           <TableCell>{developer.developerCode}</TableCell>
-                           <TableCell>{developer.name}</TableCell>
-                           <TableCell>{getStatus(developer)}</TableCell>
-                           <TableCell>
-                             <Button
-                               onClick={() => removeDeveloper(developer)}
-                               variant="outlined"
-                               sx={utilStyles.deleteButton}
-                               endIcon={<ClearIcon fontSize="small" />}
-                             >
-                               Remove
-                             </Button>
-                           </TableCell>
-                         </TableRow>
-                       ))}
-                     </TableBody>
-                   </Table>
-                 </TableContainer>
-               )}
-              </Box>
-            </CardContent>
-          </Card>
+          <ChplJoinDevelopersInstructions name={activeDeveloper.name}>
+            { developersToJoin.length > 0
+              && (
+                <TableContainer>
+                  <Table>
+                    <ChplDevelopersTableHead />
+                    <TableBody>
+                      {developersToJoin.map((developer) => (
+                        <TableRow key={developer.id}>
+                          <TableCell>{developer.developerCode}</TableCell>
+                          <TableCell>{developer.name}</TableCell>
+                          <TableCell>{getStatus(developer)}</TableCell>
+                          <TableCell>
+                            <Button
+                              onClick={() => removeDeveloper(developer)}
+                              variant="outlined"
+                              sx={utilStyles.deleteButton}
+                              endIcon={<ClearIcon fontSize="small" />}
+                            >
+                              Remove
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </TableContainer>
+              )}
+          </ChplJoinDevelopersInstructions>
         </Box>
       </Container>
       <ChplActionBar dispatch={handleDispatch} />
     </>
+  );
+
+  return (
+    <ChplSkeletonGate
+      isLoading={isLoading || !activeDeveloper}
+      skeleton={<ChplJoinDevelopersLoading name={activeDeveloper?.name} />}
+    >
+      { renderJoin }
+    </ChplSkeletonGate>
   );
 }
 

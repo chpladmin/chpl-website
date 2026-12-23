@@ -24,6 +24,7 @@ import {
   ChplResultsUpdating,
   ChplSearchResultCard,
   ChplSearchResultControls,
+  ChplSkeletonGate,
   ChplSortControls,
   useResultsUpdating,
 } from 'components/util';
@@ -270,111 +271,113 @@ function ChplComplaintsView(props) {
           placeholder="Search by ONC-ACB Complaint ID, ONC Complaint ID, Associated Certified Product, or Associated Criteria"
         />
         <ChplFilterLayout>
-          { showLoading
-          && (
-            <ChplLoadingCards
-              title
-              fieldGroups={[
-                (!hasAnyRole(['chpl-onc-acb']) && !bonusQuery) ? [{}, {}, {}] : [{}, {}],
-                [{}, {}, {}],
-              ]}
-              actions={1}
-              controls={1 + getButtonCount()}
-            />
-          )}
-          { !showLoading
-          && (
-            <>
-              <ChplSearchResultControls
-                recordCount={data?.recordCount ?? 0}
-                pageStart={pageStart}
-                pageEnd={pageEnd}
-                fadeBackground={palette.white}
-              >
-                <ChplSortControls
-                  sortOptions={sortOptions}
-                  orderBy={orderBy}
-                  order={order}
-                  onSort={handleSort}
-                  isUpdating={isUpdating}
-                />
-                { getButtons() }
-              </ChplSearchResultControls>
-              <ChplResultsUpdating isUpdating={isUpdating}>
-                { complaints.length === 0
-                  && (
-                    <Box sx={styles.emptyActions}>
-                      { getButtons() }
-                    </Box>
-                  )}
-                { complaints.length > 0
-                  && (
-                    <>
-                      <Box sx={styles.resultsContainer}>
-                        { complaints.map((complaint) => {
-                          const showAcb = !hasAnyRole(['chpl-onc-acb']) && !bonusQuery;
-                          const primaryGroup = [];
-                          if (showAcb) {
-                            primaryGroup.push({ label: 'ONC-ACB', value: complaint.certificationBody.name });
-                          }
-                          primaryGroup.push({
-                            label: 'Status',
-                            value: (
-                              <Typography
-                                variant="subtitle1"
-                                sx={complaint.closedDate ? styles.statusIndicatorClosed : styles.statusIndicatorOpen}
-                              >
-                                {complaint.closedDate ? 'Closed' : 'Open'}
-                              </Typography>
-                            ),
-                          });
-                          primaryGroup.push({ label: 'Received Date', value: getDisplayDateFormat(complaint.receivedDate) });
-                          return (
-                            <ChplSearchResultCard
-                              key={complaint.id}
-                              cardTitle="ONC-ACB Complaint ID"
-                              cardTitleValue={complaint.acbComplaintId || 'N/A'}
-                              fieldGroups={[
-                                primaryGroup,
-                                [
-                                  {
-                                    label: 'ONC Complaint ID',
-                                    value: complaint.oncComplaintId
-                                      ? (<ChplEllipsis text={complaint.oncComplaintId} maxLength={50} />)
-                                      : 'N/A',
-                                  },
-                                  { label: 'Complaint Type(s)', value: complaint.complaintTypes?.map((t) => t.name).join(', ') || 'N/A' },
-                                  { label: 'Complainant Type', value: complaint.complainantType.name },
-                                ],
-                              ]}
-                              actions={(
-                                <Button
-                                  onClick={() => handleDispatch({ action: 'view', payload: complaint })}
-                                  variant="contained"
-                                  color="secondary"
-                                  id={`view-complaint-${complaint.id}`}
-                                  endIcon={<VisibilityIcon />}
-                                >
-                                  View
-                                </Button>
-                              )}
-                            />
-                          );
-                        })}
+          <ChplSkeletonGate
+            isLoading={showLoading}
+            skeleton={(
+              <ChplLoadingCards
+                title
+                fieldGroups={[
+                  (!hasAnyRole(['chpl-onc-acb']) && !bonusQuery) ? [{}, {}, {}] : [{}, {}],
+                  [{}, {}, {}],
+                ]}
+                actions={1}
+                controls={1 + getButtonCount()}
+              />
+            )}
+          >
+            { () => (
+              <>
+                <ChplSearchResultControls
+                  recordCount={data?.recordCount ?? 0}
+                  pageStart={pageStart}
+                  pageEnd={pageEnd}
+                  fadeBackground={palette.white}
+                >
+                  <ChplSortControls
+                    sortOptions={sortOptions}
+                    orderBy={orderBy}
+                    order={order}
+                    onSort={handleSort}
+                    isUpdating={isUpdating}
+                  />
+                  { getButtons() }
+                </ChplSearchResultControls>
+                <ChplResultsUpdating isUpdating={isUpdating}>
+                  { complaints.length === 0
+                    && (
+                      <Box sx={styles.emptyActions}>
+                        { getButtons() }
                       </Box>
-                      <ChplPagination
-                        count={data.recordCount}
-                        page={pageNumber}
-                        rowsPerPage={pageSize}
-                        rowsPerPageOptions={[10, 50, 100, 250]}
-                        setPage={setPageNumber}
-                        setRowsPerPage={setPageSize}
-                      />
-                    </>
-                  )}
-              </ChplResultsUpdating>
-            </>
-          )}
+                    )}
+                  { complaints.length > 0
+                    && (
+                      <>
+                        <Box sx={styles.resultsContainer}>
+                          { complaints.map((complaint) => {
+                            const showAcb = !hasAnyRole(['chpl-onc-acb']) && !bonusQuery;
+                            const primaryGroup = [];
+                            if (showAcb) {
+                              primaryGroup.push({ label: 'ONC-ACB', value: complaint.certificationBody.name });
+                            }
+                            primaryGroup.push({
+                              label: 'Status',
+                              value: (
+                                <Typography
+                                  variant="subtitle1"
+                                  sx={complaint.closedDate ? styles.statusIndicatorClosed : styles.statusIndicatorOpen}
+                                >
+                                  {complaint.closedDate ? 'Closed' : 'Open'}
+                                </Typography>
+                              ),
+                            });
+                            primaryGroup.push({ label: 'Received Date', value: getDisplayDateFormat(complaint.receivedDate) });
+                            return (
+                              <ChplSearchResultCard
+                                key={complaint.id}
+                                cardTitle="ONC-ACB Complaint ID"
+                                cardTitleValue={complaint.acbComplaintId || 'N/A'}
+                                fieldGroups={[
+                                  primaryGroup,
+                                  [
+                                    {
+                                      label: 'ONC Complaint ID',
+                                      value: complaint.oncComplaintId
+                                        ? (<ChplEllipsis text={complaint.oncComplaintId} maxLength={50} />)
+                                        : 'N/A',
+                                    },
+                                    { label: 'Complaint Type(s)', value: complaint.complaintTypes?.map((t) => t.name).join(', ') || 'N/A' },
+                                    { label: 'Complainant Type', value: complaint.complainantType.name },
+                                  ],
+                                ]}
+                                actions={(
+                                  <Button
+                                    onClick={() => handleDispatch({ action: 'view', payload: complaint })}
+                                    variant="contained"
+                                    color="secondary"
+                                    id={`view-complaint-${complaint.id}`}
+                                    endIcon={<VisibilityIcon />}
+                                  >
+                                    View
+                                  </Button>
+                                )}
+                              />
+                            );
+                          })}
+                        </Box>
+                        <ChplPagination
+                          count={data.recordCount}
+                          page={pageNumber}
+                          rowsPerPage={pageSize}
+                          rowsPerPageOptions={[10, 50, 100, 250]}
+                          setPage={setPageNumber}
+                          setRowsPerPage={setPageSize}
+                        />
+                      </>
+                    )}
+                </ChplResultsUpdating>
+              </>
+            )}
+          </ChplSkeletonGate>
         </ChplFilterLayout>
       </CardContent>
     </Card>

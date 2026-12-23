@@ -21,12 +21,12 @@ import ChplUserView from './user-view';
 import ChplUserEdit from './user-edit';
 
 import { usePutUser } from 'api/users';
-import { ChplSkeletonCard, ChplTextField } from 'components/util';
+import { ChplSkeletonGate, ChplTextField } from 'components/util';
 import { eventTrack } from 'services/analytics.service';
 import { compareStrings } from 'services/sort.service';
 import { user as userPropType } from 'shared/prop-types';
 import { UserContext, useAnalyticsContext } from 'shared/contexts';
-import { theme, utilStyles } from 'themes';
+import { palette, theme, utilStyles } from 'themes';
 
 const styles = {
   container: {
@@ -63,23 +63,17 @@ const styles = {
   },
 };
 
+// Inside the real Manage Users card: the search and invite row and each user
+// card are outlined, with shapes for what waits on data
 const loadingStyles = {
-  // The padding of the real card's CardHeader and CardContent
-  cardHeader: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: '16px',
-  },
-  cardContent: {
-    padding: '16px',
-  },
-  // The search box and invite button's row, without its own white fill
   header: {
+    padding: '16px',
     marginBottom: '16px',
     display: 'flex',
     gap: '8px',
     flexDirection: 'column',
+    border: `1px solid ${palette.skeletonBorder}`,
+    borderRadius: '8px',
     alignItems: 'stretch',
     [theme.breakpoints.up('sm')]: {
       flexDirection: 'row',
@@ -92,39 +86,83 @@ const loadingStyles = {
   button: {
     borderRadius: '4px',
   },
-  // Header, details and actions of a ChplUserView card
+  // A ChplUserView card: its name, its fields and its Edit button
   user: {
-    borderRadius: '4px',
+    border: `1px solid ${palette.skeletonBorder}`,
+    borderRadius: '8px',
+    display: 'grid',
+    gridTemplateRows: '64px auto 50px',
+  },
+  userHeader: {
+    display: 'flex',
+    alignItems: 'center',
+    padding: '16px',
+  },
+  userContent: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '8px',
+    padding: '16px',
+  },
+  userField: {
+    display: 'flex',
+    flexDirection: 'column',
+  },
+  userActions: {
+    display: 'flex',
+    alignItems: 'center',
+    padding: '8px',
   },
 };
 
-// The Manage Users card while its users load: its title and count, the search
-// and invite row, and a grid of user cards
-function ChplUsersViewLoading() {
+const valueWidths = ['80%', '55%', '70%', '40%'];
+
+// The Manage Users card while its users load: its real title, a shape for the
+// count, the search and invite row, and a grid of user cards. The status holds
+// only the label, so screen readers don't read the real title as part of it.
+function ChplUsersViewLoading({ announce = true }) {
   return (
     <Container disableGutters maxWidth="lg">
-      <Box sx={styles.container} role="status" aria-live="polite">
-        <Box component="span" sx={utilStyles.visuallyHidden}>Loading users</Box>
-        <ChplSkeletonCard>
-          <Box aria-hidden="true">
-            <Box sx={loadingStyles.cardHeader}>
-              <Skeleton variant="text" width="25%" height="32px" />
-              <Skeleton variant="text" width="80px" height="24px" />
+      <Box sx={styles.container}>
+        { announce
+          && <Box component="span" sx={utilStyles.visuallyHidden} role="status" aria-live="polite">Loading users</Box>}
+        <Card>
+          <CardHeader
+            title="Manage Users"
+            sx={{
+              '& .MuiCardHeader-action': styles.cardHeaderAction,
+            }}
+            action={<Skeleton variant="text" width="80px" height="24px" aria-hidden="true" />}
+          />
+          <CardContent aria-hidden="true">
+            <Box sx={loadingStyles.header}>
+              <Skeleton variant="rectangular" height="56px" sx={loadingStyles.search} />
+              <Skeleton variant="rectangular" width="160px" height="40px" sx={loadingStyles.button} />
             </Box>
-            <Box sx={loadingStyles.cardContent}>
-              <Box sx={loadingStyles.header}>
-                <Skeleton variant="rectangular" height="56px" sx={loadingStyles.search} />
-                <Skeleton variant="rectangular" width="160px" height="40px" sx={loadingStyles.button} />
-              </Box>
-              <Box sx={styles.users}>
-                {[...Array(6)].map((_user, idx) => (
-                  // eslint-disable-next-line react/no-array-index-key
-                  <Skeleton key={idx} variant="rectangular" height="280px" sx={loadingStyles.user} />
-                ))}
-              </Box>
+            <Box sx={styles.users}>
+              {[...Array(6)].map((_user, userIdx) => (
+                // eslint-disable-next-line react/no-array-index-key
+                <Box key={userIdx} sx={loadingStyles.user}>
+                  <Box sx={loadingStyles.userHeader}>
+                    <Skeleton variant="text" width="60%" height="32px" />
+                  </Box>
+                  <Box sx={loadingStyles.userContent}>
+                    {[...Array(4)].map((_field, fieldIdx) => (
+                      // eslint-disable-next-line react/no-array-index-key
+                      <Box key={fieldIdx} sx={loadingStyles.userField}>
+                        <Skeleton variant="text" width="35%" height="20px" />
+                        <Skeleton variant="text" width={valueWidths[(userIdx + fieldIdx) % valueWidths.length]} height="22px" />
+                      </Box>
+                    ))}
+                  </Box>
+                  <Box sx={loadingStyles.userActions}>
+                    <Skeleton variant="rectangular" width="64px" height="36px" sx={loadingStyles.button} />
+                  </Box>
+                </Box>
+              ))}
             </Box>
-          </Box>
-        </ChplSkeletonCard>
+          </CardContent>
+        </Card>
       </Box>
     </Container>
   );
@@ -245,61 +283,71 @@ function ChplUsersView({
     return null;
   }
 
-  if (isLoading) { return <ChplUsersViewLoading />; }
-
   return (
-    <Container disableGutters maxWidth="lg">
-      { activeUser
-        && (
-          displayUserEdit(activeUser)
-        )}
-      { !activeUser
-        && (
-          <Box sx={styles.container}>
-            <Card>
-              <CardHeader
-                title="Manage Users"
-                sx={{
-                  '& .MuiCardHeader-action': styles.cardHeaderAction,
-                }}
-                action={(
-                  <Typography>
-                    (
-                    {users.length}
-                    {' '}
-                    user
-                    {users.length === 1 ? '' : 's'}
-                    )
-                  </Typography>
-                )}
-              />
-              <CardContent>
-                <Box sx={styles.header}>
-                  <ChplTextField
-                    id="user-filter"
-                    name="userFilter"
-                    label="Search by Name or Email"
-                    onChange={handleFilter}
+    <ChplSkeletonGate
+      isLoading={isLoading}
+      skeleton={<ChplUsersViewLoading />}
+    >
+      { () => (
+        <Container disableGutters maxWidth="lg">
+          { activeUser
+            && (
+              displayUserEdit(activeUser)
+            )}
+          { !activeUser
+            && (
+              <Box sx={styles.container}>
+                <Card>
+                  <CardHeader
+                    title="Manage Users"
+                    sx={{
+                      '& .MuiCardHeader-action': styles.cardHeaderAction,
+                    }}
+                    action={(
+                      <Typography>
+                        (
+                        {users.length}
+                        {' '}
+                        user
+                        {users.length === 1 ? '' : 's'}
+                        )
+                      </Typography>
+                    )}
                   />
-                  <ChplUserInvite
-                    groupNames={groupNames}
-                    dispatch={handleDispatch}
-                  />
-                </Box>
-                <Box sx={styles.users}>
-                  { [...users]
-                    .sort((a, b) => compareStrings(a.fullName, b.fullName))
-                    .map((u) => displayUser(u))}
-                </Box>
-              </CardContent>
-            </Card>
-          </Box>
-        )}
-    </Container>
+                  <CardContent>
+                    <Box sx={styles.header}>
+                      <ChplTextField
+                        id="user-filter"
+                        name="userFilter"
+                        label="Search by Name or Email"
+                        onChange={handleFilter}
+                      />
+                      <ChplUserInvite
+                        groupNames={groupNames}
+                        dispatch={handleDispatch}
+                      />
+                    </Box>
+                    <Box sx={styles.users}>
+                      { [...users]
+                        .sort((a, b) => compareStrings(a.fullName, b.fullName))
+                        .map((u) => displayUser(u))}
+                    </Box>
+                  </CardContent>
+                </Card>
+              </Box>
+            )}
+        </Container>
+      )}
+    </ChplSkeletonGate>
   );
 }
 
 export default ChplUsersView;
+export { ChplUsersViewLoading };
+
+ChplUsersViewLoading.propTypes = {
+  announce: bool,
+};
 
 ChplUsersView.propTypes = {
   users: arrayOf(userPropType).isRequired,

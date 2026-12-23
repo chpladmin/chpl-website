@@ -18,6 +18,7 @@ import {
   usePutUcdProcess,
 } from 'api/standards';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
+import { ChplSkeletonGate } from 'components/util';
 import { cardSx } from 'components/util/results-styles';
 
 function ChplUcdProcesses() {
@@ -113,37 +114,42 @@ function ChplUcdProcesses() {
     );
   }
 
-  if (isLoading) {
-    return (
-      <ChplSystemMaintenanceLoading
-        editable
-        label="Loading UCD processes"
-      />
-    );
-  }
-
   return (
-    <Card sx={cardSx}>
-      <CardHeader
-        style={{ paddingLeft: '16px' }}
-        title={(
-          <>
-            UCD Processes
-            <TouchAppOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
-          </>
-)}
-      />
-      <CardContent sx={cardSx}>
-        { (deleteUcdProcess.isLoading || postUcdProcess.isLoading || putUcdProcess.isLoading)
-          && (
-            <CircularProgress />
-          )}
-        <ChplUcdProcessesView
-          ucdProcesses={ucdProcesses}
-          dispatch={handleDispatch}
+    <ChplSkeletonGate
+      isLoading={isLoading}
+      skeleton={(
+        <ChplSystemMaintenanceLoading
+          editable
+          icon={TouchAppOutlinedIcon}
+          label="Loading UCD processes"
+          title="UCD Processes"
         />
-      </CardContent>
-    </Card>
+      )}
+    >
+      { () => (
+        <Card sx={cardSx}>
+          <CardHeader
+            style={{ paddingLeft: '16px' }}
+            title={(
+              <>
+                UCD Processes
+                <TouchAppOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
+              </>
+    )}
+          />
+          <CardContent sx={cardSx}>
+            { (deleteUcdProcess.isLoading || postUcdProcess.isLoading || putUcdProcess.isLoading)
+              && (
+                <CircularProgress />
+              )}
+            <ChplUcdProcessesView
+              ucdProcesses={ucdProcesses}
+              dispatch={handleDispatch}
+            />
+          </CardContent>
+        </Card>
+      )}
+    </ChplSkeletonGate>
   );
 }
 

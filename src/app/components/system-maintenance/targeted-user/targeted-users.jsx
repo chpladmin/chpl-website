@@ -13,6 +13,7 @@ import {
 } from 'components/filter';
 import { getRadioValueEntry } from 'components/filter/filters/value-entries';
 import ChplSystemMaintenanceLoading from 'components/system-maintenance/system-maintenance-loading';
+import { ChplSkeletonGate } from 'components/util';
 import { cardSx } from 'components/util/results-styles';
 
 // Searched on the server, so each filter only has to build its query parameters
@@ -51,40 +52,45 @@ function ChplTargetedUsers() {
     setCertificationStatuses(data);
   }, [data, isLoading, isSuccess]);
 
-  if (isLoading) {
-    return (
-      <ChplSystemMaintenanceLoading
-        controls={2}
-        fieldGroups={[4]}
-        filter
-        label="Loading targeted users"
-      />
-    );
-  }
-
   return (
-    <FilterProvider
-      filters={filters}
+    <ChplSkeletonGate
       isLoading={isLoading}
-      storageKey="storageKey-targetedUsers"
-    >
-      <Card sx={cardSx}>
-        <CardHeader
-          style={{ paddingLeft: '16px' }}
-          title={(
-            <>
-              Targeted Users
-              <PeopleOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
-            </>
-          )}
+      skeleton={(
+        <ChplSystemMaintenanceLoading
+          controls={2}
+          fieldGroups={[4]}
+          filter
+          icon={PeopleOutlinedIcon}
+          label="Loading targeted users"
+          title="Targeted Users"
         />
-        <CardContent sx={cardSx}>
-          <ChplTargetedUsersView
-            certificationStatuses={certificationStatuses}
-          />
-        </CardContent>
-      </Card>
-    </FilterProvider>
+      )}
+    >
+      { () => (
+        <FilterProvider
+          filters={filters}
+          isLoading={isLoading}
+          storageKey="storageKey-targetedUsers"
+        >
+          <Card sx={cardSx}>
+            <CardHeader
+              style={{ paddingLeft: '16px' }}
+              title={(
+                <>
+                  Targeted Users
+                  <PeopleOutlinedIcon style={{ verticalAlign: 'middle', marginLeft: '8px' }} />
+                </>
+              )}
+            />
+            <CardContent sx={cardSx}>
+              <ChplTargetedUsersView
+                certificationStatuses={certificationStatuses}
+              />
+            </CardContent>
+          </Card>
+        </FilterProvider>
+      )}
+    </ChplSkeletonGate>
   );
 }
 
