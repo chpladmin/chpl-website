@@ -158,7 +158,15 @@ function ChplProductView({ product, productCount, dispatch }) {
         expandIcon={getIcon(product)}
         sx={styles.productsSummary}
       >
-        <Box display="flex" flexDirection="row" justifyContent="space-between" alignItems="center" width="100%">
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            width: '100%',
+          }}
+        >
           <Typography sx={styles.chplIdFirstColumn} variant="body1">
             { product.name }
           </Typography>
@@ -177,8 +185,19 @@ function ChplProductView({ product, productCount, dispatch }) {
         </Box>
       </AccordionSummary>
       <CardContent>
-        <Box display="flex" mb={4} flexDirection="row" alignItems="center" justifyContent="space-between">
-          <Box minWidth="35%">
+        <Box
+          sx={{
+            display: 'flex',
+            mb: 4,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <Box sx={{
+            minWidth: '35%',
+          }}
+          >
             <ChplTextField
               id="version"
               name="version"
@@ -194,7 +213,14 @@ function ChplProductView({ product, productCount, dispatch }) {
               ))}
             </ChplTextField>
           </Box>
-          <Box display="flex" flexDirection="row" alignItems="stretch" gap="8px">
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'stretch',
+              gap: '8px',
+            }}
+          >
             { hasAnyRole(['chpl-admin', 'chpl-onc', 'chpl-onc-acb'])
               && (
                 <ChplProductHistory
@@ -204,7 +230,12 @@ function ChplProductView({ product, productCount, dispatch }) {
             { hasAnyRole(['chpl-admin', 'chpl-onc', 'chpl-onc-acb'])
               && (
                 <>
-                  <Box display="flex" flexDirection="row">
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      flexDirection: 'row',
+                    }}
+                  >
                     <ChplTooltip title="Edit">
                       <Button
                         variant="contained"
@@ -318,7 +349,15 @@ function ChplProductView({ product, productCount, dispatch }) {
           && (
             <>
               <Typography variant="body1">Contact Information</Typography>
-              <Box display="flex" gap="8px" pt="8px" pb="16px" flexDirection="row">
+              <Box
+                sx={{
+                  display: 'flex',
+                  gap: '8px',
+                  pt: '8px',
+                  pb: '16px',
+                  flexDirection: 'row',
+                }}
+              >
                 <ChplTooltip title="Full Name">
                   <Person />
                 </ChplTooltip>

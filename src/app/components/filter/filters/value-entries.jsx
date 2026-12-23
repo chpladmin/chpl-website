@@ -63,7 +63,15 @@ const generateDateEntry = ({ filter, handleFilterUpdate, type }) => (
       .map((value) => {
         const labelId = `filter-panel-secondary-items-${value.value.replace(/ /g, '_')}`;
         return (
-          <Box display="flex" flexDirection="column" gap="4px" mb={2} key={value.value}>
+          <Box
+            key={value.value}
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '4px',
+              mb: 2,
+            }}
+          >
             <div>
               {filter.getValueDisplay(value)}
             </div>
@@ -101,7 +109,7 @@ const getDefaultValueEntry = ({ filter, handleFilterToggle }) => filter.values
             edge="start"
             checked={value?.selected || false}
             tabIndex={-1}
-            inputProps={{ 'aria-labelledby': labelId }}
+            slotProps={{ input: { 'aria-labelledby': labelId } }}
           />
         </ListItemIcon>
         <ListItemText id={labelId}>{filter.getLongValueDisplay(value)}</ListItemText>

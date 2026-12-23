@@ -49,7 +49,13 @@ function ChplReportLoading({ acb }) {
   return (
     <>
       <Box component="span" sx={utilStyles.visuallyHidden} role="status" aria-live="polite">Loading surveillance reports</Box>
-      <Box display="flex" flexDirection="column" gap="16px">
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '16px',
+        }}
+      >
         <Card>
           <CardHeader title={acb ? acb.name : <Skeleton variant="text" width="30%" aria-hidden="true" />} />
           <CardContent>
@@ -157,7 +163,13 @@ function ChplReport({ acb, dispatch }) {
       skeleton={<ChplReportLoading acb={acb} />}
     >
       { () => (
-        <Box display="flex" flexDirection="column" gap="16px">
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '16px',
+          }}
+        >
           { state === ''
             && (
               <Card>
@@ -180,11 +192,13 @@ function ChplReport({ acb, dispatch }) {
               </Card>
             )}
           <Box
-            display="grid"
-            gridTemplateColumns={state === '' ? 'repeat(auto-fill, minmax(250px, 1fr))' : 'repeat(1, 1fr)'}
-            gap="12px"
-            alignItems="stretch"
-            justifyItems="stretch"
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: state === '' ? 'repeat(auto-fill, minmax(250px, 1fr))' : 'repeat(1, 1fr)',
+              gap: '12px',
+              alignItems: 'stretch',
+              justifyItems: 'stretch',
+            }}
           >
             { quarters.filter((q) => state === '' || state === `focus-quarter-${q.name}`)
               .map((q) => (

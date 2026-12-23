@@ -243,8 +243,8 @@ function ChplActionBar({
               && (
                 <Button
                   id="action-bar-cancel"
-                  color="secondary"
-                  variant="contained"
+                  color="primary"
+                  variant="outlined"
                   onClick={() => confirmCancel()}
                   disabled={isProcessing}
                   sx={styles.actionBarButton}
@@ -259,8 +259,8 @@ function ChplActionBar({
               && (
                 <Button
                   id="action-bar-close"
-                  variant="contained"
-                  color="secondary"
+                  variant="outlined"
+                  color="primary"
                   onClick={() => act('cancel')}
                   disabled={isProcessing}
                   sx={styles.actionBarButton}
@@ -292,8 +292,8 @@ function ChplActionBar({
               && (
                 <Button
                   id="action-bar-edit"
-                  variant="contained"
-                  color="secondary"
+                  variant="outlined"
+                  color="primary"
                   onClick={() => act('edit')}
                   sx={styles.actionBarButton}
                 >

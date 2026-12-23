@@ -168,8 +168,8 @@ function ChplVersionMerge({ dispatch, product, version }) {
                         <Button
                           endIcon={<ArrowForward />}
                           size="small"
-                          color="secondary"
-                          variant="contained"
+                          color="primary"
+                          variant="outlined"
                           onClick={() => moveVersion(item, true)}
                         >
                           Move
@@ -199,8 +199,8 @@ function ChplVersionMerge({ dispatch, product, version }) {
                         <Button
                           endIcon={<ArrowBack />}
                           size="small"
-                          color="secondary"
-                          variant="contained"
+                          color="primary"
+                          variant="outlined"
                           onClick={() => moveVersion(item, false)}
                         >
                           Move

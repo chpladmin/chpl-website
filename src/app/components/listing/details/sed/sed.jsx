@@ -126,14 +126,23 @@ function ChplSed({ listing }) {
   }
 
   return (
-    <Box display="flex" gap="16px" flexDirection="column">
+    <Box
+      sx={{
+        display: 'flex',
+        gap: '16px',
+        flexDirection: 'column',
+      }}
+    >
       { !hti5ErdIsOn
         && (
           <Card>
             <CardHeader title="SED Summary" />
             <CardContent>
               <Box sx={styles.dataContainer}>
-                <Box width="100%">
+                <Box sx={{
+                  width: '100%',
+                }}
+                >
                   <Typography variant="subtitle1">
                     Full Usability Report:
                   </Typography>
@@ -221,7 +230,13 @@ function ChplSed({ listing }) {
                   <Card>
                     <CardHeader title="SED Testing Tasks" />
                     <CardContent>
-                      <Box display="flex" justifyContent="flex-end" pb={4}>
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          justifyContent: 'flex-end',
+                          pb: 4,
+                        }}
+                      >
                         <ChplSedDownload
                           listing={listing}
                         />

@@ -278,13 +278,15 @@ function ChplDownloadListings({ listings: initialListings = noListings, toggled 
           vertical: 'top',
           horizontal: 'right',
         }}
-        PaperProps={{
-          style: {
-            alignItems: 'center',
-            borderRadius: '0 0 8px 8px',
-            border: `1px solid ${palette.grey}`,
-            boxShadow: 'rgb(149 157 165 / 40%) 0px 6px 16px 6px',
-            backgroundColor: '#fff',
+        slotProps={{
+          paper: {
+            style: {
+              alignItems: 'center',
+              borderRadius: '0 0 8px 8px',
+              border: `1px solid ${palette.grey}`,
+              boxShadow: 'rgb(149 157 165 / 40%) 0px 6px 16px 6px',
+              backgroundColor: '#fff',
+            },
           },
         }}
       >

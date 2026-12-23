@@ -409,8 +409,8 @@ function ChplDeveloperEdit({
                               <TableCell colSpan={4} align="right">
                                 <Button
                                   sx={styles.tableFooterButton}
-                                  color="secondary"
-                                  variant="contained"
+                                  color="primary"
+                                  variant="outlined"
                                   onClick={() => formik.setFieldValue('isAdding', true)}
                                   id="certification-status-add-item"
                                 >

@@ -560,9 +560,11 @@ function ChplComplaintEdit({ complaint: initialComplaint, dispatch }) {
                     onBlur={formik.handleBlur}
                     error={formik.touched.complaintTypes && !!formik.errors.complaintTypes}
                     helperText={formik.touched.complaintTypes && formik.errors.complaintTypes}
-                    SelectProps={{
-                      multiple: true,
-                      renderValue: (selected) => selected.map((value) => complaintTypes.find((item) => item.id === value.id)?.name).join(', '),
+                    slotProps={{
+                      select: {
+                        multiple: true,
+                        renderValue: (selected) => selected.map((value) => complaintTypes.find((item) => item.id === value.id)?.name).join(', '),
+                      },
                     }}
                   >
                     { complaintTypes.map((item) => (
@@ -680,24 +682,26 @@ function ChplComplaintEdit({ complaint: initialComplaint, dispatch }) {
                     label="Add Associated Criterion"
                     value={criterionToAdd}
                     onChange={addAssociatedCriterion}
-                    InputProps={{
-                      startAdornment: (
-                        <InputAdornment position="start">
-                          <Select
-                            aria-label="Select Edition of Certification Criteria"
-                            variant="standard"
-                            disableUnderline
-                            value={criterionParagraph}
-                            onChange={handleEditionFilterChange}
-                          >
-                            <MenuItem value="170.315">170.315</MenuItem>
-                            <MenuItem value="170.314">170.314</MenuItem>
-                            <MenuItem value="170.306">170.306</MenuItem>
-                            <MenuItem value="170.304">170.304</MenuItem>
-                            <MenuItem value="170.302">170.302</MenuItem>
-                          </Select>
-                        </InputAdornment>
-                      ),
+                    slotProps={{
+                      input: {
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <Select
+                              aria-label="Select Edition of Certification Criteria"
+                              variant="standard"
+                              disableUnderline
+                              value={criterionParagraph}
+                              onChange={handleEditionFilterChange}
+                            >
+                              <MenuItem value="170.315">170.315</MenuItem>
+                              <MenuItem value="170.314">170.314</MenuItem>
+                              <MenuItem value="170.306">170.306</MenuItem>
+                              <MenuItem value="170.304">170.304</MenuItem>
+                              <MenuItem value="170.302">170.302</MenuItem>
+                            </Select>
+                          </InputAdornment>
+                        ),
+                      },
                     }}
                   >
                     {criteria

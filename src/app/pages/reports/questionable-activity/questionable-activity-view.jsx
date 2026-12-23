@@ -153,8 +153,8 @@ function ChplQuestionableActivityView() {
                   { activities.length > 0
                     && (
                       <Button
-                        color="secondary"
-                        variant="contained"
+                        color="primary"
+                        variant="outlined"
                         size="small"
                         id="download-filtered-results"
                         onClick={handleClick}

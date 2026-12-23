@@ -221,34 +221,68 @@ function ChplLandingPageLoading() {
     <Box role="status" aria-live="polite">
       <Box component="span" sx={utilStyles.visuallyHidden}>Loading the CHPL</Box>
       <Box aria-hidden="true">
-        <Box width="100%" sx={styles.heroSection}>
+        <Box
+          sx={[{
+            width: '100%',
+          }, styles.heroSection]}
+        >
           <Container maxWidth="md" sx={loadingStyles.heroText}>
             <Skeleton variant="text" width="85%" height="56px" />
             <Skeleton variant="text" width="100%" height="24px" />
             <Skeleton variant="text" width="65%" height="24px" />
           </Container>
         </Box>
-        <Box sx={styles.landingPageBackground} pb={16}>
+        <Box
+          sx={[{
+            pb: 16,
+          }, styles.landingPageBackground]}
+        >
           <Container maxWidth="md">
-            <Box position="relative" top="-32px">
+            <Box
+              sx={{
+                position: 'relative',
+                top: '-32px',
+              }}
+            >
               <Skeleton variant="rounded" height={blockHeights.searchBar} sx={loadingStyles.block} />
             </Box>
             <Skeleton variant="text" width="30%" height="40px" sx={onDark} />
             <Skeleton variant="rounded" height={blockHeights.announcement} sx={[loadingStyles.block, loadingStyles.announcement]} />
-            <Box pt={6} pb={4}>
+            <Box
+              sx={{
+                pt: 6,
+                pb: 4,
+              }}
+            >
               { renderHeading('65%') }
             </Box>
-            <Box display="flex" flexDirection="column" gap="16px">
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '16px',
+              }}
+            >
               <Box sx={styles.shortcutCardContainer}>
                 { renderBlocks(4, styles.shortcutCard, blockHeights.shortcut) }
               </Box>
-              <Box pt={4} pb={4}>
+              <Box
+                sx={{
+                  pt: 4,
+                  pb: 4,
+                }}
+              >
                 { renderHeading('70%') }
               </Box>
               <Box sx={styles.helpCardsContainer}>
                 { renderBlocks(3, styles.helpCard, blockHeights.help) }
               </Box>
-              <Box pt={4} pb={4}>
+              <Box
+                sx={{
+                  pt: 4,
+                  pb: 4,
+                }}
+              >
                 { renderHeading('40%') }
               </Box>
               <Box sx={styles.complianceCardsContainer}>
@@ -293,7 +327,11 @@ function ChplLandingPage() {
     >
       { () => (
         <>
-          <Box width="100%" sx={styles.heroSection}>
+          <Box
+            sx={[{
+              width: '100%',
+            }, styles.heroSection]}
+          >
             <Container maxWidth="md">
               <Typography align="center" variant="h1" gutterBottom>
                 Welcome to the Certified Health IT Product List
@@ -303,10 +341,19 @@ function ChplLandingPage() {
               </Typography>
             </Container>
           </Box>
-          <Box sx={styles.landingPageBackground} pb={16}>
+          <Box
+            sx={[{
+              pb: 16,
+            }, styles.landingPageBackground]}
+          >
             <Box sx={styles.landingPageImageryBackground}>
               <Container maxWidth="md">
-                <Box position="relative" top="-32px">
+                <Box
+                  sx={{
+                    position: 'relative',
+                    top: '-32px',
+                  }}
+                >
                   <ChplFilterSearchBar
                     hideAdvancedSearch
                   />
@@ -317,7 +364,11 @@ function ChplLandingPage() {
                     Announcement
                     {announcements.length > 1 ? 's' : ''}
                   </Typography>
-                  <Box sx={styles.infoBox} mb={4}>
+                  <Box
+                    sx={[{
+                      mb: 4,
+                    }, styles.infoBox]}
+                  >
                     {announcements.length === 1 ? (
                     // Single announcement - no carousel
                       <Box>
@@ -343,7 +394,12 @@ function ChplLandingPage() {
                           <ChevronLeftIcon color="primary" />
                         </IconButton>
                         <Fade in key={currentAnnouncementIndex} timeout={500}>
-                          <Box flexGrow={1} flexDirection="column">
+                          <Box
+                            sx={{
+                              flexGrow: 1,
+                              flexDirection: 'column',
+                            }}
+                          >
                             <Typography color="textPrimary" variant="body1">
                               <strong>{announcements[currentAnnouncementIndex].title}</strong>
                             </Typography>
@@ -377,17 +433,34 @@ function ChplLandingPage() {
                   </Box>
                 </>
                 )}
-                <Box pt={6} pb={4}>
+                <Box
+                  sx={{
+                    pt: 6,
+                    pb: 4,
+                  }}
+                >
                   <Typography sx={styles.subHeaders} align="left" component="h3" variant="h2" gutterBottom>
                     Use our shortcuts to help find a particular category of listings
                   </Typography>
                 </Box>
-                <Box display="flex" flexDirection="column" gap="16px">
+                <Box
+                  sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '16px',
+                  }}
+                >
                   <Box sx={styles.shortcutCardContainer}>
                     <Box sx={styles.shortcutCard}>
                       <Card sx={styles.shortcutCards}>
                         <CardContent>
-                          <Box display="flex" flexDirection="row" gap="8px">
+                          <Box
+                            sx={{
+                              display: 'flex',
+                              flexDirection: 'row',
+                              gap: '8px',
+                            }}
+                          >
                             <CodeIcon style={{ color: theme.palette.primary.dark }} />
                             <Box sx={styles.shortcutCardText}>
                               <Typography>
@@ -410,7 +483,13 @@ function ChplLandingPage() {
                     <Box sx={styles.shortcutCard}>
                       <Card sx={styles.shortcutCards}>
                         <CardContent>
-                          <Box display="flex" flexDirection="row" gap="8px">
+                          <Box
+                            sx={{
+                              display: 'flex',
+                              flexDirection: 'row',
+                              gap: '8px',
+                            }}
+                          >
                             <AssignmentTurnedInOutlinedIcon style={{ color: theme.palette.primary.dark }} />
                             <Box sx={styles.shortcutCardText}>
                               <Typography>
@@ -433,7 +512,13 @@ function ChplLandingPage() {
                     <Box sx={styles.shortcutCard}>
                       <Card sx={styles.shortcutCards}>
                         <CardContent>
-                          <Box display="flex" flexDirection="row" gap="8px">
+                          <Box
+                            sx={{
+                              display: 'flex',
+                              flexDirection: 'row',
+                              gap: '8px',
+                            }}
+                          >
                             <ImageIcon style={{ color: theme.palette.primary.dark }} />
                             <Box sx={styles.shortcutCardText}>
                               <Typography>
@@ -456,7 +541,13 @@ function ChplLandingPage() {
                     <Box sx={styles.shortcutCard}>
                       <Card sx={styles.shortcutCards}>
                         <CardContent>
-                          <Box display="flex" flexDirection="row" gap="8px">
+                          <Box
+                            sx={{
+                              display: 'flex',
+                              flexDirection: 'row',
+                              gap: '8px',
+                            }}
+                          >
                             <TrendingUpIcon style={{ color: theme.palette.primary.dark }} />
                             <Box sx={styles.shortcutCardText}>
                               <Typography>
@@ -477,7 +568,12 @@ function ChplLandingPage() {
                       </Card>
                     </Box>
                   </Box>
-                  <Box pt={4} pb={4}>
+                  <Box
+                    sx={{
+                      pt: 4,
+                      pb: 4,
+                    }}
+                  >
                     <Typography sx={styles.subHeaders} align="left" variant="h2">
                       Need Help? Learn more about CHPL through our documentation
                     </Typography>
@@ -486,7 +582,16 @@ function ChplLandingPage() {
                     <Box sx={styles.helpCard}>
                       <Card sx={styles.helpCardContent}>
                         <CardContent>
-                          <Box p={4} display="flex" justifyContent="center" flexDirection="column" alignItems="center" gap="8px">
+                          <Box
+                            sx={{
+                              p: 4,
+                              display: 'flex',
+                              justifyContent: 'center',
+                              flexDirection: 'column',
+                              alignItems: 'center',
+                              gap: '8px',
+                            }}
+                          >
                             <DescriptionIcon fontSize="large" style={{ color: theme.palette.primary.dark }} />
                             <Box>
                               <Typography align="center">
@@ -506,7 +611,16 @@ function ChplLandingPage() {
                     <Box sx={styles.helpCard}>
                       <Card sx={styles.helpCardContent}>
                         <CardContent>
-                          <Box p={4} display="flex" justifyContent="center" flexDirection="column" alignItems="center" gap="8px">
+                          <Box
+                            sx={{
+                              p: 4,
+                              display: 'flex',
+                              justifyContent: 'center',
+                              flexDirection: 'column',
+                              alignItems: 'center',
+                              gap: '8px',
+                            }}
+                          >
                             <DeveloperModeIcon fontSize="large" style={{ color: theme.palette.primary.dark }} />
                             <Box>
                               <Typography align="center">
@@ -526,9 +640,23 @@ function ChplLandingPage() {
                     <Box sx={styles.helpCard}>
                       <Card sx={styles.helpCardContent}>
                         <CardContent>
-                          <Box p={4} display="flex" justifyContent="center" flexDirection="column" alignItems="center" gap="8px">
+                          <Box
+                            sx={{
+                              p: 4,
+                              display: 'flex',
+                              justifyContent: 'center',
+                              flexDirection: 'column',
+                              alignItems: 'center',
+                              gap: '8px',
+                            }}
+                          >
                             <MenuBookIcon fontSize="large" style={{ color: theme.palette.primary.dark }} />
-                            <Box display="flex" gap="4px">
+                            <Box
+                              sx={{
+                                display: 'flex',
+                                gap: '4px',
+                              }}
+                            >
                               <Typography align="center">
                                 <ChplLink
                                   href="https://www.healthit.gov/sites/default/files/policy/chpl_public_user_guide.pdf"
@@ -543,7 +671,12 @@ function ChplLandingPage() {
                       </Card>
                     </Box>
                   </Box>
-                  <Box pt={4} pb={4}>
+                  <Box
+                    sx={{
+                      pt: 4,
+                      pb: 4,
+                    }}
+                  >
                     <Typography sx={styles.subHeaders} align="left" variant="h2">
                       Check our compliance pages
                     </Typography>
@@ -552,7 +685,13 @@ function ChplLandingPage() {
                     <Box sx={styles.complianceCard}>
                       <Card sx={styles.complianceCardContent}>
                         <CardContent>
-                          <Box display="flex" flexDirection="row" gap="8px">
+                          <Box
+                            sx={{
+                              display: 'flex',
+                              flexDirection: 'row',
+                              gap: '8px',
+                            }}
+                          >
                             <BlockIcon style={{ color: theme.palette.primary.dark }} />
                             <Box sx={styles.shortcutCardText}>
                               <Typography>
@@ -575,7 +714,13 @@ function ChplLandingPage() {
                     <Box sx={styles.complianceCard}>
                       <Card sx={styles.complianceCardContent}>
                         <CardContent>
-                          <Box display="flex" flexDirection="row" gap="8px">
+                          <Box
+                            sx={{
+                              display: 'flex',
+                              flexDirection: 'row',
+                              gap: '8px',
+                            }}
+                          >
                             <ErrorOutlineOutlinedIcon style={{ color: theme.palette.primary.dark }} />
                             <Box sx={styles.shortcutCardText}>
                               <Typography>

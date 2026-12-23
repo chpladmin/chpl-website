@@ -28,7 +28,7 @@ jest.mock('components/sbul/sbuls-view', () => mockStub('sbuls'));
 jest.mock('components/user/users', () => mockStub('users'));
 
 // Exposes the permission callbacks the details panel is handed
-jest.mock('components/developer/developer-view', () => function ChplDeveloperViewDetails({ canEdit, canJoin, canSplit }) {
+jest.mock('components/developer/developer-view', () => (function ChplDeveloperViewDetails({ canEdit, canJoin, canSplit }) {
   const mockReact = jest.requireActual('react');
   return mockReact.createElement('div', {
     'data-testid': 'details',
@@ -36,7 +36,7 @@ jest.mock('components/developer/developer-view', () => function ChplDeveloperVie
     'data-can-join': String(canJoin()),
     'data-can-split': String(canSplit()),
   });
-});
+}));
 
 const MEMBER_ORG_ID = 1;
 

@@ -73,7 +73,15 @@ function ChplConfirmSubscriptionFrame({ children }) {
         </Container>
       </Box>
       <Container maxWidth="sm">
-        <Box pt={8} pb={8} display="flex" flexDirection="column" gap="16px">
+        <Box
+          sx={{
+            pt: 8,
+            pb: 8,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '16px',
+          }}
+        >
           { children }
         </Box>
       </Container>

@@ -186,8 +186,8 @@ function ChplComplaintsView(props) {
       return (
         <Button
           onClick={downloadFile}
-          color="secondary"
-          variant="contained"
+          color="primary"
+          variant="outlined"
           id="download-results"
           endIcon={<CloudDownloadOutlinedIcon />}
           size="small"
@@ -201,8 +201,8 @@ function ChplComplaintsView(props) {
         return (
           <Button
             onClick={() => handleDispatch({ action: 'add' })}
-            color="secondary"
-            variant="contained"
+            color="primary"
+            variant="outlined"
             id="add-complaint"
             endIcon={<AddIcon />}
             size="small"
@@ -215,11 +215,16 @@ function ChplComplaintsView(props) {
     }
     if (canAdd) {
       return (
-        <Box display="flex" gap="8px">
+        <Box
+          sx={{
+            display: 'flex',
+            gap: '8px',
+          }}
+        >
           <Button
             onClick={() => handleDispatch({ action: 'add' })}
-            color="secondary"
-            variant="contained"
+            color="primary"
+            variant="outlined"
             id="add-complaint"
             endIcon={<AddIcon />}
             size="small"
@@ -228,8 +233,8 @@ function ChplComplaintsView(props) {
           </Button>
           <Button
             onClick={downloadFile}
-            color="secondary"
-            variant="contained"
+            color="primary"
+            variant="outlined"
             id="download-results"
             endIcon={<CloudDownloadOutlinedIcon />}
             size="small"
@@ -242,8 +247,8 @@ function ChplComplaintsView(props) {
     return (
       <Button
         onClick={downloadFile}
-        color="secondary"
-        variant="contained"
+        color="primary"
+        variant="outlined"
         id="download-results"
         endIcon={<CloudDownloadOutlinedIcon />}
         size="small"
@@ -352,8 +357,8 @@ function ChplComplaintsView(props) {
                                 actions={(
                                   <Button
                                     onClick={() => handleDispatch({ action: 'view', payload: complaint })}
-                                    variant="contained"
-                                    color="secondary"
+                                    variant="outlined"
+                                    color="primary"
                                     id={`view-complaint-${complaint.id}`}
                                     endIcon={<VisibilityIcon />}
                                   >

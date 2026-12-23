@@ -6,7 +6,7 @@ import CloudDownloadOutlinedIcon from '@mui/icons-material/CloudDownloadOutlined
 import {
   Edit,
   Star,
-  StarOutline,
+  StarOutlined,
 } from '@mui/icons-material';
 import { useDispatch, useSelector } from 'react-redux';
 import { number, oneOfType, string } from 'prop-types';
@@ -197,7 +197,7 @@ function ChplListingPage({ id }) {
                   aria-label={isFavorited ? 'Unfavorite' : 'Favorite'}
                   size="large"
                 >
-                  {isFavorited ? <Star /> : <StarOutline />}
+                  {isFavorited ? <Star /> : <StarOutlined />}
                 </IconButton>
               </ChplTooltip>
               <Fade in={isFavorited} timeout={{ enter: 500, exit: 500 }}>
@@ -230,8 +230,8 @@ function ChplListingPage({ id }) {
               { hasAnyRole(['chpl-admin']) && listing.id >= 10912
                 && (
                   <Button
-                    color="secondary"
-                    variant="contained"
+                    color="primary"
+                    variant="outlined"
                     size="small"
                     id={`download-original-csv-${listing.id}`}
                     onClick={downloadOriginalCsv}
@@ -243,8 +243,8 @@ function ChplListingPage({ id }) {
               { canGetCurrentCsv()
                 && (
                   <Button
-                    color="secondary"
-                    variant="contained"
+                    color="primary"
+                    variant="outlined"
                     size="small"
                     id={`download-current-csv-${listing.id}`}
                     onClick={downloadCurrentCsv}

@@ -63,7 +63,14 @@ function ChplSearchTerm(props) {
   };
 
   return (
-    <Box sx={styles.searchBarComponent} display="flex" justifyContent="space-between" alignItems="center" padding="16px 32px">
+    <Box
+      sx={[{
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        padding: '16px 32px',
+      }, styles.searchBarComponent]}
+    >
       <SearchIcon sx={styles.searchIcon} color="primary" fontSize="large" />
       <Box sx={styles.searchBarContainer}>
         <Box sx={styles.searchBar}>

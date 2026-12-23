@@ -76,7 +76,7 @@ function ChplAttestationCreateException(props) {
       onClose={cancelCreatingException}
       aria-labelledby="exception-details"
       open
-      TransitionComponent={Transition}
+      slots={{ transition: Transition }}
     >
       <ChplDialogTitle
         id="exception-details"

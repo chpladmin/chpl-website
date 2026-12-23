@@ -95,8 +95,8 @@ function ChplSedDownload({ listing }) {
     <>
       <Button
         onClick={handleDownload}
-        color="secondary"
-        variant="contained"
+        color="primary"
+        variant="outlined"
         size="small"
         id="download-task-details"
         endIcon={<CloudDownloadOutlinedIcon />}

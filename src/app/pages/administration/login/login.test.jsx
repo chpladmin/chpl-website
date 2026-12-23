@@ -8,14 +8,14 @@ import { goToState } from 'services/navigation.service';
 jest.mock('services/navigation.service', () => ({
   goToState: jest.fn(),
 }));
-jest.mock('components/login/login', () => function ChplLogin({ dispatch = () => {} }) {
+jest.mock('components/login/login', () => (function ChplLogin({ dispatch = () => {} }) {
   const mockReact = jest.requireActual('react');
   return mockReact.createElement('div', { 'data-testid': 'login' }, [
     mockReact.createElement('button', { key: 'in', type: 'button', onClick: () => dispatch('loggedIn', { role: 'chpl-admin' }) }, 'Log in'),
     mockReact.createElement('button', { key: 'onc', type: 'button', onClick: () => dispatch('loggedIn', { role: 'chpl-onc' }) }, 'Log in as ONC'),
     mockReact.createElement('button', { key: 'force', type: 'button', onClick: () => dispatch('forceChangePassword') }, 'Force change'),
   ]);
-});
+}));
 
 const returnTo = {
   state: () => 'listing',

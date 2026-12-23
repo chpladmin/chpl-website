@@ -135,7 +135,13 @@ function ChplQuarterView({ dispatch, report }) {
                   endIcon={<ArrowForwardIcon />}
                   sx={styles.menuItems}
                 >
-                  <Box display="flex" flexDirection="row" gap="4px">
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      flexDirection: 'row',
+                      gap: '4px',
+                    }}
+                  >
                     { item }
                   </Box>
                 </Button>

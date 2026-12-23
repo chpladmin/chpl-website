@@ -102,7 +102,14 @@ function ChplLoadingTable({
       </TableCell>
       {/* Actions */}
       <TableCell style={{ width: listingColumnWidths[6] }}>
-        <Box display="flex" flexDirection="column" alignItems="flex-end" gap={1}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'flex-end',
+            gap: 1,
+          }}
+        >
           <Skeleton variant="rectangular" width="90px" height="32px" style={{ borderRadius: 4, marginBottom: 8 }} />
           <Skeleton variant="rectangular" width="90px" height="32px" style={{ borderRadius: 4 }} />
         </Box>
@@ -140,10 +147,21 @@ function ChplLoadingTable({
   const headerWidths = columns ? [...Array(columns)].map(() => undefined) : listingColumnWidths;
 
   return (
-    <Box my={showControls ? 2 : 0}>
+    <Box sx={{
+      my: showControls ? 2 : 0,
+    }}
+    >
       { showControls
         && (
-          <Box my={2} mx={8} display="flex" justifyContent="space-between" alignItems="center">
+          <Box
+            sx={{
+              my: 2,
+              mx: 8,
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}
+          >
             <Skeleton variant="text" width="30%" height="32px" />
             <Skeleton variant="text" width="20%" height="24px" />
           </Box>

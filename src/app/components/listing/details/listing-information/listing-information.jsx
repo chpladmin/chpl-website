@@ -73,7 +73,13 @@ const renderLoadingFields = (labels) => (
 // Only the fields every listing, or every active developer, shows have their real labels
 function ChplListingInformationLoading({ announce = true }) {
   return (
-    <Box gap="16px" display="flex" flexDirection="column">
+    <Box
+      sx={{
+        gap: '16px',
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
       { announce
         && <Box component="span" sx={utilStyles.visuallyHidden} role="status" aria-live="polite">Loading listing information</Box>}
       { renderLoadingFields(loadingFields) }
@@ -122,7 +128,13 @@ function ChplListingInformation({ listing: initialListing }) {
   };
 
   const renderInformation = () => (
-    <Box gap="16px" display="flex" flexDirection="column">
+    <Box
+      sx={{
+        gap: '16px',
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
       <Box sx={styles.dataContainer}>
         <Box sx={styles.dataBox}>
           <Typography variant="subtitle1">CHPL Product Number:</Typography>

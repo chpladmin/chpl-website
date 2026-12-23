@@ -298,12 +298,14 @@ function ChplQuarterEditListingSurveillanceData({ dispatch, reportId, surveillan
           onBlur={formik.handleBlur}
           error={formik.touched.surveillanceProcessTypes && !!formik.errors.surveillanceProcessTypes}
           helperText={formik.touched.surveillanceProcessTypes && formik.errors.surveillanceProcessTypes}
-          SelectProps={{
-            multiple: true,
-            renderValue: (selected) => selected
-              .map((value) => surveillanceProcessTypes.find((item) => item.id === value.id)?.name)
-              .sort(compareStrings)
-              .join(', '),
+          slotProps={{
+            select: {
+              multiple: true,
+              renderValue: (selected) => selected
+                .map((value) => surveillanceProcessTypes.find((item) => item.id === value.id)?.name)
+                .sort(compareStrings)
+                .join(', '),
+            },
           }}
         >
           { surveillanceProcessTypes.map((item) => (
@@ -356,12 +358,14 @@ function ChplQuarterEditListingSurveillanceData({ dispatch, reportId, surveillan
           onBlur={formik.handleBlur}
           error={formik.touched.surveillanceGroundsForInitiating && !!formik.errors.surveillanceGroundsForInitiating}
           helperText={formik.touched.surveillanceGroundsForInitiating && formik.errors.surveillanceGroundsForInitiating}
-          SelectProps={{
-            multiple: true,
-            renderValue: (selected) => selected
-              .map((value) => surveillanceGroundsForInitiating.find((item) => item.id === value.id)?.name)
-              .sort(compareStrings)
-              .join(', '),
+          slotProps={{
+            select: {
+              multiple: true,
+              renderValue: (selected) => selected
+                .map((value) => surveillanceGroundsForInitiating.find((item) => item.id === value.id)?.name)
+                .sort(compareStrings)
+                .join(', '),
+            },
           }}
         >
           { surveillanceGroundsForInitiating.map((item) => (
@@ -566,12 +570,14 @@ function ChplQuarterEditListingSurveillanceData({ dispatch, reportId, surveillan
           onBlur={formik.handleBlur}
           error={formik.touched.capStatuses && !!formik.errors.capStatuses}
           helperText={formik.touched.capStatuses && formik.errors.capStatuses}
-          SelectProps={{
-            multiple: true,
-            renderValue: (selected) => selected
-              .map((value) => capStatuses.find((item) => item.id === value.id)?.name)
-              .sort(compareStrings)
-              .join(', '),
+          slotProps={{
+            select: {
+              multiple: true,
+              renderValue: (selected) => selected
+                .map((value) => capStatuses.find((item) => item.id === value.id)?.name)
+                .sort(compareStrings)
+                .join(', '),
+            },
           }}
         >
           { capStatuses.map((item) => (

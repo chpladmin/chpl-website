@@ -6,7 +6,7 @@ import {
   DialogContent,
   Typography,
 } from '@mui/material';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutlined';
 import { func, string } from 'prop-types';
 
 import ChplDialogTitle from './chpl-dialog-title';

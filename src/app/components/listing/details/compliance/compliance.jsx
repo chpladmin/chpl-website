@@ -90,7 +90,13 @@ function ChplCompliance({
     <>
       { canManageSurveillance()
         && (
-          <Box mb={4} display="flex" justifyContent="flex-end">
+          <Box
+            sx={{
+              mb: 4,
+              display: 'flex',
+              justifyContent: 'flex-end',
+            }}
+          >
             <Button
               variant="outlined"
               color="primary"

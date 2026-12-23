@@ -147,9 +147,11 @@ function ChplToggle({ dispatch = () => {} }) {
         }}
         sx={styles.popoverSpacing}
         disableScrollLock
-        PaperProps={{
-          id: 'admin-login-paper',
-          sx: styles.popoverPaper,
+        slotProps={{
+          paper: {
+            id: 'admin-login-paper',
+            sx: styles.popoverPaper,
+          },
         }}
       >
         { loginState === 'LOGGEDIN' ? (

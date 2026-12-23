@@ -72,7 +72,7 @@ const styles = {
   surveillanceDetailsBorder: {
     borderLeft: `2px solid ${palette.black} !important`,
   },
-  '& span.MuiTypography-root.MuiCardHeader-title.MuiTypography-h6.MuiTypography-displayBlock': {
+  '& span.MuiTypography-root.MuiCardHeader-title.MuiTypography-h6': {
     fontWeight: '300',
   },
   rotate: {
@@ -113,7 +113,13 @@ const getSurveillanceResult = (surveillance) => {
     <List>
       { getSurveillanceResultsSummary(surveillance).map((result) => (
         <ListItem key={result.id}>
-          <Box display="flex" flexDirection="column" justifyContent="space-between">
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+            }}
+          >
             <Typography variant="body1">
               { `${result.statusName} Non-Conformity Found for ` }
               {' '}
@@ -197,7 +203,14 @@ function ChplSurveillance({
         expandIcon={getIcon()}
         sx={styles.surveillanceSummary}
       >
-        <Box display="flex" flexDirection="row" justifyContent="space-between" width="100%">
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            width: '100%',
+          }}
+        >
           <Typography>
             { ics ? 'Inherited Certified Status Surveillance Activities' : 'Surveillance Activities' }
           </Typography>
@@ -234,7 +247,16 @@ function ChplSurveillance({
               </Typography>
             </AccordionSummary>
             <CardContent>
-              <Box display="flex" gap="8px" flexWrap="wrap" flexDirection="row" justifyContent="space-between" pb={2}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  gap: '8px',
+                  flexWrap: 'wrap',
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  pb: 2,
+                }}
+              >
                 { getDataDisplay('Date Surveillance Began', <Typography>{ getDisplayDateFormat(surv.startDay) }</Typography>, 'The date surveillance was initiated') }
                 { canManageSurveillance()
                 && (
@@ -279,7 +301,15 @@ function ChplSurveillance({
                   </AccordionSummary>
                   <Box sx={styles.surveillanceDetailsBorder}>
                     <CardContent>
-                      <Box display="flex" gap="8px" flexWrap="wrap" flexDirection="row" justifyContent="space-between">
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          gap: '8px',
+                          flexWrap: 'wrap',
+                          flexDirection: 'row',
+                          justifyContent: 'space-between',
+                        }}
+                      >
                         { getDataDisplay('Date of Determination of Non-Conformity', <Typography>{ getDisplayDateFormat(nc.dateOfDeterminationDay) }</Typography>, 'The date that the ONC-ACB determined that a non-conformity was present.') }
                         { getDataDisplay('Corrective Action Plan Approval Date', <Typography>{ getDisplayDateFormat(nc.capApprovalDay) }</Typography>, 'The date that the ONC-ACB approved the corrective action plan proposed by the developer.') }
                         { getDataDisplay('Date Corrective Action Began', <Typography>{ getDisplayDateFormat(nc.capStartDay) }</Typography>, 'The date that the corrective action was started.') }

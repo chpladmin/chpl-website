@@ -194,8 +194,20 @@ function ChplCharts() {
           && (
             <Box component="span" sx={utilStyles.visuallyHidden} role="status" aria-live="polite">Loading charts</Box>
           )}
-        <Box display="flex" alignItems="flex-start" flexDirection="row" gap="32px" width="100%">
-          <Box maxWidth="350px">
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'flex-start',
+            flexDirection: 'row',
+            gap: '32px',
+            width: '100%',
+          }}
+        >
+          <Box
+            sx={{
+              maxWidth: '350px',
+            }}
+          >
             <ChplSkeletonGate isLoading={isLoading} skeleton={<ChplChartsMenuLoading />}>
               <Card sx={styles.stickyCard}>
                 <CardContent>
@@ -229,7 +241,11 @@ function ChplCharts() {
               </Card>
             </ChplSkeletonGate>
           </Box>
-          <Box width="100%">
+          <Box
+            sx={{
+              width: '100%',
+            }}
+          >
             { !activeReport && (
               <Card>
                 <CardContent>
@@ -242,12 +258,30 @@ function ChplCharts() {
                   <ChplSkeletonGate
                     isLoading={isLoading}
                     skeleton={(
-                      <Box mt={8} mb={4} display="flex" flexDirection="row" flexWrap="wrap" gap="32px">
+                      <Box
+                        sx={{
+                          mt: 8,
+                          mb: 4,
+                          display: 'flex',
+                          flexDirection: 'row',
+                          flexWrap: 'wrap',
+                          gap: '32px',
+                        }}
+                      >
                         <ChplChartsTilesLoading />
                       </Box>
                     )}
                   >
-                    <Box mt={8} mb={4} display="flex" flexDirection="row" flexWrap="wrap" gap="32px">
+                    <Box
+                      sx={{
+                        mt: 8,
+                        mb: 4,
+                        display: 'flex',
+                        flexDirection: 'row',
+                        flexWrap: 'wrap',
+                        gap: '32px',
+                      }}
+                    >
                       {reportMetadata && reportMetadata.map((report) => (
                         <Card
                           key={report.title}

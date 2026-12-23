@@ -91,7 +91,13 @@ function ChplOncOrganizationsLoading({ orgType, showMenu }) {
     return (
       <>
         { status }
-        <Box display="flex" flexDirection="column" gap="16px">
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '16px',
+          }}
+        >
           <ChplOncOrganizationViewLoading />
           { orgType === 'acb'
             && <ChplUsersViewLoading announce={false} />}
@@ -124,7 +130,13 @@ function ChplOncOrganizationsLoading({ orgType, showMenu }) {
             ))}
           </Card>
         </Box>
-        <Box display="flex" flexDirection="column" gap="16px">
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '16px',
+          }}
+        >
           <Card>
             <CardContent>
               <Typography>
@@ -286,7 +298,13 @@ function ChplOncOrganizations({ orgType = 'acb' }) {
                             endIcon={<ArrowForwardIcon />}
                             sx={styles.menuItems}
                           >
-                            <Box display="flex" flexDirection="row" gap="4px">
+                            <Box
+                              sx={{
+                                display: 'flex',
+                                flexDirection: 'row',
+                                gap: '4px',
+                              }}
+                            >
                               { org.retired ? <Chip size="small" color="default" variant="outlined" label="Retired" /> : '' }
                               { org.name }
                             </Box>
@@ -295,7 +313,13 @@ function ChplOncOrganizations({ orgType = 'acb' }) {
                       </Card>
                     </Box>
                   )}
-                <Box display="flex" flexDirection="column" gap="16px">
+                <Box
+                  sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '16px',
+                  }}
+                >
                   { activeId
                     && (
                       <>

@@ -10,14 +10,14 @@ jest.mock('api/surveillance', () => ({
   useFetchQuarterly: jest.fn(),
   useFetchQuarters: jest.fn(),
 }));
-jest.mock('./annual', () => function ChplAnnual() {
+jest.mock('./annual', () => (function ChplAnnual() {
   const mockReact = jest.requireActual('react');
   return mockReact.createElement('div', { 'data-testid': 'annual' });
-});
-jest.mock('./quarter', () => function ChplQuarter({ quarter }) {
+}));
+jest.mock('./quarter', () => (function ChplQuarter({ quarter }) {
   const mockReact = jest.requireActual('react');
   return mockReact.createElement('div', { 'data-testid': 'quarter' }, quarter.name);
-});
+}));
 
 const acb = { id: 1, name: 'ICSA Labs' };
 const quarters = [{ id: 1, name: 'Q1' }, { id: 2, name: 'Q2' }, { id: 3, name: 'Q3' }, { id: 4, name: 'Q4' }];
