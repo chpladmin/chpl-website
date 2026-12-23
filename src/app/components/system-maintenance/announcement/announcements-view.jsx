@@ -1,18 +1,22 @@
 import React, { useContext, useEffect, useState } from 'react';
 import {
-  Box, Button, Card, CardContent, CardHeader,
+  Box,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import AnnouncementOutlinedIcon from '@mui/icons-material/AnnouncementOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import { arrayOf, func } from 'prop-types';
+import { arrayOf, bool, func } from 'prop-types';
 
 import ChplAnnouncementEdit from './announcement-edit';
 
 import { useFetchAnnouncementsActivity } from 'api/activity';
 import ChplSystemMaintenanceActivity from 'components/activity/system-maintenance-activity';
-import { cardSx, resultCardSx, standaloneResultsHeaderSx } from 'components/util/results-styles';
 import { ChplSearchResultCard, ChplSearchResultControls } from 'components/util';
+import { cardSx, resultCardSx, standaloneResultsHeaderSx } from 'components/util/results-styles';
 import { getDisplayDateFormat } from 'services/date-util';
 import { UserContext } from 'shared/contexts';
 import { announcement as announcementPropType } from 'shared/prop-types';
@@ -30,7 +34,7 @@ const styles = {
   },
 };
 
-function ChplAnnouncementsView({ announcements: initialAnnouncements = [], dispatch = () => {} }) {
+function ChplAnnouncementsView({ announcements: initialAnnouncements = [], dispatch, isProcessing = false }) {
   const { hasAnyRole } = useContext(UserContext);
   const [announcement, setAnnouncement] = useState(undefined);
   const [announcements, setAnnouncements] = useState([]);
@@ -40,13 +44,14 @@ function ChplAnnouncementsView({ announcements: initialAnnouncements = [], dispa
   }, [initialAnnouncements]);
 
   const handleActionBarDispatch = (action, payload) => {
-    if (action !== 'close') {
-      dispatch(action, {
-        ...announcement,
-        ...payload,
-      });
+    if (action === 'close') {
+      setAnnouncement(undefined);
+      return;
     }
-    setAnnouncement(undefined);
+    dispatch(action, {
+      ...announcement,
+      ...payload,
+    }, () => setAnnouncement(undefined));
   };
 
   const getTitle = () => {
@@ -84,6 +89,7 @@ function ChplAnnouncementsView({ announcements: initialAnnouncements = [], dispa
               <ChplAnnouncementEdit
                 announcement={announcement}
                 dispatch={handleActionBarDispatch}
+                isProcessing={isProcessing}
               />
             </Box>
           )}
@@ -175,5 +181,6 @@ export default ChplAnnouncementsView;
 
 ChplAnnouncementsView.propTypes = {
   announcements: arrayOf(announcementPropType),
-  dispatch: func,
+  dispatch: func.isRequired,
+  isProcessing: bool,
 };

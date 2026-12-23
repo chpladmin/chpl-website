@@ -8,7 +8,7 @@ import { useFormik } from 'formik';
 import * as yup from 'yup';
 
 import { useDeleteAnnual, usePutAnnual } from 'api/surveillance';
-import { ChplActionBar, useActionBar } from 'components/action-bar';
+import { ChplActionBar, useActionBar, waitForMutationState } from 'components/action-bar';
 import { ChplTextField } from 'components/util';
 import { theme, utilStyles } from 'themes';
 
@@ -51,23 +51,22 @@ function ChplAnnualEdit({
   report,
 }) {
   const { enqueueSnackbar } = useSnackbar();
-  const { mutate: deleteReport } = useDeleteAnnual();
-  const { mutate: putReport } = usePutAnnual();
+  const { isLoading: isDeleting, mutate: deleteReport } = useDeleteAnnual();
+  const { isLoading: isSaving, mutate: putReport } = usePutAnnual();
   let formik;
   let updateActionBar;
 
   const handleDelete = () => {
-    updateActionBar({ errors: [], isProcessing: true });
+    updateActionBar({ errors: [] });
     deleteReport(report, {
       onSuccess: () => {
-        updateActionBar({ isProcessing: false });
         enqueueSnackbar('The report has been deleted', {
           variant: 'success',
         });
         dispatch({ action: 'cancel' });
       },
       onError: (error) => {
-        updateActionBar({ errors: [error.response?.data?.error], isProcessing: false });
+        updateActionBar({ errors: [error.response?.data?.error] });
       },
     });
   };
@@ -87,7 +86,7 @@ function ChplAnnualEdit({
   };
 
   const save = () => {
-    updateActionBar({ errors: [], isProcessing: true });
+    updateActionBar({ errors: [] });
     const payload = {
       ...report,
       obstacleSummary: formik.values.obstacleSummary,
@@ -95,14 +94,13 @@ function ChplAnnualEdit({
     };
     putReport(payload, {
       onSuccess: () => {
-        updateActionBar({ isProcessing: false });
         enqueueSnackbar('Your updates have been made', {
           variant: 'success',
         });
         dispatch({ action: 'cancel' });
       },
       onError: (error) => {
-        updateActionBar({ errors: [error.response?.data?.error], isProcessing: false });
+        updateActionBar({ errors: [error.response?.data?.error] });
       },
     });
   };
@@ -114,6 +112,7 @@ function ChplAnnualEdit({
     },
     onSubmit: () => {
       save();
+      return waitForMutationState();
     },
     validationSchema,
   });
@@ -121,6 +120,7 @@ function ChplAnnualEdit({
   updateActionBar = useActionBar({
     canDelete: true,
     isDisabled: !formik.isValid,
+    isProcessing: formik.isSubmitting || isDeleting || isSaving,
   });
 
   return (

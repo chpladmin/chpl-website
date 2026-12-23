@@ -1,10 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-} from '@mui/material';
+import { Card, CardContent, CardHeader } from '@mui/material';
 import SettingsEthernetIcon from '@mui/icons-material/SettingsEthernet';
 import { useSnackbar } from 'notistack';
 
@@ -31,9 +26,8 @@ function ChplCodeSets() {
   const [activeCodeSet, setActiveCodeSet] = useState(undefined);
   const [criterionOptions, setCriterionOptions] = useState([]);
   const [errors, setErrors] = useState([]);
-  const [isProcessing, setIsProcessing] = useState(false);
+  const isProcessing = postCodeSet.isLoading || putCodeSet.isLoading || deleteCodeSet.isLoading;
   const [codeSets, setCodeSets] = useState([]);
-  let handleDispatch;
 
   useEffect(() => {
     if (isLoading || !isSuccess) { return; }
@@ -45,25 +39,21 @@ function ChplCodeSets() {
     setCriterionOptions(criterionOptionsQuery.data);
   }, [criterionOptionsQuery.data, criterionOptionsQuery.isLoading, criterionOptionsQuery.isSuccess]);
 
-  handleDispatch = ({ action, payload }) => {
+  const handleDispatch = ({ action, payload }) => {
     switch (action) {
       case 'cancel':
         setActiveCodeSet(undefined);
-        setIsProcessing(false);
         break;
       case 'delete':
         setErrors([]);
-        setIsProcessing(true);
         deleteCodeSet.mutate(payload, {
           onSuccess: () => {
             enqueueSnackbar('Code Set Deleted', {
               variant: 'success',
             });
             setActiveCodeSet(undefined);
-            setIsProcessing(false);
           },
           onError: (error) => {
-            setIsProcessing(false);
             setErrors(error.response.data.errorMessages);
           },
         });
@@ -74,7 +64,6 @@ function ChplCodeSets() {
         break;
       case 'save':
         setErrors([]);
-        setIsProcessing(true);
         if (payload.id) {
           putCodeSet.mutate(payload, {
             onSuccess: () => {
@@ -82,10 +71,8 @@ function ChplCodeSets() {
                 variant: 'success',
               });
               setActiveCodeSet(undefined);
-              setIsProcessing(false);
             },
             onError: (error) => {
-              setIsProcessing(false);
               setErrors(error.response.data.errorMessages);
             },
           });
@@ -96,10 +83,8 @@ function ChplCodeSets() {
                 variant: 'success',
               });
               setActiveCodeSet(undefined);
-              setIsProcessing(false);
             },
             onError: (error) => {
-              setIsProcessing(false);
               setErrors(error.response.data?.errorMessages);
             },
           });

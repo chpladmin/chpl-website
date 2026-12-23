@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Button,
   Card,
   CardContent,
   CardHeader,
@@ -30,34 +29,29 @@ function ChplAccessibilityStandards() {
   const [activeAccessibilityStandard, setActiveAccessibilityStandard] = useState(undefined);
   const [accessibilityStandards, setAccessibilityStandards] = useState([]);
   const [errors, setErrors] = useState([]);
-  const [isProcessing, setIsProcessing] = useState(false);
-  let handleDispatch;
+  const isProcessing = postAccessibilityStandard.isLoading || putAccessibilityStandard.isLoading || deleteAccessibilityStandard.isLoading;
 
   useEffect(() => {
     if (isLoading || !isSuccess) { return; }
     setAccessibilityStandards(data);
   }, [data, isLoading, isSuccess]);
 
-  handleDispatch = ({ action, payload }) => {
+  const handleDispatch = ({ action, payload }) => {
     switch (action) {
       case 'cancel':
         setActiveAccessibilityStandard(undefined);
-        setIsProcessing(false);
         break;
       case 'delete':
         setErrors([]);
-        setIsProcessing(true);
         deleteAccessibilityStandard.mutate(payload, {
           onSuccess: () => {
             enqueueSnackbar('Accessibility Standard Deleted', {
               variant: 'success',
             });
             setActiveAccessibilityStandard(undefined);
-            setIsProcessing(false);
           },
           onError: (error) => {
             setErrors(error.response.data.errorMessages);
-            setIsProcessing(false);
           },
         });
         break;
@@ -67,7 +61,6 @@ function ChplAccessibilityStandards() {
         break;
       case 'save':
         setErrors([]);
-        setIsProcessing(true);
         if (payload.id) {
           putAccessibilityStandard.mutate(payload, {
             onSuccess: () => {
@@ -75,10 +68,8 @@ function ChplAccessibilityStandards() {
                 variant: 'success',
               });
               setActiveAccessibilityStandard(undefined);
-              setIsProcessing(false);
             },
             onError: (error) => {
-              setIsProcessing(false);
               setErrors(error.response.data.errorMessages);
             },
           });
@@ -89,11 +80,9 @@ function ChplAccessibilityStandards() {
                 variant: 'success',
               });
               setActiveAccessibilityStandard(undefined);
-              setIsProcessing(false);
             },
             onError: (error) => {
               setErrors(error.response.data?.errorMessages);
-              setIsProcessing(false);
             },
           });
         }

@@ -13,7 +13,7 @@ import ChplQuarterEditListing from './quarter-edit-listing';
 
 import { useDeleteQuarterly, useFetchRelevantListings, usePutQuarterly } from 'api/surveillance';
 import ChplComplaints from 'components/surveillance/complaints/complaints';
-import { ChplActionBar, useActionBar } from 'components/action-bar';
+import { ChplActionBar, useActionBar, waitForMutationState } from 'components/action-bar';
 import { ChplTextField } from 'components/util';
 import { theme, utilStyles } from 'themes';
 
@@ -76,11 +76,10 @@ const menuItems = ['Activities, Outcomes, & Summaries', 'Listings with relevant 
 function ChplQuarterEdit({ dispatch, report }) {
   const relevantListingsQuery = useFetchRelevantListings({ id: report.id });
   const { enqueueSnackbar } = useSnackbar();
-  const { mutate: deleteReport } = useDeleteQuarterly();
-  const { mutate: putReport } = usePutQuarterly();
+  const { isLoading: isDeleting, mutate: deleteReport } = useDeleteQuarterly();
+  const { isLoading: isSaving, mutate: putReport } = usePutQuarterly();
   const [bonusQuery, setBonusQuery] = useState('');
   const [errorMessages, setErrorMessages] = useState([]);
-  const [isProcessing, setIsProcessing] = useState(false);
   const [listings, setListings] = useState([]);
   const [state, setState] = useState(menuItems[0]);
   let formik;
@@ -103,18 +102,15 @@ function ChplQuarterEdit({ dispatch, report }) {
   };
 
   const handleDelete = () => {
-    setIsProcessing(true);
     setErrorMessages([]);
     deleteReport(report, {
       onSuccess: () => {
-        setIsProcessing(false);
         enqueueSnackbar('The report has been deleted', {
           variant: 'success',
         });
         dispatch({ action: 'cancel' });
       },
       onError: (error) => {
-        setIsProcessing(false);
         setErrorMessages([error.response?.data?.error]);
       },
     });
@@ -136,7 +132,6 @@ function ChplQuarterEdit({ dispatch, report }) {
   };
 
   const save = () => {
-    setIsProcessing(true);
     setErrorMessages([]);
     const payload = {
       ...report,
@@ -151,14 +146,12 @@ function ChplQuarterEdit({ dispatch, report }) {
     };
     putReport(payload, {
       onSuccess: () => {
-        setIsProcessing(false);
         enqueueSnackbar('Your updates have been made', {
           variant: 'success',
         });
         dispatch({ action: 'cancel' });
       },
       onError: (error) => {
-        setIsProcessing(false);
         setErrorMessages([error.response?.data?.error]);
       },
     });
@@ -177,6 +170,7 @@ function ChplQuarterEdit({ dispatch, report }) {
     },
     onSubmit: () => {
       save();
+      return waitForMutationState();
     },
     validationSchema,
   });
@@ -187,7 +181,7 @@ function ChplQuarterEdit({ dispatch, report }) {
     canDelete: true,
     errors: errorMessages,
     isDisabled: !formik.isValid,
-    isProcessing,
+    isProcessing: formik.isSubmitting || isDeleting || isSaving,
   }, state === menuItems[0]);
 
   return (

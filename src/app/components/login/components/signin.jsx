@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   Button, Card, CardHeader, CardContent, CircularProgress, Typography,
 } from '@mui/material';
@@ -13,6 +13,7 @@ import { setAuthTokens } from 'axios-jwt';
 import { useCookies } from 'react-cookie';
 
 import { usePostLogin } from 'api/auth';
+import { waitForMutationState } from 'components/action-bar';
 import { setLoginState, setUser } from 'components/login/userInfo.slice';
 import { ChplTextField } from 'components/util';
 import { eventTrack } from 'services/analytics.service';
@@ -46,8 +47,7 @@ function ChplSignin({ dispatch }) {
   const [, setCookie] = useCookies(['cognito_id', 'refresh_token']);
   const { analytics } = useAnalyticsContext();
   const { enqueueSnackbar } = useSnackbar();
-  const { mutate } = usePostLogin();
-  const [isProcessing, setIsProcessing] = useState(false);
+  const { isLoading, mutate } = usePostLogin();
   let formik;
 
   const catchEnter = (e, target) => {
@@ -67,13 +67,11 @@ function ChplSignin({ dispatch }) {
   };
 
   const login = () => {
-    setIsProcessing(true);
     mutate({
       userName: formik.values.userName,
       password: formik.values.password,
     }, {
       onSuccess: (response) => {
-        setIsProcessing(false);
         eventTrack({
           ...analytics,
           event: 'Log In',
@@ -93,7 +91,6 @@ function ChplSignin({ dispatch }) {
         dispatch({ action: 'loggedIn', payload: { user: response.user } });
       },
       onError: (error) => {
-        setIsProcessing(false);
         if (error?.response?.status === 470) {
           dispatch({
             action: 'forceChangePassword',
@@ -132,8 +129,11 @@ function ChplSignin({ dispatch }) {
     },
     onSubmit: () => {
       login();
+      return waitForMutationState();
     },
   });
+
+  const isProcessing = isLoading || formik.isSubmitting;
 
   return (
     <Card style={{ border: 'none' }}>

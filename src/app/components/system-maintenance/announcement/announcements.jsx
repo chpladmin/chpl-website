@@ -15,9 +15,9 @@ import { UserContext } from 'shared/contexts';
 function ChplAnnouncements() {
   const { hasAnyRole } = useContext(UserContext);
   const { data, isLoading, isSuccess } = useFetchAnnouncements({ getFuture: hasAnyRole(['chpl-admin', 'chpl-onc']) });
-  const { mutate: remove } = useDeleteAnnouncement();
-  const { mutate: post } = usePostAnnouncement();
-  const { mutate: put } = usePutAnnouncement();
+  const deleteAnnouncementMutation = useDeleteAnnouncement();
+  const postAnnouncement = usePostAnnouncement();
+  const putAnnouncement = usePutAnnouncement();
   const { enqueueSnackbar } = useSnackbar();
   const [announcements, setAnnouncements] = useState([]);
 
@@ -28,8 +28,9 @@ function ChplAnnouncements() {
     setAnnouncements(data);
   }, [data, isLoading, isSuccess]);
 
-  const deleteAnnouncement = (request) => {
-    remove(request, {
+  const deleteAnnouncement = (request, onSuccess) => {
+    deleteAnnouncementMutation.mutate(request, {
+      onSuccess,
       onError: (error) => {
         const message = error.response.data?.error
               || error.response.data?.errorMessages.join(' ');
@@ -40,11 +41,12 @@ function ChplAnnouncements() {
     });
   };
 
-  const save = (request) => {
-    const mutate = request.id ? put : post;
+  const save = (request, onSuccess) => {
+    const { mutate } = request.id ? putAnnouncement : postAnnouncement;
     mutate({
       ...request,
     }, {
+      onSuccess,
       onError: (error) => {
         const message = error.response.data?.error
               || error.response.data?.errorMessages.join(' ');
@@ -55,17 +57,19 @@ function ChplAnnouncements() {
     });
   };
 
-  const handleDispatch = (action, payload) => {
+  const handleDispatch = (action, payload, onSuccess) => {
     switch (action) {
       case 'delete':
-        deleteAnnouncement(payload);
+        deleteAnnouncement(payload, onSuccess);
         break;
       case 'save':
-        save(payload);
+        save(payload, onSuccess);
         break;
         // no default
     }
   };
+
+  const isProcessing = postAnnouncement.isLoading || putAnnouncement.isLoading || deleteAnnouncementMutation.isLoading;
 
   if (isLoading) {
     return (
@@ -81,6 +85,7 @@ function ChplAnnouncements() {
     <ChplAnnouncementsView
       announcements={announcements}
       dispatch={handleDispatch}
+      isProcessing={isProcessing}
     />
   );
 }

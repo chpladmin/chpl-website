@@ -1,14 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Box, Button, Card, CardContent, CardHeader, IconButton, Typography,
+  Box,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  IconButton,
+  Typography,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
-import { func } from 'prop-types';
+import { bool, func } from 'prop-types';
 import { useFormik } from 'formik';
 import * as yup from 'yup';
 
-import { ChplActionBar, useActionBar } from 'components/action-bar';
+import { ChplActionBar, useActionBar, waitForMutationState } from 'components/action-bar';
 import { ChplTextField } from 'components/util';
 import { job as jobType } from 'shared/prop-types';
 import theme from 'themes/theme';
@@ -42,7 +48,7 @@ const validationSchema = yup.object({
 });
 
 function ChplEditableJobEdit(props) {
-  const { dispatch, job: initialJob } = props;
+  const { dispatch, isProcessing = false, job: initialJob } = props;
   const [job, setJob] = useState({});
   const [emails, setEmails] = useState([]);
   let formik;
@@ -87,12 +93,14 @@ function ChplEditableJobEdit(props) {
         },
       };
       dispatch({ action: 'save', payload });
+      return waitForMutationState();
     },
     validationSchema,
   });
 
   useActionBar({
     isDisabled: emails.length === 0,
+    isProcessing: isProcessing || formik.isSubmitting,
   });
 
   return (
@@ -169,4 +177,5 @@ export default ChplEditableJobEdit;
 ChplEditableJobEdit.propTypes = {
   job: jobType.isRequired,
   dispatch: func.isRequired,
+  isProcessing: bool,
 };

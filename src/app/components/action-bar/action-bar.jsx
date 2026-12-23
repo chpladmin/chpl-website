@@ -195,6 +195,7 @@ function ChplActionBar({
                   color="secondary"
                   variant="contained"
                   onClick={() => confirmCancel()}
+                  disabled={isProcessing}
                   sx={styles.actionBarButton}
                 >
                   Cancel
@@ -210,6 +211,7 @@ function ChplActionBar({
                   variant="contained"
                   color="secondary"
                   onClick={() => act('cancel')}
+                  disabled={isProcessing}
                   sx={styles.actionBarButton}
                 >
                   Close
@@ -291,7 +293,9 @@ function ChplActionBar({
                   variant="outlined"
                   sx={{ ...styles.actionBarButton, ...utilStyles.deleteButtonOutlined }}
                   onClick={() => confirmReject()}
+                  disabled={isProcessing}
                 >
+                  { isProcessing && <CircularProgress size={24} sx={utilStyles.buttonProgress} /> }
                   Reject
                   <DeleteOutlinedIcon
                     sx={utilStyles.iconSpacing}

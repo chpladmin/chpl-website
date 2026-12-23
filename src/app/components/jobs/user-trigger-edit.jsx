@@ -8,11 +8,11 @@ import {
   Switch,
   Typography,
 } from '@mui/material';
-import { arrayOf, func } from 'prop-types';
+import { arrayOf, bool, func } from 'prop-types';
 import { useFormik } from 'formik';
 import * as yup from 'yup';
 
-import { ChplActionBar, useActionBar } from 'components/action-bar';
+import { ChplActionBar, useActionBar, waitForMutationState } from 'components/action-bar';
 import ChplCronGen from 'components/cron-gen/cron-gen';
 import { ChplTextField } from 'components/util';
 import { compareStrings } from 'services/sort.service';
@@ -57,7 +57,12 @@ const validationSchema = yup.object({
 });
 
 function ChplUserTriggerEdit(props) {
-  const { acbs: initialAcbs, dispatch, trigger: initialTrigger } = props;
+  const {
+    acbs: initialAcbs,
+    dispatch,
+    isProcessing = false,
+    trigger: initialTrigger,
+  } = props;
   const [acbs, setAcbs] = useState(
     [...initialAcbs]
       .sort((a, b) => compareStrings(a.name, b.name))
@@ -140,13 +145,14 @@ function ChplUserTriggerEdit(props) {
         },
       };
       dispatch({ action: 'save', payload });
-      formik.setSubmitting(false);
+      return waitForMutationState();
     },
     validationSchema,
   });
 
   useActionBar({
-    isDisabled: !formik.isValid || formik.isSubmitting || (!!trigger.job && !isAcbSelectionValid()),
+    isDisabled: !formik.isValid || (!!trigger.job && !isAcbSelectionValid()),
+    isProcessing: isProcessing || formik.isSubmitting,
     canDelete: !!trigger.name,
   }, !!trigger.job);
 
@@ -250,5 +256,6 @@ export default ChplUserTriggerEdit;
 ChplUserTriggerEdit.propTypes = {
   acbs: arrayOf(acbPropType).isRequired,
   dispatch: func.isRequired,
+  isProcessing: bool,
   trigger: triggerType.isRequired,
 };

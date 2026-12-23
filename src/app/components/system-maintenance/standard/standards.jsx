@@ -1,6 +1,5 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  Button,
   Card,
   CardContent,
   CardHeader,
@@ -125,12 +124,11 @@ function ChplStandards() {
   const { enqueueSnackbar } = useSnackbar();
   const [activeStandard, setActiveStandard] = useState(undefined);
   const [criterionOptions, setCriterionOptions] = useState([]);
-  const [isProcessing, setIsProcessing] = useState(false);
+  const isProcessing = postStandard.isLoading || putStandard.isLoading || deleteStandard.isLoading;
   const [rules, setRules] = useState([]);
   const [errors, setErrors] = useState([]);
   const [filters, setFilters] = useState(staticFilters);
   const [standards, setStandards] = useState([]);
-  let handleDispatch;
 
   useEffect(() => {
     if (isLoading || !isSuccess) { return; }
@@ -160,25 +158,21 @@ function ChplStandards() {
     setRules(rulesQuery.data);
   }, [rulesQuery.data, rulesQuery.isLoading, rulesQuery.isSuccess]);
 
-  handleDispatch = ({ action, payload }) => {
+  const handleDispatch = ({ action, payload }) => {
     switch (action) {
       case 'cancel':
         setActiveStandard(undefined);
-        setIsProcessing(false);
         break;
       case 'delete':
         setErrors([]);
-        setIsProcessing(true);
         deleteStandard.mutate(payload, {
           onSuccess: () => {
             enqueueSnackbar('Standard Deleted', {
               variant: 'success',
             });
             setActiveStandard(undefined);
-            setIsProcessing(false);
           },
           onError: (error) => {
-            setIsProcessing(false);
             setErrors(error.response.data.errorMessages);
           },
         });
@@ -189,7 +183,6 @@ function ChplStandards() {
         break;
       case 'save':
         setErrors([]);
-        setIsProcessing(true);
         if (payload.id) {
           putStandard.mutate(payload, {
             onSuccess: () => {
@@ -197,11 +190,9 @@ function ChplStandards() {
                 variant: 'success',
               });
               setActiveStandard(undefined);
-              setIsProcessing(false);
             },
             onError: (error) => {
               setErrors(error.response.data.errorMessages);
-              setIsProcessing(false);
             },
           });
         } else {
@@ -211,10 +202,8 @@ function ChplStandards() {
                 variant: 'success',
               });
               setActiveStandard(undefined);
-              setIsProcessing(false);
             },
             onError: (error) => {
-              setIsProcessing(false);
               setErrors(error.response.data?.errorMessages);
             },
           });

@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Button,
   Card,
   CardContent,
   CardHeader,
@@ -127,10 +126,9 @@ function ChplFunctionalitiesTested() {
   const [criterionOptions, setCriterionOptions] = useState([]);
   const [rules, setRules] = useState([]);
   const [errors, setErrors] = useState([]);
-  const [isProcessing, setIsProcessing] = useState(false);
+  const isProcessing = postFunctionalityTested.isLoading || putFunctionalityTested.isLoading || deleteFunctionalityTested.isLoading;
   const [filters, setFilters] = useState(staticFilters);
   const [functionalitiesTested, setFunctionalitiesTested] = useState([]);
-  let handleDispatch;
 
   useEffect(() => {
     if (isLoading || !isSuccess) { return; }
@@ -160,25 +158,21 @@ function ChplFunctionalitiesTested() {
     setRules(rulesQuery.data);
   }, [rulesQuery.data, rulesQuery.isLoading, rulesQuery.isSuccess]);
 
-  handleDispatch = ({ action, payload }) => {
+  const handleDispatch = ({ action, payload }) => {
     switch (action) {
       case 'cancel':
         setActiveFunctionalityTested(undefined);
-        setIsProcessing(false);
         break;
       case 'delete':
         setErrors([]);
-        setIsProcessing(true);
         deleteFunctionalityTested.mutate(payload, {
           onSuccess: () => {
             enqueueSnackbar('Functionality Tested Deleted', {
               variant: 'success',
             });
             setActiveFunctionalityTested(undefined);
-            setIsProcessing(false);
           },
           onError: (error) => {
-            setIsProcessing(false);
             setErrors(error.response.data.errorMessages);
           },
         });
@@ -189,7 +183,6 @@ function ChplFunctionalitiesTested() {
         break;
       case 'save':
         setErrors([]);
-        setIsProcessing(true);
         if (payload.id) {
           putFunctionalityTested.mutate(payload, {
             onSuccess: () => {
@@ -197,10 +190,8 @@ function ChplFunctionalitiesTested() {
                 variant: 'success',
               });
               setActiveFunctionalityTested(undefined);
-              setIsProcessing(false);
             },
             onError: (error) => {
-              setIsProcessing(false);
               setErrors(error.response.data.errorMessages);
             },
           });
@@ -211,10 +202,8 @@ function ChplFunctionalitiesTested() {
                 variant: 'success',
               });
               setActiveFunctionalityTested(undefined);
-              setIsProcessing(false);
             },
             onError: (error) => {
-              setIsProcessing(false);
               setErrors(error.response.data?.errorMessages);
             },
           });

@@ -24,9 +24,8 @@ const styles = {
 
 function ChplEditProduct({ dispatch, product }) {
   const { analytics } = useAnalyticsContext();
-  const { mutate } = usePutProduct();
+  const { isLoading: isProcessing, mutate } = usePutProduct();
   const [errorMessages, setErrorMessages] = useState([]);
-  const [isProcessing, setIsProcessing] = useState(false);
 
   const handleDispatch = (action, payload) => {
     switch (action) {
@@ -34,7 +33,6 @@ function ChplEditProduct({ dispatch, product }) {
         dispatch('cancel');
         break;
       case 'save':
-        setIsProcessing(true);
         eventTrack({
           ...analytics,
           event: 'Save Product',
@@ -45,11 +43,9 @@ function ChplEditProduct({ dispatch, product }) {
           productIds: [payload.id],
         }, {
           onSuccess: () => {
-            setIsProcessing(false);
             dispatch('cancel');
           },
           onError: (error) => {
-            setIsProcessing(false);
             if (error?.response?.data?.error) {
               setErrorMessages([error.response.data.error]);
             } else if (error?.response?.data?.errorMessages) {

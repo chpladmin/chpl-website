@@ -78,6 +78,42 @@ describe('the action bar', () => {
     expect(document.getElementById('action-bar-withdraw')).toBeEnabled();
   });
 
+  it('lets the user cancel, close or reject while nothing is processing', () => {
+    const dispatch = jest.fn();
+    const store = buildStore();
+    store.dispatch(setActionBar({ canClose: true, canReject: true }));
+    renderWith(<ChplActionBar dispatch={dispatch} />, { store });
+    expect(document.getElementById('action-bar-cancel')).toBeEnabled();
+    expect(document.getElementById('action-bar-close')).toBeEnabled();
+    expect(document.getElementById('action-bar-reject')).toBeEnabled();
+
+    fireEvent.click(document.getElementById('action-bar-close'));
+    expect(dispatch).toHaveBeenCalledWith('cancel');
+  });
+
+  it('disables every action, including Cancel and Close, while processing', () => {
+    const dispatch = jest.fn();
+    const store = buildStore();
+    store.dispatch(setActionBar({
+      canClose: true, canConfirm: true, canDelete: true, canReject: true, canWithdraw: true, isProcessing: true,
+    }));
+    renderWith(<ChplActionBar dispatch={dispatch} />, { store });
+    ['cancel', 'close', 'confirm', 'delete', 'reject', 'withdraw'].forEach((button) => {
+      expect(document.getElementById(`action-bar-${button}`)).toBeDisabled();
+    });
+
+    fireEvent.click(document.getElementById('action-bar-close'));
+    expect(dispatch).not.toHaveBeenCalled();
+  });
+
+  it('disables Save while processing', () => {
+    const store = buildStore();
+    store.dispatch(setActionBar({ isProcessing: true }));
+    renderWith(<ChplActionBar dispatch={() => {}} />, { store });
+    expect(document.getElementById('action-bar-save')).toBeDisabled();
+    expect(document.getElementById('action-bar-cancel')).toBeDisabled();
+  });
+
   it('reports hovering over Save only when asked to', () => {
     const dispatch = jest.fn();
     const store = buildStore();

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Box,
   Button,
@@ -67,9 +67,11 @@ const styles = {
 function ChplVersionMerge({ dispatch, product, version }) {
   const { analytics } = useAnalyticsContext();
   const { enqueueSnackbar } = useSnackbar();
-  const { mutate } = usePutVersion();
+  const { isLoading: isProcessing, mutate } = usePutVersion();
+  // isProcessing reaches the action bar a task after mutate(), so this blocks a
+  // second Save in between
+  const isRequesting = useRef(false);
   const [mergingVersions, setMergingVersions] = useState([]);
-  const [isProcessing, setIsProcessing] = useState(false);
 
   const handleDispatch = (action, payload) => {
     switch (action) {
@@ -77,7 +79,8 @@ function ChplVersionMerge({ dispatch, product, version }) {
         dispatch('cancel');
         break;
       case 'save':
-        setIsProcessing(true);
+        if (isRequesting.current) { break; }
+        isRequesting.current = true;
         eventTrack({
           ...analytics,
           event: 'Merge Versions',
@@ -87,15 +90,16 @@ function ChplVersionMerge({ dispatch, product, version }) {
           versionIds: [...mergingVersions.map((v) => v.id), version.id],
           newProductId: product.id,
         }, {
+          onSettled: () => {
+            isRequesting.current = false;
+          },
           onSuccess: () => {
-            setIsProcessing(false);
             enqueueSnackbar('The merge was successful', {
               variant: 'success',
             });
             dispatch('cancel');
           },
           onError: (error) => {
-            setIsProcessing(false);
             let body;
             if (error.data?.errorMessages) {
               body = error.data.errorMessages.join(', ');

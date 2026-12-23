@@ -1,5 +1,7 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
+
+import mockMutation from '../../../../../test/mock-mutation';
 
 import ChplConfirm from './confirm';
 
@@ -14,15 +16,22 @@ jest.mock('api/pending-listings', () => ({
   useFetchPendingListing: jest.fn(),
   useRejectPendingListing: jest.fn(),
 }));
+// Confirm stands in for the action bar's button, without its disabled state, so
+// a second click reaches the page the way one can before isLoading arrives
 jest.mock('components/action-bar', () => ({
-  ChplActionBar: () => null,
-  useActionBar: () => {},
+  // eslint-disable-next-line react/prop-types
+  ChplActionBar: ({ dispatch }) => <button type="button" onClick={() => dispatch('confirm')}>Confirm</button>,
+  useActionBar: () => () => {},
 }));
 // The steps have their own tests; here they only need to be told apart
 jest.mock('components/listing/confirm', () => ({
   ...jest.requireActual('components/listing/confirm'),
   ChplConfirmDeveloper: () => <div>Developer step</div>,
-  ChplConfirmProgress: () => null,
+  ChplConfirmListing: () => <div>Listing step</div>,
+  ChplConfirmProduct: () => null,
+  // eslint-disable-next-line react/prop-types
+  ChplConfirmProgress: ({ dispatch }) => <button type="button" onClick={() => dispatch('next')}>Next</button>,
+  ChplConfirmVersion: () => null,
 }));
 jest.mock('notistack', () => ({
   useSnackbar: () => ({ closeSnackbar: jest.fn(), enqueueSnackbar: jest.fn() }),
@@ -55,5 +64,39 @@ describe('confirming a pending listing', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(screen.getByText(`Inspecting Listing: ${pendingListing.chplProductNumber}`)).toBeInTheDocument();
     expect(screen.getByText('Developer step')).toBeInTheDocument();
+  });
+});
+
+describe('confirming the listing at the last step', () => {
+  let confirmRequest;
+
+  beforeEach(() => {
+    confirmRequest = mockMutation();
+    useConfirmPendingListing.mockImplementation(confirmRequest.useMutation);
+    useRejectPendingListing.mockImplementation(mockMutation().useMutation);
+    useFetchPendingListing.mockReturnValue({ data: pendingListing, isLoading: false, isSuccess: true });
+  });
+
+  const goToListingStep = () => {
+    render(<ChplConfirm id={1} />);
+    ['product', 'version', 'listing'].forEach(() => fireEvent.click(screen.getByRole('button', { name: 'Next' })));
+    expect(screen.getByText('Listing step')).toBeInTheDocument();
+  };
+
+  it('sends the confirmation once when Confirm is clicked twice', () => {
+    goToListingStep();
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+
+    expect(confirmRequest.mutate).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets the user confirm again after a failure', () => {
+    goToListingStep();
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    confirmRequest.fail({ response: { data: { errorMessages: ['A problem'], warningMessages: [] } } });
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+
+    expect(confirmRequest.mutate).toHaveBeenCalledTimes(2);
   });
 });

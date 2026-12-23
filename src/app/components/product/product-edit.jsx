@@ -34,7 +34,7 @@ import { useFormik } from 'formik';
 import * as yup from 'yup';
 
 import { useFetchDevelopers } from 'api/developer';
-import { ChplActionBar, useActionBar } from 'components/action-bar';
+import { ChplActionBar, useActionBar, waitForMutationState } from 'components/action-bar';
 import { ChplTextField } from 'components/util';
 import { eventTrack } from 'services/analytics.service';
 import { getDisplayDateFormat, jsJoda } from 'services/date-util';
@@ -256,13 +256,14 @@ function ChplProductEdit(props) {
     },
     onSubmit: () => {
       save();
+      return waitForMutationState();
     },
     validationSchema,
   });
 
   useActionBar({
     isDisabled: isActionDisabled(),
-    isProcessing,
+    isProcessing: isProcessing || formik.isSubmitting,
     errors: errorMessages,
   });
 

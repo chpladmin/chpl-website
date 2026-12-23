@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Box,
   Button,
@@ -108,12 +108,14 @@ function ChplConfirmLoading() {
 
 function ChplConfirm({ id }) {
   const { data: pendingListing, isLoading, isSuccess } = useFetchPendingListing({ id });
-  const { mutate: confirmListing } = useConfirmPendingListing();
-  const { mutate: rejectListing } = useRejectPendingListing();
+  const { isLoading: isConfirming, mutate: confirmListing } = useConfirmPendingListing();
+  const { isLoading: isRejecting, mutate: rejectListing } = useRejectPendingListing();
+  // isConfirming reaches the action bar a task after confirmListing(), so this
+  // blocks a second Confirm in between
+  const isRequesting = useRef(false);
   const { closeSnackbar, enqueueSnackbar } = useSnackbar();
   const [acknowledgeWarnings, setAcknowledgeWarnings] = useState(false);
   const [errors, setErrors] = useState([]);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [pending, setPending] = useState(undefined);
   const [stage, setStage] = useState('developer');
   const [staged, setStaged] = useState(undefined);
@@ -138,7 +140,7 @@ function ChplConfirm({ id }) {
 
   const canAct = (action) => {
     switch (action) {
-      case 'confirm': return stage === 'listing' && !isSubmitting;
+      case 'confirm': return stage === 'listing' && !isConfirming;
       case 'next': return stage !== 'listing';
       case 'previous': return stage !== 'developer';
         // no default
@@ -151,11 +153,15 @@ function ChplConfirm({ id }) {
   };
 
   const confirm = () => {
-    setIsSubmitting(true);
+    if (isRequesting.current) { return; }
+    isRequesting.current = true;
     confirmListing({
       listing: pending,
       acknowledgeWarnings,
     }, {
+      onSettled: () => {
+        isRequesting.current = false;
+      },
       onSuccess: (result) => {
         enqueueSnackbar('The Listing has been confirmed', {
           variant: 'success',
@@ -183,7 +189,6 @@ function ChplConfirm({ id }) {
             </Box>
           ),
         });
-        setIsSubmitting(false);
         cancel();
       },
       onError: (error) => {
@@ -191,13 +196,11 @@ function ChplConfirm({ id }) {
           enqueueSnackbar('The Listing was already resolved', {
             variant: 'error',
           });
-          setIsSubmitting(false);
           cancel();
         } else if (error.response.data?.error) {
           enqueueSnackbar(error.response.data.error, {
             variant: 'error',
           });
-          setIsSubmitting(false);
           cancel();
         } else if (error.response.data.errorMessages?.length > 0 || error.response.data.warningMessages?.length > 0) {
           setErrors(error.response.data.errorMessages);
@@ -208,12 +211,10 @@ function ChplConfirm({ id }) {
             updateActionBar({ showWarningAcknowledgement: false });
             setAcknowledgeWarnings(false);
           }
-          setIsSubmitting(false);
         } else {
           enqueueSnackbar('An error occurred', {
             variant: 'error',
           });
-          setIsSubmitting(false);
         }
       },
     });
@@ -371,7 +372,7 @@ function ChplConfirm({ id }) {
     canConfirm: true,
     canReject: true,
     isDisabled: !canAct('confirm'),
-    isProcessing: isSubmitting,
+    isProcessing: isConfirming || isRejecting,
     errors,
     warnings,
   }, !!uploaded && !isLoading && isSuccess);

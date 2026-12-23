@@ -1,4 +1,9 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, {
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   Box,
   Button,
@@ -115,11 +120,13 @@ function ChplJoinDevelopers({ dispatch }) {
   const { developer: activeDeveloper } = useContext(DeveloperContext);
   const { enqueueSnackbar } = useSnackbar();
   const { data, isLoading } = useFetchDevelopers();
-  const { mutate } = usePutJoinDevelopers();
+  const { isLoading: isProcessing, mutate } = usePutJoinDevelopers();
+  // isProcessing reaches the action bar a task after mutate(), so this blocks a
+  // second Save in between
+  const isRequesting = useRef(false);
   const [developers, setDevelopers] = useState([]);
   const [developersToJoin, setDevelopersToJoin] = useState([]);
   const [developerValueToLoad, setDeveloperValueToLoad] = useState('');
-  let updateActionBar;
 
   useEffect(() => {
     if (isLoading) { return; }
@@ -154,20 +161,22 @@ function ChplJoinDevelopers({ dispatch }) {
         dispatch('cancel');
         break;
       case 'save':
-        updateActionBar({ isProcessing: true });
+        if (isRequesting.current) { break; }
+        isRequesting.current = true;
         mutate({
           developer: activeDeveloper,
           developerIds: developersToJoin.map((dev) => dev.id),
         }, {
+          onSettled: () => {
+            isRequesting.current = false;
+          },
           onSuccess: (response) => {
-            updateActionBar({ isProcessing: false });
             enqueueSnackbar(`Your request has been submitted and you'll get an email at ${response.data.job.jobDataMap.user.email} when it's done`, {
               variant: 'success',
             });
             dispatch('cancel');
           },
           onError: (error) => {
-            updateActionBar({ isProcessing: false });
             enqueueSnackbar(error.response.data.error, {
               variant: 'error',
             });
@@ -182,8 +191,9 @@ function ChplJoinDevelopers({ dispatch }) {
     setDevelopersToJoin((prev) => prev.filter((dev) => dev.id !== developer.id));
   };
 
-  updateActionBar = useActionBar({
+  useActionBar({
     isDisabled: developersToJoin.length === 0,
+    isProcessing,
   }, !isLoading && !!activeDeveloper);
 
   if (isLoading || !activeDeveloper) { return <ChplJoinDevelopersLoading />; }

@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useState } from 'react';
 import { Box, CircularProgress, Container } from '@mui/material';
 import { func, object } from 'prop-types';
 import { useSnackbar } from 'notistack';
@@ -6,7 +6,7 @@ import { useSnackbar } from 'notistack';
 import { usePutVersion } from 'api/version';
 import ChplVersion from 'components/version/version';
 import { eventTrack } from 'services/analytics.service';
-import { DeveloperContext, UserContext, useAnalyticsContext } from 'shared/contexts';
+import { useAnalyticsContext } from 'shared/contexts';
 import { theme } from 'themes';
 
 const styles = {
@@ -26,9 +26,8 @@ const styles = {
 function ChplEditVersion({ dispatch, version }) {
   const { analytics } = useAnalyticsContext();
   const { enqueueSnackbar } = useSnackbar();
-  const { mutate } = usePutVersion();
+  const { isLoading: isProcessing, mutate } = usePutVersion();
   const [errorMessages, setErrorMessages] = useState([]);
-  const [isProcessing, setIsProcessing] = useState(false);
 
   const handleDispatch = (action, payload) => {
     switch (action) {
@@ -36,7 +35,6 @@ function ChplEditVersion({ dispatch, version }) {
         dispatch('cancel');
         break;
       case 'save':
-        setIsProcessing(true);
         eventTrack({
           ...analytics,
           event: 'Save Version',
@@ -47,11 +45,9 @@ function ChplEditVersion({ dispatch, version }) {
           versionIds: [payload.id],
         }, {
           onSuccess: () => {
-            setIsProcessing(false);
             dispatch('cancel');
           },
           onError: (error) => {
-            setIsProcessing(false);
             const body = error?.response?.data?.error;
             if (body) {
               enqueueSnackbar(body, {
