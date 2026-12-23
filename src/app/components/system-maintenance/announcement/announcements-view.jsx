@@ -151,8 +151,8 @@ function ChplAnnouncementsView({ announcements: initialAnnouncements = [], dispa
                             hasAnyRole(['chpl-admin', 'chpl-onc']) && (
                               <Button
                                 onClick={() => setAnnouncement(item)}
-                                variant="contained"
-                                color="secondary"
+                                variant="outlined"
+                                color="primary"
                                 size="small"
                                 endIcon={<EditOutlinedIcon />}
                               >

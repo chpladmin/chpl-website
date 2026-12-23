@@ -8,8 +8,22 @@ import InfoIcon from '@mui/icons-material/Info';
 import { ChplTooltip } from 'components/util';
 
 const getDataDisplay = (title, value, tooltip, fullWidth = false) => (
-  <Box width={fullWidth ? '100%' : '48%'} alignItems={fullWidth ? 'flex-start' : 'center'} gap="8px" display="flex" justifyContent="space-between">
-    <Box display="flex" flexDirection="column" width="100%">
+  <Box
+    sx={{
+      width: fullWidth ? '100%' : '48%',
+      alignItems: fullWidth ? 'flex-start' : 'center',
+      gap: '8px',
+      display: 'flex',
+      justifyContent: 'space-between',
+    }}
+  >
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        width: '100%',
+      }}
+    >
       <Typography variant="subtitle2">
         { title }
       </Typography>

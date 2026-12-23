@@ -289,7 +289,7 @@ function ChplConfirmListings({ onProcess }) {
                             <Checkbox
                               id={`reject-pending-listing-${listing.chplProductNumber}`}
                               onChange={($event) => handleRejectCheckbox($event, listing)}
-                              inputProps={{ 'aria-label': `Reject Listing: ${listing.chplProductNumber}` }}
+                              slotProps={{ input: { 'aria-label': `Reject Listing: ${listing.chplProductNumber}` } }}
                               color="primary"
                             />
                           </TableCell>

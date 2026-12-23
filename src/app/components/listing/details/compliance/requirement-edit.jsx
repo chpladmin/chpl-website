@@ -178,8 +178,24 @@ function ChplRequirementEdit({
         )}
       />
       <CardContent>
-        <Box display="flex" gap="16px" flexWrap="wrap" flexDirection="column" justifyContent="space-between" pb={4}>
-          <Box display="flex" justifyContent="space-between" gap="16px" flexDirection="row">
+        <Box
+          sx={{
+            display: 'flex',
+            gap: '16px',
+            flexWrap: 'wrap',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            pb: 4,
+          }}
+        >
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              gap: '16px',
+              flexDirection: 'row',
+            }}
+          >
             <ChplTextField
               select
               id="requirement-group-type"
@@ -222,7 +238,14 @@ function ChplRequirementEdit({
                 ))}
             </ChplTextField>
           </Box>
-          <Box display="flex" justifyContent="space-between" gap="16px" flexDirection="row">
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              gap: '16px',
+              flexDirection: 'row',
+            }}
+          >
             <ChplTextField
               type="text"
               id="requirement-type-other"

@@ -205,7 +205,14 @@ function ChplDirectReviews({
         expandIcon={getIcon()}
         sx={styles.directReviewsSummary}
       >
-        <Box display="flex" flexDirection="row" justifyContent="space-between" width="100%">
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            width: '100%',
+          }}
+        >
           <Typography variant="body1">
             Direct Review Activities
           </Typography>
@@ -260,7 +267,14 @@ function ChplDirectReviews({
               color="secondary"
               sx={styles.directReviewSummary}
             >
-              <Box display="flex" flexDirection="row" justifyContent="space-between" width="100%">
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  width: '100%',
+                }}
+              >
                 <Typography variant="body1">
                   { dr.isClosed ? 'Closed' : 'Open' }
                   {' '}
@@ -281,7 +295,7 @@ function ChplDirectReviews({
               { dr.nonConformities.map((nc) => (
                 <Card key={nc.created}>
                   <CardHeader
-                    titleTypographyProps={{ variant: 'h6' }}
+                    slotProps={{ title: { variant: 'h6' } }}
                     title={nc.nonConformityType ? nc.nonConformityType : 'Has not been determined'}
                     sx={styles.subCard}
                   />

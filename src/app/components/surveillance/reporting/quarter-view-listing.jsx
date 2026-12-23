@@ -67,7 +67,15 @@ function ChplQuarterViewListing({ listing }) {
         display: 'flex', padding: '0', marginTop: '-32px', boxShadow: 'none',
       }}
       >
-        <Box display="flex" width="100%" gap="32px" flexDirection="row" justifyContent="space-between">
+        <Box
+          sx={{
+            display: 'flex',
+            width: '100%',
+            gap: '32px',
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+          }}
+        >
           { [...listing.surveillances]
             .sort((a, b) => (a.friendlyId < b.friendlyId ? -1 : 1))
             .map((surv) => (

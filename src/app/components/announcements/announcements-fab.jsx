@@ -58,11 +58,13 @@ function ChplAnnouncementsFab() {
         anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
         transformOrigin={{ vertical: 'top', horizontal: 'right' }}
         disableScrollLock
-        PaperProps={{
-          style: {
-            width: '325px',
-            maxWidth: 'calc(100vw - 48px)',
-            maxHeight: 'calc(100vh - 100px)',
+        slotProps={{
+          paper: {
+            style: {
+              width: '325px',
+              maxWidth: 'calc(100vw - 48px)',
+              maxHeight: 'calc(100vh - 100px)',
+            },
           },
         }}
       >

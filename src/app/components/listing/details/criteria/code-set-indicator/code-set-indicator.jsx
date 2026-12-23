@@ -54,7 +54,13 @@ function ChplCodeSetIndicator({ criterion }) {
   }
 
   return (
-    <Box display="flex" alignItems="center" gap="8px">
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: '8px',
+      }}
+    >
       <Typography>
         { endDay ? 'Update Required' : 'Current' }
       </Typography>

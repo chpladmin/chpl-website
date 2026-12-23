@@ -263,7 +263,14 @@ function ChplComparePage({ ids }) {
   // One placeholder cell per product that could not be found, after the pending ones
   const makeFailedCells = () => failedIds.map((id) => (
     <TableCell key={`failed-${id}`}>
-      <Typography variant="body2" color="text.secondary">—</Typography>
+      <Typography
+        variant="body2"
+        sx={{
+          color: 'text.secondary',
+        }}
+      >
+        —
+      </Typography>
     </TableCell>
   ));
 
@@ -431,7 +438,14 @@ function ChplComparePage({ ids }) {
                   <TableCell sx={styles.stickyColumn}><Box component="span" sx={utilStyles.srOnly}>Data item</Box></TableCell>
                   { listings.map((listing) => (
                     <TableCell sx={styles.headerColumnContent} key={listing.id}>
-                      <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
+                      <Box
+                        sx={{
+                          mb: 2,
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                        }}
+                      >
                         { listing.product.name }
                         <ChplBrowserComparedWidget
                           listing={listing}
@@ -453,7 +467,12 @@ function ChplComparePage({ ids }) {
                   ))}
                   { failedIds.map((id) => (
                     <TableCell sx={styles.headerColumnContent} key={`failed-${id}`}>
-                      <Box display="flex" alignItems="center">
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          alignItems: 'center',
+                        }}
+                      >
                         Not Found
                         <ChplTooltip title="This product could not be found. It may have been removed, or the link may be incorrect.">
                           <IconButton sx={styles.infoIcon} size="small">
@@ -491,7 +510,15 @@ function ChplComparePage({ ids }) {
                     <br />
                     <Typography variant="body2">Manage CMS ID Creator</Typography>
                   </>, (listing) => (
-                    <Box display="flex" alignItems="flex-start" flexDirection="column" justifyContent="space-between" gap="8px">
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'flex-start',
+                        flexDirection: 'column',
+                        justifyContent: 'space-between',
+                        gap: '8px',
+                      }}
+                    >
                       <ChplLink
                         href={`#/listing/${listing.id}`}
                         text={listing.chplProductNumber}

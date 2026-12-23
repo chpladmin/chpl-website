@@ -53,7 +53,13 @@ function ChplAdditionalInformation({ isConfirming = false, listing }) {
 
   return (
     <>
-      <Box gap="8px" display="flex" flexDirection="column">
+      <Box
+        sx={{
+          gap: '8px',
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
         { listing.edition !== null && listing.edition.name === '2014'
         && (
           <Card>

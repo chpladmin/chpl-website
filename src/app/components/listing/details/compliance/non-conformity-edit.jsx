@@ -161,7 +161,15 @@ function ChplNonConformityEdit({
         )}
         />
         <CardContent>
-          <Box display="flex" gap="16px" flexDirection="column" justifyContent="space-between" pb={2}>
+          <Box
+            sx={{
+              display: 'flex',
+              gap: '16px',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              pb: 2,
+            }}
+          >
             <ChplTextField
               select
               id="type"
@@ -183,7 +191,13 @@ function ChplNonConformityEdit({
                 </MenuItem>
               ))}
             </ChplTextField>
-            <Box display="flex" gap="16px" flexDirection="row">
+            <Box
+              sx={{
+                display: 'flex',
+                gap: '16px',
+                flexDirection: 'row',
+              }}
+            >
               <ChplTextField
                 type="date"
                 id="date-of-determination"
@@ -208,7 +222,13 @@ function ChplNonConformityEdit({
                 helperText={formik.touched.capApprovalDay && formik.errors.capApprovalDay}
               />
             </Box>
-            <Box display="flex" gap="16px" flexDirection="row">
+            <Box
+              sx={{
+                display: 'flex',
+                gap: '16px',
+                flexDirection: 'row',
+              }}
+            >
               <ChplTextField
                 type="date"
                 id="cap-start-day"
@@ -232,7 +252,13 @@ function ChplNonConformityEdit({
                 helperText={formik.touched.capEndDay && formik.errors.capEndDay}
               />
             </Box>
-            <Box display="flex" gap="16px" flexDirection="row">
+            <Box
+              sx={{
+                display: 'flex',
+                gap: '16px',
+                flexDirection: 'row',
+              }}
+            >
               <ChplTextField
                 type="date"
                 id="cap-must-complete-day"
@@ -256,7 +282,13 @@ function ChplNonConformityEdit({
                 helperText={formik.touched.nonconformityCloseDay && formik.errors.nonconformityCloseDay}
               />
             </Box>
-            <Box display="flex" gap="16px" flexDirection="row">
+            <Box
+              sx={{
+                display: 'flex',
+                gap: '16px',
+                flexDirection: 'row',
+              }}
+            >
               <ChplTextField
                 type="number"
                 id="sites-passed"
@@ -284,7 +316,13 @@ function ChplNonConformityEdit({
                 helperText={formik.touched.totalSites && formik.errors.totalSites}
               />
             </Box>
-            <Box display="flex" gap="16px" flexDirection="column">
+            <Box
+              sx={{
+                display: 'flex',
+                gap: '16px',
+                flexDirection: 'column',
+              }}
+            >
               <ChplTextField
                 id="summary"
                 name="summary"
@@ -309,7 +347,13 @@ function ChplNonConformityEdit({
                 helperText={formik.touched.findings && formik.errors.findings}
               />
             </Box>
-            <Box display="flex" gap="16px" flexDirection="column">
+            <Box
+              sx={{
+                display: 'flex',
+                gap: '16px',
+                flexDirection: 'column',
+              }}
+            >
               <ChplTextField
                 id="developer-explanation"
                 name="developerExplanation"

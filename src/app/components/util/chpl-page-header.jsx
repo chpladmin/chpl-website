@@ -25,10 +25,31 @@ function ChplPageHeader({
   const { analytics } = useAnalyticsContext();
 
   return (
-    <Box position="relative" boxShadow={2} bgcolor={palette.white} p={8}>
+    <Box
+      sx={{
+        position: 'relative',
+        boxShadow: 2,
+        bgcolor: palette.white,
+        p: 8,
+      }}
+    >
       <Container maxWidth={maxWidth}>
-        <Box display="flex" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap="16px">
-          <Box display="flex" alignItems="center" gap="4px">
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '16px',
+          }}
+        >
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+            }}
+          >
             <Typography variant="h1">
               { text }
             </Typography>
@@ -36,7 +57,14 @@ function ChplPageHeader({
           </Box>
           { (actions || subtitle)
             && (
-              <Box display="flex" alignItems="center" flexWrap="wrap" gap="8px">
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: '8px',
+                }}
+              >
                 { actions }
                 { subtitle
                   && (
@@ -62,7 +90,10 @@ function ChplPageHeader({
         { subtitle
           && (
             <Collapse in={expanded}>
-              <Box mt={2}>
+              <Box sx={{
+                mt: 2,
+              }}
+              >
                 <Typography variant="body1" style={{ color: palette.greyDark }} component="div">
                   { subtitle }
                 </Typography>

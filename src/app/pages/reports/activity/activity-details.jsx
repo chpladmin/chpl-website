@@ -140,8 +140,8 @@ function ChplActivityDetails({ activity }) {
         <Button
           id={`view-activity-details-${activity.concept}-${activity.id}`}
           aria-label="Open Activity Details dialog"
-          color="secondary"
-          variant="contained"
+          color="primary"
+          variant="outlined"
           onClick={handleClickOpen}
           endIcon={<InfoIcon />}
         >

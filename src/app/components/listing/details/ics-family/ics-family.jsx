@@ -290,8 +290,8 @@ function ChplIcsFamily(props) {
                       <Button
                         endIcon={<CloseIcon />}
                         size="small"
-                        variant="contained"
-                        color="secondary"
+                        variant="outlined"
+                        color="primary"
                         onClick={closeDetails}
                       >
                         Close Details

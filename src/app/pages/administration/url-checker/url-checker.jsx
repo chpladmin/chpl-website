@@ -133,7 +133,12 @@ function ChplUrlChecker() {
         <Container maxWidth="lg">
           <Typography sx={styles.titlePadding} variant="h1">URL Checker</Typography>
           <Typography sx={styles.titlePadding} variant="h5" component="h2" style={{ fontWeight: 600 }}>Validate a URL</Typography>
-          <Box display="flex" alignItems="flex-start">
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'flex-start',
+            }}
+          >
             <ChplTextField
               id="url"
               name="url"
@@ -163,7 +168,10 @@ function ChplUrlChecker() {
       <Container sx={styles.pageBackground} maxWidth="lg">
         { isLoading
           && (
-            <Box py={4}>
+            <Box sx={{
+              py: 4,
+            }}
+            >
               <CircularProgress />
             </Box>
           )}

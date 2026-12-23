@@ -286,7 +286,14 @@ function ChplSedTaskView({ task: initialTask }) {
             </Card>
             <Card sx={styles.fullWidthGridRow} id="participants">
               <CardHeader title="Participants" />
-              <Box display="flex" flexDirection="row" justifyContent="flex-end" p={4}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexDirection: 'row',
+                  justifyContent: 'flex-end',
+                  p: 4,
+                }}
+              >
                 <ChplSedTaskParticipantsView
                   participants={task.testParticipants}
                   task={task}

@@ -70,8 +70,8 @@ function ChplProductHistory({ product }) {
         <Button
           id={`view-history-${product.id}`}
           aria-label="Open History"
-          color="secondary"
-          variant="contained"
+          color="primary"
+          variant="outlined"
           onClick={handleClickOpen}
           endIcon={<TrackChangesOutlined />}
           size="small"

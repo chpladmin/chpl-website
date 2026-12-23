@@ -92,18 +92,32 @@ function ChplQuarterViewListingSurveillance({ surveillance }) {
             {' '}
             { surveillance.friendlyId }
           </Typography>
-          <Box display="flex" flexDirection="row" alignItems="center" gap="4px">
-            <Box position="relative" display="inline-flex">
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: '4px',
+            }}
+          >
+            <Box
+              sx={{
+                position: 'relative',
+                display: 'inline-flex',
+              }}
+            >
               <CircularProgress value={progress} variant="determinate" size={24} color="primary" />
               <Box
-                top={0}
-                left={0}
-                bottom={0}
-                right={0}
-                position="absolute"
-                display="flex"
-                alignItems="center"
-                justifyContent="center"
+                sx={{
+                  top: 0,
+                  left: 0,
+                  bottom: 0,
+                  right: 0,
+                  position: 'absolute',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
               >
                 <Typography variant="caption" component="div" color="textSecondary">
                   {`${progress} %`}

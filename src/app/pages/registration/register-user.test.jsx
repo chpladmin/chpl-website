@@ -25,17 +25,17 @@ jest.mock('services/analytics.service', () => ({
 jest.mock('services/navigation.service', () => ({
   goToState: jest.fn(),
 }));
-jest.mock('components/login/login', () => function ChplLogin() {
+jest.mock('components/login/login', () => (function ChplLogin() {
   const mockReact = jest.requireActual('react');
   return mockReact.createElement('div', { 'data-testid': 'login' });
-});
-jest.mock('components/registration/user-create', () => function ChplUserCreate({ dispatch }) {
+}));
+jest.mock('components/registration/user-create', () => (function ChplUserCreate({ dispatch }) {
   const mockReact = jest.requireActual('react');
   return mockReact.createElement('button', {
     type: 'button',
     onClick: () => dispatch('create', { fullName: 'New User' }),
   }, 'Create account');
-});
+}));
 
 const HASH = 'invitation-hash';
 
