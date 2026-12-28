@@ -7,6 +7,9 @@ import { useFetchListing } from 'api/listing';
 
 const mockEnqueueSnackbar = jest.fn();
 
+jest.mock('components/page-state', () => ({
+  usePageState: (key, value) => jest.requireActual('react').useState(value),
+}));
 jest.mock('api/listing', () => ({ useFetchListing: jest.fn() }));
 jest.mock('components/browser/browser-compared-widget', () => () => null);
 jest.mock('components/cms-widget/cms-button', () => () => null);
@@ -234,5 +237,20 @@ describe('the compare page design tabs', () => {
     expect(screen.getByText('CHP-11')).toBeInTheDocument();
     expect(screen.getByText('CHP-12')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /download csv/i })).toBeInTheDocument();
+  });
+
+  it('Design 1 steps through the differences with Next difference', async () => {
+    render(<ChplComparePage ids="11&12" />);
+    await screen.findByText('CHP-11');
+    fireEvent.click(screen.getByRole('tab', { name: 'New Design 1' }));
+    fireEvent.click(screen.getByRole('button', { name: /next difference/i }));
+    expect(screen.getByRole('status')).toHaveTextContent(/Difference 1 of \d+/);
+  });
+
+  it('Design 1 reads each product name with its value', async () => {
+    render(<ChplComparePage ids="11&12" />);
+    await screen.findByText('CHP-11');
+    fireEvent.click(screen.getByRole('tab', { name: 'New Design 1' }));
+    expect(screen.getAllByText('zeta:').length).toBeGreaterThan(0);
   });
 });

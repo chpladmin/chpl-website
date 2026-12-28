@@ -111,10 +111,10 @@ function Spec({
           columnGap: `${GAP}px`,
           display: 'grid',
           gridTemplateColumns: inlineColumns(columns),
-          padding: '8px 24px',
+          padding: '8px 56px 8px 24px',
           rowGap: '4px',
           '&:hover': { backgroundColor: differs ? '#fff8e0' : BAND },
-          '& > :not(:first-of-type)': { minWidth: 0, textAlign: 'center' },
+          '& > :not(:first-child)': { minWidth: 0, textAlign: 'center' },
         }}
       >
         <Typography
@@ -195,7 +195,7 @@ function NameBar({ listings, shown }) {
         columnGap: `${GAP}px`,
         display: 'grid',
         gridTemplateColumns: inlineColumns(shown.length),
-        padding: '0 24px',
+        padding: '0 56px 0 24px',
         position: 'sticky',
         top: `${STICKY_TABS_HEIGHT}px`,
         zIndex: 2,
@@ -611,12 +611,13 @@ function ChplCompareDesignTwo({
 
       <Box mt={4} aria-live="polite">
         <Section id="compare-details" title="Product details" count={shownFacts.length} expanded={open.details} onToggle={toggle('details')}>
+          <NameBar listings={listings} shown={shown} />
           { shownFacts.length === 0 && <Typography sx={{ p: 2 }}>Every detail matches.</Typography> }
           <Box component="ul" sx={list}>
             { shownFacts.map((fact) => (
-              <Spec key={fact.label} columns={columns} label={fact.label} differs={fact.differs}>
+              <Spec inline key={fact.label} columns={columns} label={fact.label} differs={fact.differs}>
                 { shown.map((i) => (
-                  <Typography key={listings[i].id} variant="body1" sx={{ overflowWrap: 'anywhere' }}>
+                  <Typography key={listings[i].id} variant="body2" sx={{ overflowWrap: 'anywhere' }}>
                     { fact.values[i] || 'None' }
                   </Typography>
                 ))}
