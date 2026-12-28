@@ -18,10 +18,6 @@ function PasswordStrengthMeter(props) {
     case 4: text = 'Excellent'; break;
     default: text = 'Awful';
   }
-  const newProps = {
-    ...props,
-    value: score,
-  };
   /* eslint-enable react/destructuring-assignment */
 
   return (
@@ -39,7 +35,7 @@ function PasswordStrengthMeter(props) {
       >
         <LinearProgress
           variant="determinate"
-          {...newProps}
+          value={score}
         />
       </Box>
       <Box sx={{

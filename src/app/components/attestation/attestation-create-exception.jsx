@@ -19,7 +19,10 @@ import { getDisplayDateFormat } from 'services/date-util';
 import { developer as developerPropType } from 'shared/prop-types';
 import { utilStyles } from 'themes';
 
+/* eslint-disable react/jsx-props-no-spreading */
 const Transition = forwardRef((props, ref) => <Slide direction="up" ref={ref} {...props} />);
+/* eslint-enable react/jsx-props-no-spreading */
+Transition.displayName = 'Transition';
 
 const styles = {
   ...utilStyles,
