@@ -3,7 +3,7 @@ import { alpha, createTheme, lighten } from '@mui/material/styles';
 import paletteColors from './palette';
 
 const theme = createTheme({
-// v4's widths; v5 lowered md, lg and xl, which moved every layout switch
+  // v4's widths; v5 lowered md, lg and xl, which moved every layout switch
   breakpoints: {
     values: {
       xs: 0,
@@ -158,8 +158,8 @@ const theme = createTheme({
           borderColor: paletteColors.black,
         },
       },
-      // The containedPrimary, containedSecondary, containedSizeSmall, containedSizeLarge
-      // and outlinedPrimary style keys no longer exist, so each is a variant instead.
+      // MUI has no style keys for containedPrimary, containedSecondary, containedSizeSmall,
+      // containedSizeLarge or outlinedPrimary, so each of them is a variant.
       // Variants are applied after styleOverrides, so the grey in `contained` and the black
       // border in `outlined` above lose to the palette styles here, as they did in v4
       variants: [{
@@ -268,10 +268,10 @@ const theme = createTheme({
       }],
     },
     MuiCssBaseline: {
-    // element-level rules that used to come from bootstrap and index.scss
+      // element-level rules that used to come from bootstrap and index.scss
       styleOverrides: {
         html: {
-        // bootstrap's root size; every rem in the app, MUI's included, is sized against it
+          // bootstrap's root size; every rem in the app, MUI's included, is sized against it
           fontSize: '10px',
         },
         body: {
@@ -416,7 +416,7 @@ const theme = createTheme({
     },
     MuiDialog: {
       styleOverrides: {
-      // Keeps MUI's own limit, so a short window still fits the dialog with its margins
+        // Keeps MUI's own limit, so a short window still fits the dialog with its margins
         paper: {
           maxHeight: 'min(700px, calc(100% - 64px))',
         },
@@ -543,7 +543,7 @@ const theme = createTheme({
       },
     },
     MuiSelect: {
-    // A component passing its own MenuProps replaces this, so it has to set its own maxHeight
+      // A component passing its own MenuProps replaces this, so it has to set its own maxHeight
       defaultProps: {
         MenuProps: {
           slotProps: {
@@ -677,7 +677,7 @@ const theme = createTheme({
     },
     MuiTableSortLabel: {
       styleOverrides: {
-      // v5 treats active as a state class, not a slot; it must be nested under root
+        // v5 treats active as a state class, not a slot; it must be nested under root
         root: {
           '&.Mui-active': {
             color: paletteColors.black,
@@ -690,7 +690,7 @@ const theme = createTheme({
     },
     MuiTimelineItem: {
       styleOverrides: {
-      // v5's overridesResolver ignores a missingOppositeContent slot; it must be nested under root
+        // v5's overridesResolver ignores a missingOppositeContent slot; it must be nested under root
         root: {
           '&.MuiTimelineItem-missingOppositeContent::before': {
             display: 'none',
@@ -700,7 +700,7 @@ const theme = createTheme({
     },
     MuiOutlinedInput: {
       styleOverrides: {
-      // the inputSizeSmall and inputMultiline keys no longer exist, so the input reads its own size and multiline
+        // MUI has no inputSizeSmall or inputMultiline key, so the input slot reads its own size and multiline state
         input: ({ ownerState }) => ({
           paddingTop: '18.5px',
           paddingBottom: '14px',

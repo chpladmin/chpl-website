@@ -3,9 +3,8 @@ import path from 'path';
 
 import { parseSync } from '@babel/core';
 
-// MUI v9 removed system props from Box and Grid. A prop such as display="flex" or mt={2}
-// no longer styles anything: it is passed to the DOM as an attribute, with no error and
-// no warning in production. Layout has to go in sx instead.
+// System props on Box and Grid, such as display="flex" or mt={2}, are passed to the DOM as
+// attributes and style nothing, with no error and no warning in production. Layout goes in sx.
 const systemProps = new Set([
   'm', 'mt', 'mr', 'mb', 'ml', 'mx', 'my', 'margin', 'marginTop', 'marginRight', 'marginBottom', 'marginLeft', 'marginX', 'marginY',
   'p', 'pt', 'pr', 'pb', 'pl', 'px', 'py', 'padding', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'paddingX', 'paddingY',
