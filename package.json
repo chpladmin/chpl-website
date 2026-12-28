@@ -84,6 +84,8 @@
     "webpack-dev-server": "^5.2.7"
   },
   "resolutions": {
+    "@mui/material/react-is": "^18.3.1",
+    "@mui/utils/react-is": "^18.3.1",
     "node-gyp": "^13.2.0"
   },
   "engines": {
