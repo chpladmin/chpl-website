@@ -145,7 +145,7 @@ const theme = createTheme({
           backgroundColor: '#eeeeee',
           boxShadow: 'none',
           fontSize: '1em',
-          '&:hover, selected': {
+          '&:hover': {
             boxShadow: 'none',
           },
           '&:disabled': {
@@ -253,7 +253,7 @@ const theme = createTheme({
           height: '16px',
           color: '#bbb',
           ...(ownerState.variant === 'outlined' && ownerState.color === 'primary' && {
-            '&:hover, selected': {
+            '&:hover': {
               color: paletteColors.error,
             },
           }),

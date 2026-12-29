@@ -35,15 +35,6 @@ const styles = {
       flex: '1 1 auto',
       minWidth: 0,
       justifyContent: 'flex-start',
-      '& .MuiButton-label': {
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'flex-start',
-        textAlign: 'left',
-        whiteSpace: 'normal',
-        lineHeight: 1.2,
-        width: '100%',
-      },
     },
   },
   toggleButton: {

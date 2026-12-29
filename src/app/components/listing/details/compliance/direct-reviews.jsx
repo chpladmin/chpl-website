@@ -264,7 +264,6 @@ function ChplDirectReviews({
           >
             <AccordionSummary
               expandIcon={<ExpandMoreIcon />}
-              color="secondary"
               sx={styles.directReviewSummary}
             >
               <Box

@@ -290,7 +290,6 @@ function ChplSurveillance({
                 >
                   <AccordionSummary
                     expandIcon={<ExpandMoreIcon />}
-                    color="secondary"
                     sx={styles.surveillanceDetailsHeaderWithBorder}
                   >
                     <Typography>

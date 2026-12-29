@@ -90,10 +90,7 @@ function ChplPageHeader({
         { subtitle
           && (
             <Collapse in={expanded}>
-              <Box sx={{
-                mt: 2,
-              }}
-              >
+              <Box sx={{ mt: 2 }}>
                 <Typography variant="body1" style={{ color: palette.greyDark }} component="div">
                   { subtitle }
                 </Typography>
