@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 
 import ChplComparePage, { ChplCompareLoading } from './compare';
 
@@ -7,6 +7,9 @@ import { useFetchListing } from 'api/listing';
 
 const mockEnqueueSnackbar = jest.fn();
 
+jest.mock('components/page-state', () => ({
+  usePageState: (key, value) => jest.requireActual('react').useState(value),
+}));
 jest.mock('api/listing', () => ({ useFetchListing: jest.fn() }));
 jest.mock('components/browser/browser-compared-widget', () => () => null);
 jest.mock('components/cms-widget/cms-button', () => () => null);
@@ -209,5 +212,45 @@ describe('the compare skeleton', () => {
     const { container } = render(<ChplCompareLoading products={2} />);
     expect(container.querySelector('.MuiCard-root')).toBeNull();
     expect(container.querySelector('table')).not.toBeNull();
+  });
+});
+
+describe('the compare page design tabs', () => {
+  it('opens on the original table', async () => {
+    const { container } = render(<ChplComparePage ids="11&12" />);
+    await screen.findByText('CHP-11');
+    expect(screen.getByRole('tab', { name: 'Original', selected: true })).toBeInTheDocument();
+    expect(container.querySelector('table')).not.toBeNull();
+  });
+
+  it('offers Original, New Design 1 and New Design 2, in that order', async () => {
+    render(<ChplComparePage ids="11&12" />);
+    await screen.findByText('CHP-11');
+    expect(screen.getAllByRole('tab').map((t) => t.textContent).slice(0, 3)).toEqual(['Original', 'New Design 1', 'New Design 2']);
+  });
+
+  it.each(['New Design 1', 'New Design 2'])('%s shows the listings without a table, keeping the product number links', async (name) => {
+    const { container } = render(<ChplComparePage ids="11&12" />);
+    await screen.findByText('CHP-11');
+    fireEvent.click(screen.getByRole('tab', { name }));
+    expect(container.querySelector('table')).toBeNull();
+    expect(screen.getByText('CHP-11')).toBeInTheDocument();
+    expect(screen.getByText('CHP-12')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /download csv/i })).toBeInTheDocument();
+  });
+
+  it('Design 1 steps through the differences with Next difference', async () => {
+    render(<ChplComparePage ids="11&12" />);
+    await screen.findByText('CHP-11');
+    fireEvent.click(screen.getByRole('tab', { name: 'New Design 1' }));
+    fireEvent.click(screen.getByRole('button', { name: /next difference/i }));
+    expect(screen.getByRole('status')).toHaveTextContent(/Difference 1 of \d+/);
+  });
+
+  it('Design 1 reads each product name with its value', async () => {
+    render(<ChplComparePage ids="11&12" />);
+    await screen.findByText('CHP-11');
+    fireEvent.click(screen.getByRole('tab', { name: 'New Design 1' }));
+    expect(screen.getAllByText('zeta:').length).toBeGreaterThan(0);
   });
 });
