@@ -172,8 +172,8 @@ function ChplFunctionalitiesTestedView({ dispatch, functionalitiesTested: initia
                   <Button
                     onClick={() => dispatch({ action: 'edit', payload: item })}
                     id={`edit-functionality-tested-${item.value}`}
-                    variant="contained"
-                    color="secondary"
+                    variant="outlined"
+                    color="primary"
                     size="small"
                     endIcon={<EditOutlinedIcon />}
                   >

@@ -65,7 +65,13 @@ function ChplListingInformation({ listing: initialListing }) {
   if (!listing) { return <ChplLoadingSection title={false} rows={6} />; }
 
   return (
-    <Box gap="16px" display="flex" flexDirection="column">
+    <Box
+      sx={{
+        gap: '16px',
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
       <Box sx={styles.dataContainer}>
         <Box sx={styles.dataBox}>
           <Typography variant="subtitle1">CHPL Product Number:</Typography>

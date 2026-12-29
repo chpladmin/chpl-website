@@ -61,7 +61,13 @@ function ChplG1g2(props) {
             .map((measure) => (
               <TableRow key={measure.id ?? measure.measure.id}>
                 <TableCell sx={[measure.measure.removed && styles.removedText]}>
-                  <Box display="flex" alignItems="center" gap="4px">
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                    }}
+                  >
                     { measure.measure.removed
                     && (
                       <>

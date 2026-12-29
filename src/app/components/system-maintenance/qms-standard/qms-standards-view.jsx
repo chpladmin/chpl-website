@@ -95,8 +95,8 @@ function ChplQmsStandardsView({ dispatch, qmsStandards: initialQmsStandards }) {
                 <Button
                   onClick={() => dispatch({ action: 'edit', payload: item })}
                   id={`edit-qms-standard-${item.id}`}
-                  variant="contained"
-                  color="secondary"
+                  variant="outlined"
+                  color="primary"
                   size="small"
                   endIcon={<EditOutlinedIcon />}
                 >

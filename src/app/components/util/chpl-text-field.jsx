@@ -1,6 +1,6 @@
 import React from 'react';
 import { TextField } from '@mui/material';
-import { string } from 'prop-types';
+import { shape, string } from 'prop-types';
 
 // native pickers always show a placeholder (e.g. mm/dd/yyyy), so their label has to stay shrunk
 const pickerTypes = ['date', 'datetime-local', 'month', 'time', 'week'];
@@ -13,7 +13,7 @@ const styles = {
 };
 
 function ChplTextField(props) {
-  const { type } = props;
+  const { slotProps, type } = props;
 
   /* eslint-disable react/jsx-props-no-spreading */
   return (
@@ -21,11 +21,15 @@ function ChplTextField(props) {
       fullWidth
       variant="outlined"
       size="small"
-      InputLabelProps={{
-        sx: styles.longLabelFix,
-        ...(pickerTypes.includes(type) && { shrink: true }),
-      }}
       {...props}
+      slotProps={{
+        ...slotProps,
+        inputLabel: {
+          sx: styles.longLabelFix,
+          ...(pickerTypes.includes(type) && { shrink: true }),
+          ...slotProps?.inputLabel,
+        },
+      }}
     />
   );
   /* eslint-enable react/jsx-props-no-spreading */
@@ -34,5 +38,6 @@ function ChplTextField(props) {
 export default ChplTextField;
 
 ChplTextField.propTypes = {
+  slotProps: shape({}),
   type: string,
 };

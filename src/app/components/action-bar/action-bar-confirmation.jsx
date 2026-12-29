@@ -17,11 +17,16 @@ import CloseIcon from '@mui/icons-material/Close';
 
 import { palette, utilStyles } from 'themes';
 
+/* eslint-disable react/jsx-props-no-spreading */
 const Transition = forwardRef((props, ref) => <Slide direction="up" ref={ref} {...props} />);
+/* eslint-enable react/jsx-props-no-spreading */
+Transition.displayName = 'Transition';
 
 function ChplActionBarConfirmation(props) {
+  const { dispatch, pendingMessage } = props;
+
   const act = (action) => {
-    props.dispatch(action);
+    dispatch(action);
   };
 
   return (
@@ -30,7 +35,7 @@ function ChplActionBarConfirmation(props) {
       onClose={() => act('no')}
       aria-labelledby="alert-dialog-title"
       aria-describedby="alert-dialog-description"
-      TransitionComponent={Transition}
+      slots={{ transition: Transition }}
     >
       <DialogTitle id="alert-dialog-title" sx={{ fontWeight: 800, fontSize: '1.5em' }}>
         Confirm
@@ -38,15 +43,15 @@ function ChplActionBarConfirmation(props) {
       <Divider />
       <DialogContent>
         <DialogContentText id="alert-dialog-description" sx={{ color: palette.black }}>
-          { props.pendingMessage }
+          { pendingMessage }
         </DialogContentText>
       </DialogContent>
       <Divider />
       <DialogActions sx={{ justifyContent: 'flex-start' }}>
         <Button
           onClick={() => act('no')}
-          color="secondary"
-          variant="contained"
+          color="primary"
+          variant="outlined"
           id="action-confirmation-no"
         >
           No

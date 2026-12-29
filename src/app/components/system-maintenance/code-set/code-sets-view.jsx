@@ -110,8 +110,8 @@ function ChplCodeSetsView({ dispatch, codeSets: initialCodeSets }) {
                 <Button
                   onClick={() => dispatch({ action: 'edit', payload: item })}
                   id={`edit-code-set-${item.name}`}
-                  variant="contained"
-                  color="secondary"
+                  variant="outlined"
+                  color="primary"
                   size="small"
                   endIcon={<EditOutlinedIcon />}
                 >

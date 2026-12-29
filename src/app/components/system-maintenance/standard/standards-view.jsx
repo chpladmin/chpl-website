@@ -173,8 +173,8 @@ function ChplStandardsView({ dispatch, standards: initialStandards }) {
                   <Button
                     onClick={() => dispatch({ action: 'edit', payload: item })}
                     id={`edit-standard-${item.value}`}
-                    variant="contained"
-                    color="secondary"
+                    variant="outlined"
+                    color="primary"
                     size="small"
                     endIcon={<EditOutlinedIcon />}
                   >

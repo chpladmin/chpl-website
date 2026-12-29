@@ -1,6 +1,12 @@
 import React, { useState } from 'react';
 import {
-  Box, Button, Divider, Drawer, IconButton, Popover, Typography,
+  Box,
+  Button,
+  Divider,
+  Drawer,
+  IconButton,
+  Popover,
+  Typography,
 } from '@mui/material';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import CloseIcon from '@mui/icons-material/Close';
@@ -139,9 +145,11 @@ function ChplToggle({ dispatch = () => {} }) {
         }}
         sx={styles.popoverSpacing}
         disableScrollLock
-        PaperProps={{
-          id: 'admin-login-paper',
-          sx: styles.popoverPaper,
+        slotProps={{
+          paper: {
+            id: 'admin-login-paper',
+            sx: styles.popoverPaper,
+          },
         }}
       >
         { loginState === 'LOGGEDIN' ? (

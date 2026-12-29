@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
 import {
-  Button, Card, CardHeader, CardContent, Typography,
+  Button,
+  Card,
+  CardHeader,
+  CardContent,
+  Typography,
 } from '@mui/material';
 import ClearIcon from '@mui/icons-material/Clear';
 import VpnKeyIcon from '@mui/icons-material/VpnKey';
@@ -186,8 +190,8 @@ function ChplChangePassword() {
         </Button>
         <Button
           fullWidth
-          color="secondary"
-          variant="contained"
+          color="primary"
+          variant="outlined"
           onClick={cancel}
           endIcon={<ClearIcon />}
         >

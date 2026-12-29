@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Button, Dialog, DialogContent, Typography,
+  Button,
+  Dialog,
+  DialogContent,
+  Typography,
 } from '@mui/material';
 import {
   Timeline,
@@ -65,8 +68,8 @@ function ChplSystemMaintenanceActivity({ fetch, title }) {
         <Button
           id="view-system-maintenance-activity"
           aria-label={`Open ${title} Activity dialog`}
-          color="secondary"
-          variant="contained"
+          color="primary"
+          variant="outlined"
           onClick={handleClickOpen}
           endIcon={<TrackChangesOutlined />}
         >

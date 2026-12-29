@@ -185,7 +185,15 @@ function ChplConfirmSubscription(props) {
         </Container>
       </Box>
       <Container maxWidth="sm">
-        <Box pt={8} pb={8} display="flex" flexDirection="column" gap="16px">
+        <Box
+          sx={{
+            pt: 8,
+            pb: 8,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '16px',
+          }}
+        >
           <Card sx={styles.animatedItem}>
             <CardContent>
               <Box sx={styles.confirmSubscriptionCard}>

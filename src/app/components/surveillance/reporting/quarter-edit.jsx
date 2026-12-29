@@ -1,6 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Box, Button, Card, CardContent, CardHeader, Divider, Typography,
+  Box,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  Divider,
+  Typography,
 } from '@mui/material';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
@@ -218,7 +224,13 @@ function ChplQuarterEdit({ dispatch, report }) {
                   endIcon={<ArrowForwardIcon />}
                   sx={styles.menuItems}
                 >
-                  <Box display="flex" flexDirection="row" gap="4px">
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      flexDirection: 'row',
+                      gap: '4px',
+                    }}
+                  >
                     { item }
                   </Box>
                 </Button>
@@ -232,7 +244,13 @@ function ChplQuarterEdit({ dispatch, report }) {
                 endIcon={<ArrowBackIcon />}
                 sx={styles.menuItems}
               >
-                <Box display="flex" flexDirection="row" gap="4px">
+                <Box
+                  sx={{
+                    display: 'flex',
+                    flexDirection: 'row',
+                    gap: '4px',
+                  }}
+                >
                   Back
                 </Box>
               </Button>

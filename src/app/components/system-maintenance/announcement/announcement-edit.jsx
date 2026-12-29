@@ -1,6 +1,9 @@
 import React from 'react';
 import {
-  Box, FormControlLabel, FormHelperText, Switch,
+  Box,
+  FormControlLabel,
+  FormHelperText,
+  Switch,
 } from '@mui/material';
 import { func } from 'prop-types';
 import { useFormik } from 'formik';
@@ -80,7 +83,13 @@ function ChplAnnouncementEdit(props) {
   });
 
   return (
-    <Box display="flex" flexDirection="column" gap="16px">
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '16px',
+      }}
+    >
       <ChplTextField
         id="title"
         name="title"
@@ -101,8 +110,10 @@ function ChplAnnouncementEdit(props) {
         name="text"
         // No height here: MUI measures rows with a hidden copy of the textarea
         // that gets this style too, so a fixed height makes every row that tall
-        inputProps={{
-          style: { padding: 0 },
+        slotProps={{
+          htmlInput: {
+            style: { padding: 0 },
+          },
         }}
         label="Text"
         value={formik.values.text}
@@ -111,7 +122,13 @@ function ChplAnnouncementEdit(props) {
         error={formik.touched.text && !!formik.errors.text}
         helperText={formik.touched.text && formik.errors.text}
       />
-      <Box display="flex" flexDirection="row" gap="16px">
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'row',
+          gap: '16px',
+        }}
+      >
         <Box sx={styles.fullWidth}>
           <ChplTextField
             id="start-date-time"

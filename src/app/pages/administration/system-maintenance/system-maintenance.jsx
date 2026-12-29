@@ -318,7 +318,10 @@ function ChplSystemMaintenance() {
                   .map((item) => getNavigationItem(item))}
               </Card>
             </Box>
-            <Box width="100%">
+            <Box sx={{
+              width: '100%',
+            }}
+            >
               { (active === '' || active === 'home')
                   && (
                     <Card>

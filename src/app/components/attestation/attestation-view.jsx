@@ -113,7 +113,13 @@ function ChplAttestationView({
 
   return (
     <>
-      <Box display="flex" flexDirection="column" gap="16px">
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '16px',
+        }}
+      >
         <div>
           <Typography gutterBottom variant="subtitle2">Attestation Period</Typography>
           <Typography gutterBottom>

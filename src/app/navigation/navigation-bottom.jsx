@@ -62,9 +62,22 @@ function ChplNavigationBottom() {
     <Box sx={styles.footer}>
       <Container maxWidth="xl" disableGutters>
         <Box sx={styles.footerContentContainer}>
-          <Box display="flex" flexDirection={{ xs: 'column', md: 'row' }} alignItems={{ xs: 'center', md: 'baseline' }} gap="4px">
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: { xs: 'column', md: 'row' },
+              alignItems: { xs: 'center', md: 'baseline' },
+              gap: '4px',
+            }}
+          >
             <Typography sx={styles.footerText} variant="body1">Helpful Links</Typography>
-            <Box color={palette.white} display="flex" gap="2px">
+            <Box
+              sx={{
+                color: palette.white,
+                display: 'flex',
+                gap: '2px',
+              }}
+            >
               <Box component="a" sx={styles.footerText} href="#/search">Home</Box>
               {' | '}
               <Box component="a" sx={styles.footerText} href="http://www.hhs.gov/privacy.html">Privacy Policy</Box>
@@ -74,9 +87,22 @@ function ChplNavigationBottom() {
               <Box component="a" sx={styles.footerText} href="http://www.hhs.gov/plugins.html">Viewers &amp; Players</Box>
             </Box>
           </Box>
-          <Box display="flex" flexDirection={{ xs: 'column', md: 'row' }} alignItems={{ xs: 'center', md: 'baseline' }} gap="4px">
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: { xs: 'column', md: 'row' },
+              alignItems: { xs: 'center', md: 'baseline' },
+              gap: '4px',
+            }}
+          >
             <Typography sx={styles.footerText} variant="body1">Affiliate Websites</Typography>
-            <Box display="flex" alignItems="center" gap="16px">
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '16px',
+              }}
+            >
               <a href="https://www.whitehouse.gov/">
                 <Box component="img" src={WhiteHouseLogo} alt="Whitehouse.gov logo" sx={styles.affiliateLogo} />
               </a>
@@ -91,7 +117,15 @@ function ChplNavigationBottom() {
               </a>
             </Box>
           </Box>
-          <Box display="flex" alignItems="center" textAlign={{ xs: 'center', md: 'left' }} flexDirection={{ xs: 'column', md: 'row' }} gap="4px">
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              textAlign: { xs: 'center', md: 'left' },
+              flexDirection: { xs: 'column', md: 'row' },
+              gap: '4px',
+            }}
+          >
             <Typography sx={styles.footerText} variant="body1">Owned by the Office of the National Coordinator for Health Information Technology</Typography>
           </Box>
         </Box>

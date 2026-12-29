@@ -172,8 +172,19 @@ function ChplCharts() {
           && (
             <Box component="span" sx={utilStyles.visuallyHidden} role="status" aria-live="polite">Loading charts</Box>
           )}
-        <Box display="flex" alignItems="flex-start" flexDirection="row" gap="32px" width="100%">
-          <Box maxWidth="350px">
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'flex-start',
+            flexDirection: 'row',
+            gap: '32px',
+            width: '100%',
+          }}
+        >
+          <Box sx={{
+            maxWidth: '350px',
+          }}
+          >
             { isLoading && <ChplChartsMenuLoading /> }
             { !isLoading && (
               <Card sx={styles.stickyCard}>
@@ -208,7 +219,10 @@ function ChplCharts() {
               </Card>
             )}
           </Box>
-          <Box width="100%">
+          <Box sx={{
+            width: '100%',
+          }}
+          >
             { !activeReport && (
               <Card>
                 <CardContent>
@@ -218,7 +232,16 @@ function ChplCharts() {
                   <Typography gutterBottom>
                     A dynamic reporting suite powered by PowerBI, providing detailed insights and analytics derived from CHPL data. This tool offers interactive reports with robust click-through capabilities, allowing users to explore and analyze data seamlessly. Each report is designed to be user-friendly, enabling in-depth exploration of key metrics and trends, with the flexibility to dive deeper into the numbers that matter most.
                   </Typography>
-                  <Box mt={8} mb={4} display="flex" flexDirection="row" flexWrap="wrap" gap="32px">
+                  <Box
+                    sx={{
+                      mt: 8,
+                      mb: 4,
+                      display: 'flex',
+                      flexDirection: 'row',
+                      flexWrap: 'wrap',
+                      gap: '32px',
+                    }}
+                  >
                     { isLoading && <ChplChartsTilesLoading /> }
                     {reportMetadata && reportMetadata.map((report) => (
                       <Card

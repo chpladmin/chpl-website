@@ -204,7 +204,13 @@ function ChplResourcesDownload() {
               <Card sx={styles.downloadCard}>
                 <CardHeader title="Select A File To Download" />
                 <CardContent>
-                  <Box display="flex" flexDirection="column" gap="16px">
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '16px',
+                    }}
+                  >
                     <Typography> To download a list of certified health IT products or compliance activities listed on the CHPL, please select from one of the categories below in the dropdown menu, and then click the Data File or Definition File button as needed.</Typography>
                     <Box sx={styles.fullWidth}>
                       <ChplTextField

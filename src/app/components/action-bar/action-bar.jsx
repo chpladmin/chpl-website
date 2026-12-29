@@ -1,6 +1,11 @@
 import React, { useContext, useState } from 'react';
 import {
-  Box, Button, Checkbox, CircularProgress, FormControlLabel, Typography,
+  Box,
+  Button,
+  Checkbox,
+  CircularProgress,
+  FormControlLabel,
+  Typography,
 } from '@mui/material';
 import { func } from 'prop-types';
 import { useSelector } from 'react-redux';
@@ -192,8 +197,8 @@ function ChplActionBar({
               && (
                 <Button
                   id="action-bar-cancel"
-                  color="secondary"
-                  variant="contained"
+                  color="primary"
+                  variant="outlined"
                   onClick={() => confirmCancel()}
                   sx={styles.actionBarButton}
                 >
@@ -207,8 +212,8 @@ function ChplActionBar({
               && (
                 <Button
                   id="action-bar-close"
-                  variant="contained"
-                  color="secondary"
+                  variant="outlined"
+                  color="primary"
                   onClick={() => act('cancel')}
                   sx={styles.actionBarButton}
                 >
@@ -239,8 +244,8 @@ function ChplActionBar({
               && (
                 <Button
                   id="action-bar-edit"
-                  variant="contained"
-                  color="secondary"
+                  variant="outlined"
+                  color="primary"
                   onClick={() => act('edit')}
                   sx={styles.actionBarButton}
                 >

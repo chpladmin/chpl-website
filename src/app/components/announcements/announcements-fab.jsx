@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Badge, CardHeader, IconButton, Menu,
+  Badge,
+  CardHeader,
+  IconButton,
+  Menu,
 } from '@mui/material';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 
@@ -58,11 +61,13 @@ function ChplAnnouncementsFab() {
         anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
         transformOrigin={{ vertical: 'top', horizontal: 'right' }}
         disableScrollLock
-        PaperProps={{
-          style: {
-            width: '325px',
-            maxWidth: 'calc(100vw - 48px)',
-            maxHeight: 'calc(100vh - 100px)',
+        slotProps={{
+          paper: {
+            style: {
+              width: '325px',
+              maxWidth: 'calc(100vw - 48px)',
+              maxHeight: 'calc(100vh - 100px)',
+            },
           },
         }}
       >

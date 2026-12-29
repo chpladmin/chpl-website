@@ -72,8 +72,8 @@ function ChplOrganizationActivity({ organization, type, interpret }) {
         <Button
           id="view-history"
           aria-label="Open History"
-          color="secondary"
-          variant="contained"
+          color="primary"
+          variant="outlined"
           onClick={handleClickOpen}
           endIcon={<TrackChangesOutlined />}
           size="small"

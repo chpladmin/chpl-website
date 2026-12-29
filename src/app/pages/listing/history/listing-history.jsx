@@ -264,8 +264,8 @@ function ChplListingHistory(props) {
       <Button
         id="view-listing-history"
         aria-label="Open Listing History dialog"
-        color="secondary"
-        variant="contained"
+        color="primary"
+        variant="outlined"
         onClick={handleClickOpen}
         endIcon={<VisibilityIcon />}
         size="small"

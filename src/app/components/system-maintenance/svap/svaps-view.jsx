@@ -140,8 +140,8 @@ function ChplSvapsView({ dispatch, svaps: initialSvaps }) {
                 <Button
                   onClick={() => dispatch({ action: 'edit', payload: item })}
                   id={`edit-svap-${item.regulatoryTextCitation}-${item.approvedStandardVersion}`}
-                  variant="contained"
-                  color="secondary"
+                  variant="outlined"
+                  color="primary"
                   size="small"
                   endIcon={<EditOutlinedIcon />}
                 >

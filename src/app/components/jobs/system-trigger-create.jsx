@@ -1,6 +1,10 @@
 import React from 'react';
 import {
-  Card, CardContent, CardHeader, FormHelperText, Typography,
+  Card,
+  CardContent,
+  CardHeader,
+  FormHelperText,
+  Typography,
 } from '@mui/material';
 import { func } from 'prop-types';
 import { useFormik } from 'formik';
@@ -66,7 +70,7 @@ function ChplSystemTriggerCreate(props) {
     <>
       <Card>
         <CardHeader
-          titleTypographyProps={{ gutterBottom: true, variant: 'h5' }}
+          slotProps={{ title: { gutterBottom: true, variant: 'h5' } }}
           title={`Run Job: ${job.name}`}
           subheader={(
             <Typography sx={styles.subHeaderColor} variant="body1">

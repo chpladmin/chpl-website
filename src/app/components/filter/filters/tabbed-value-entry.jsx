@@ -1,6 +1,13 @@
 import React, { useState } from 'react';
 import {
-  AppBar, Box, Checkbox, ListItemButton, ListItemIcon, ListItemText, Tab, Tabs,
+  AppBar,
+  Box,
+  Checkbox,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  Tab,
+  Tabs,
 } from '@mui/material';
 import {
   func,
@@ -24,7 +31,10 @@ function TabPanel({
       aria-labelledby={`tabbed-filter-tab-${index}`}
     >
       {value === index && (
-        <Box p={3}>
+        <Box sx={{
+          p: 3,
+        }}
+        >
           {children}
         </Box>
       )}
@@ -71,7 +81,7 @@ function ChplTabbedValueEntry({
             edge="start"
             checked={value?.selected || false}
             tabIndex={-1}
-            inputProps={{ 'aria-labelledby': labelId }}
+            slotProps={{ input: { 'aria-labelledby': labelId } }}
           />
         </ListItemIcon>
         <ListItemText id={labelId}>
@@ -92,8 +102,8 @@ function ChplTabbedValueEntry({
           textColor="primary"
           indicatorColor="primary"
         >
-          <Tab label="Active" {...a11yProps(0)} />
-          <Tab label={retiredLabel} {...a11yProps(1)} />
+          <Tab label="Active" id={a11yProps(0).id} aria-controls={a11yProps(0)['aria-controls']} />
+          <Tab label={retiredLabel} id={a11yProps(1).id} aria-controls={a11yProps(1)['aria-controls']} />
         </Tabs>
       </AppBar>
       <TabPanel value={activeTab} index={0}>

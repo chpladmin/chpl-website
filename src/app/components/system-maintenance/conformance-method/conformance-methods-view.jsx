@@ -118,8 +118,8 @@ function ChplConformanceMethodsView({ dispatch, conformanceMethods: initialConfo
                 <Button
                   onClick={() => dispatch({ action: 'edit', payload: item })}
                   id={`edit-conformance-method-${item.value}`}
-                  variant="contained"
-                  color="secondary"
+                  variant="outlined"
+                  color="primary"
                   size="small"
                   endIcon={<EditOutlinedIcon />}
                 >

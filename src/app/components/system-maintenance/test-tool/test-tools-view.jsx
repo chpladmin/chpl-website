@@ -132,8 +132,8 @@ function ChplTestToolsView({ dispatch, testTools: initialTestTools }) {
                 <Button
                   onClick={() => dispatch({ action: 'edit', payload: item })}
                   id={`edit-test-tool-${item.value}`}
-                  variant="contained"
-                  color="secondary"
+                  variant="outlined"
+                  color="primary"
                   size="small"
                   endIcon={<EditOutlinedIcon />}
                 >

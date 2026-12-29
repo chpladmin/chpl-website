@@ -1,6 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Box, Button, Card, CardContent, CardHeader, IconButton, Typography,
+  Box,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  IconButton,
+  Typography,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -99,7 +105,7 @@ function ChplEditableJobEdit(props) {
     <>
       <Card>
         <CardHeader
-          titleTypographyProps={{ gutterBottom: true, variant: 'h5' }}
+          slotProps={{ title: { gutterBottom: true, variant: 'h5' } }}
           title={`Edit Job: ${job.name}`}
           subheader={(
             <Typography sx={styles.subHeaderColor} variant="body1">

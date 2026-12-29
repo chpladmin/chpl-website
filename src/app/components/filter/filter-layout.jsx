@@ -1,6 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Box, Button, Chip, Collapse, Skeleton, useMediaQuery,
+  Box,
+  Button,
+  Chip,
+  Collapse,
+  Skeleton,
+  useMediaQuery,
 } from '@mui/material';
 import FilterListIcon from '@mui/icons-material/FilterList';
 import LabelOffIcon from '@mui/icons-material/LabelOff';
@@ -72,7 +77,7 @@ const styles = {
     fontWeight: 600,
     height: '18px',
     fontSize: '0.7rem',
-    '& .MuiChip-labelSmall': {
+    '& .MuiChip-label': {
       paddingLeft: '6px',
       paddingRight: '6px',
     },

@@ -1,6 +1,9 @@
 import React, { useRef, useState } from 'react';
 import {
-  Box, Button, CircularProgress, Popover,
+  Box,
+  Button,
+  CircularProgress,
+  Popover,
 } from '@mui/material';
 import { bool, func, string } from 'prop-types';
 import { useSnackbar } from 'notistack';
@@ -135,8 +138,20 @@ function ChplUrlChecker({ dispatch, showResultPopover = true, url = '' }) {
 
   return (
     <>
-      <Box display="flex" alignItems="flex-start">
-        <Box ref={fieldAnchorRef} flexGrow={1} sx={{ backgroundColor: palette.white }} borderRadius="4px">
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'flex-start',
+        }}
+      >
+        <Box
+          ref={fieldAnchorRef}
+          sx={{
+            flexGrow: 1,
+            borderRadius: '4px',
+            backgroundColor: palette.white,
+          }}
+        >
           <ChplTextField
             id="url"
             name="url"
@@ -169,8 +184,8 @@ function ChplUrlChecker({ dispatch, showResultPopover = true, url = '' }) {
           <Button
             id="view-last-url-result"
             aria-label="View last URL check result"
-            color="secondary"
-            variant="contained"
+            color="primary"
+            variant="outlined"
             onClick={handleViewResult}
             disabled={!urlCheckResponse || isLoading}
             size="small"
@@ -195,8 +210,10 @@ function ChplUrlChecker({ dispatch, showResultPopover = true, url = '' }) {
           vertical: 'center',
           horizontal: 'left',
         }}
-        PaperProps={{
-          sx: styles.popoverPaper,
+        slotProps={{
+          paper: {
+            sx: styles.popoverPaper,
+          },
         }}
       >
         { urlCheckResponse && <ChplUrlCheckerResponse response={urlCheckResponse} /> }

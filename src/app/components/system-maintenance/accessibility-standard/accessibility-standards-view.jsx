@@ -95,8 +95,8 @@ function ChplAccessibilityStandardsView({ dispatch, accessibilityStandards: init
                 <Button
                   onClick={() => dispatch({ action: 'edit', payload: item })}
                   id={`edit-accessibility-standard-${item.id}`}
-                  variant="contained"
-                  color="secondary"
+                  variant="outlined"
+                  color="primary"
                   size="small"
                   endIcon={<EditOutlinedIcon />}
                 >

@@ -375,8 +375,8 @@ function ChplConfirmDeveloper({ listing, developer, dispatch }) {
                   { !isShowingComparison
                     && (
                     <Button
-                      variant="contained"
-                      color="secondary"
+                      variant="outlined"
+                      color="primary"
                       onClick={() => setIsShowingComparison(true)}
                     >
                       Compare with uploaded information

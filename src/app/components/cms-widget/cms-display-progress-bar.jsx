@@ -28,15 +28,21 @@ function CmsDisplayProgressBar({ value, year }) {
     : 0;
   return (
     <Box
-      pt={2}
-      gap="8px"
-      pb={2}
-      display="flex"
-      alignItems="center"
-      justifyContent="space-between"
       id="progress-bar"
+      sx={{
+        pt: 2,
+        gap: '8px',
+        pb: 2,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+      }}
     >
-      <Box width="150px" sx={styles.progressBarWrapperNoShrink}>
+      <Box
+        sx={[{
+          width: '150px',
+        }, styles.progressBarWrapperNoShrink]}
+      >
         <LinearProgress
           id="progress-bar-bar"
           variant="determinate"

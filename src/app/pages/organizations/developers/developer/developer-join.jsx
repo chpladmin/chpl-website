@@ -195,7 +195,13 @@ function ChplJoinDevelopers({ dispatch }) {
           <Card sx={styles.cardContainer}>
             <CardHeader title={`Select Developers joining ${activeDeveloper.name}`} />
             <CardContent>
-              <Box display="flex" flexDirection="column" gap="16px">
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '16px',
+                }}
+              >
                 { /* eslint-disable react/jsx-props-no-spreading */}
                 <Autocomplete
                   id="developers"
@@ -230,8 +236,8 @@ function ChplJoinDevelopers({ dispatch }) {
                             <Button
                               onClick={() => addDeveloper(undefined, developer)}
                               disabled={!canAdd(developer)}
-                              color="secondary"
-                              variant="contained"
+                              color="primary"
+                              variant="outlined"
                               endIcon={<AddIcon fontSize="small" />}
                             >
                               Add
@@ -248,7 +254,13 @@ function ChplJoinDevelopers({ dispatch }) {
           <Card sx={styles.stickyCardContainer}>
             <CardHeader title={`Developers joining ${activeDeveloper.name}`} />
             <CardContent>
-              <Box display="flex" flexDirection="column" gap="8px">
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '8px',
+                }}
+              >
                 <Typography variant="h6" gutterBottom>
                   <strong>Instructions</strong>
                 </Typography>

@@ -70,6 +70,18 @@ describe('favoriting a listing', () => {
     expect(screen.getByRole('button', { name: 'Favorite' })).toBeInTheDocument();
   });
 
+  it('draws an outlined star until the listing is favorited, then a filled one', () => {
+    renderPage();
+
+    expect(screen.getByTestId('StarBorderIcon')).toBeInTheDocument();
+    expect(screen.queryByTestId('StarIcon')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Favorite' }));
+
+    expect(screen.getByTestId('StarIcon')).toBeInTheDocument();
+    expect(screen.queryByTestId('StarBorderIcon')).not.toBeInTheDocument();
+  });
+
   it('still remembers the listing as previously viewed', () => {
     const store = renderPage();
 

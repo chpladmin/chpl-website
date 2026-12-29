@@ -1,6 +1,10 @@
 import React, { useContext, useEffect, useState } from 'react';
 import {
-  Box, Button, Card, CardContent, CardHeader,
+  Box,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import AnnouncementOutlinedIcon from '@mui/icons-material/AnnouncementOutlined';
@@ -151,8 +155,8 @@ function ChplAnnouncementsView({ announcements: initialAnnouncements = [], dispa
                             hasAnyRole(['chpl-admin', 'chpl-onc']) && (
                               <Button
                                 onClick={() => setAnnouncement(item)}
-                                variant="contained"
-                                color="secondary"
+                                variant="outlined"
+                                color="primary"
                                 size="small"
                                 endIcon={<EditOutlinedIcon />}
                               >

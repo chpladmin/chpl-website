@@ -87,12 +87,17 @@ function ChplComplianceDashboard() {
     const displayData = reportMetadata.find((r) => r.title === report.title);
 
     return (
-      <Grid item xs={12} key={report.title}>
+      <Grid size={12} key={report.title}>
         <Card sx={styles.reportCard}>
           <CardHeader title={report.title} />
           <CardContent sx={styles.reportCardContent}>
             { isLoading && (
-              <Box height={defaultHeight(report)} aria-hidden="true">
+              <Box
+                aria-hidden="true"
+                sx={{
+                  height: defaultHeight(report),
+                }}
+              >
                 <ChplSkeletonCard sx={styles.skeleton} />
               </Box>
             )}
@@ -121,17 +126,23 @@ function ChplComplianceDashboard() {
         subtitle="A comprehensive view of compliance reports and metrics"
       />
       <ChplPageBody>
-        <Grid container sx={{ width: 'calc(100% + 64px)' }} spacing={2} alignItems="flex-start">
+        <Grid
+          container
+          spacing={2}
+          sx={{
+            alignItems: 'flex-start',
+          }}
+        >
           { isLoading
             && (
               <Box component="span" sx={utilStyles.visuallyHidden} role="status" aria-live="polite">Loading compliance reports</Box>
             )}
-          <Grid item xs={12} md={4}>
-            <Grid sx={{ paddingLeft: '0px' }} container spacing={4}>
+          <Grid size={{ xs: 12, md: 4 }}>
+            <Grid container spacing={4}>
               { reports.filter((r) => !r.isWide).map((report) => buildCard(report)) }
             </Grid>
           </Grid>
-          <Grid item xs={12} md={8}>
+          <Grid size={{ xs: 12, md: 8 }}>
             <Grid container spacing={4}>
               { reports.filter((r) => r.isWide).map((report) => buildCard(report)) }
             </Grid>

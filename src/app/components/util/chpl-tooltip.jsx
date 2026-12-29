@@ -1,6 +1,11 @@
 import React from 'react';
 import { Tooltip } from '@mui/material';
-import { node, oneOfType, string } from 'prop-types';
+import {
+  node,
+  oneOfType,
+  shape,
+  string,
+} from 'prop-types';
 
 import theme from '../../themes/theme';
 
@@ -16,16 +21,19 @@ const styles = {
 };
 
 function ChplTooltip(props) {
+  const { slotProps } = props;
+
   /* eslint-disable react/jsx-props-no-spreading */
   return (
     <Tooltip
       arrow
       placement="top"
-      componentsProps={{
-        arrow: { sx: styles.arrow },
-        tooltip: { sx: styles.tooltip },
-      }}
       {...props}
+      slotProps={{
+        ...slotProps,
+        arrow: { sx: styles.arrow, ...slotProps?.arrow },
+        tooltip: { sx: styles.tooltip, ...slotProps?.tooltip },
+      }}
     />
   );
   /* eslint-enable react/jsx-props-no-spreading */
@@ -34,5 +42,6 @@ function ChplTooltip(props) {
 export default ChplTooltip;
 
 ChplTooltip.propTypes = {
+  slotProps: shape({}),
   title: oneOfType([node, string]).isRequired,
 };
