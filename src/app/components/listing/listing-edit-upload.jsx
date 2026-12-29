@@ -11,7 +11,10 @@ import {
   Typography,
 } from '@mui/material';
 import {
-  arrayOf, bool, func, string,
+  arrayOf,
+  bool,
+  func,
+  string,
 } from 'prop-types';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutlineOutlined';
 

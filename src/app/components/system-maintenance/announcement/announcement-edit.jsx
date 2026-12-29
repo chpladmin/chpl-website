@@ -1,6 +1,9 @@
 import React from 'react';
 import {
-  Box, FormControlLabel, FormHelperText, Switch,
+  Box,
+  FormControlLabel,
+  FormHelperText,
+  Switch,
 } from '@mui/material';
 import { func } from 'prop-types';
 import { useFormik } from 'formik';

@@ -1,6 +1,11 @@
 import React, { useContext, useState } from 'react';
 import {
-  Box, Button, Checkbox, CircularProgress, FormControlLabel, Typography,
+  Box,
+  Button,
+  Checkbox,
+  CircularProgress,
+  FormControlLabel,
+  Typography,
 } from '@mui/material';
 import { func } from 'prop-types';
 import { useSelector } from 'react-redux';

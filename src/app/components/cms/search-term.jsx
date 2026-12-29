@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
 import {
-  Box, Button, IconButton, InputBase, InputAdornment,
+  Box,
+  Button,
+  IconButton,
+  InputBase,
+  InputAdornment,
 } from '@mui/material';
 import { func } from 'prop-types';
 import SearchIcon from '@mui/icons-material/Search';
