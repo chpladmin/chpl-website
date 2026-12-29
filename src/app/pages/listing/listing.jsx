@@ -1,12 +1,16 @@
 import React, { useContext, useEffect, useState } from 'react';
 import {
-  Box, Button, Fade, IconButton, Typography,
+  Box,
+  Button,
+  Fade,
+  IconButton,
+  Typography,
 } from '@mui/material';
 import CloudDownloadOutlinedIcon from '@mui/icons-material/CloudDownloadOutlined';
 import {
   Edit,
   Star,
-  StarOutlined,
+  StarBorder,
 } from '@mui/icons-material';
 import { useDispatch, useSelector } from 'react-redux';
 import { number, oneOfType, string } from 'prop-types';
@@ -197,7 +201,7 @@ function ChplListingPage({ id }) {
                   aria-label={isFavorited ? 'Unfavorite' : 'Favorite'}
                   size="large"
                 >
-                  {isFavorited ? <Star /> : <StarOutlined />}
+                  {isFavorited ? <Star /> : <StarBorder />}
                 </IconButton>
               </ChplTooltip>
               <Fade in={isFavorited} timeout={{ enter: 500, exit: 500 }}>

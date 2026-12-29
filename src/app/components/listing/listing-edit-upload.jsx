@@ -11,9 +11,12 @@ import {
   Typography,
 } from '@mui/material';
 import {
-  arrayOf, bool, func, string,
+  arrayOf,
+  bool,
+  func,
+  string,
 } from 'prop-types';
-import HelpOutlineIcon from '@mui/icons-material/HelpOutlined';
+import HelpOutlineIcon from '@mui/icons-material/HelpOutlineOutlined';
 
 import ChplUploadListing from './upload-listing';
 

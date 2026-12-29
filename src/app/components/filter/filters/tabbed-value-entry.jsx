@@ -1,6 +1,13 @@
 import React, { useState } from 'react';
 import {
-  AppBar, Box, Checkbox, ListItemButton, ListItemIcon, ListItemText, Tab, Tabs,
+  AppBar,
+  Box,
+  Checkbox,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  Tab,
+  Tabs,
 } from '@mui/material';
 import {
   func,
@@ -95,8 +102,8 @@ function ChplTabbedValueEntry({
           textColor="primary"
           indicatorColor="primary"
         >
-          <Tab label="Active" {...a11yProps(0)} />
-          <Tab label={retiredLabel} {...a11yProps(1)} />
+          <Tab label="Active" id={a11yProps(0).id} aria-controls={a11yProps(0)['aria-controls']} />
+          <Tab label={retiredLabel} id={a11yProps(1).id} aria-controls={a11yProps(1)['aria-controls']} />
         </Tabs>
       </AppBar>
       <TabPanel value={activeTab} index={0}>

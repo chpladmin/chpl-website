@@ -14,7 +14,7 @@ import {
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { arrayOf, bool } from 'prop-types';
 
-import { getDataDisplay } from './compliance.services';
+import getDataDisplay from './compliance.services';
 
 import { ChplLink } from 'components/util';
 import { eventTrack } from 'services/analytics.service';
@@ -264,7 +264,6 @@ function ChplDirectReviews({
           >
             <AccordionSummary
               expandIcon={<ExpandMoreIcon />}
-              color="secondary"
               sx={styles.directReviewSummary}
             >
               <Box

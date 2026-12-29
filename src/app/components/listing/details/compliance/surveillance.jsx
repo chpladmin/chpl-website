@@ -14,7 +14,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import { useSelector } from 'react-redux';
 import { arrayOf, bool, func } from 'prop-types';
 
-import { getDataDisplay } from './compliance.services';
+import getDataDisplay from './compliance.services';
 
 import { eventTrack } from 'services/analytics.service';
 import { getDisplayDateFormat } from 'services/date-util';
@@ -290,7 +290,6 @@ function ChplSurveillance({
                 >
                   <AccordionSummary
                     expandIcon={<ExpandMoreIcon />}
-                    color="secondary"
                     sx={styles.surveillanceDetailsHeaderWithBorder}
                   >
                     <Typography>

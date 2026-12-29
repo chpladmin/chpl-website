@@ -9,6 +9,8 @@ import { useSnackbar } from 'notistack';
 
 import SnackbarWrapper from './snackbar-wrapper';
 
+import { palette } from 'themes';
+
 function Trigger() {
   const { enqueueSnackbar } = useSnackbar();
   return (
@@ -31,7 +33,15 @@ describe('the snackbar wrapper', () => {
     fireEvent.click(screen.getByText('success'));
     expect(screen.getByText('It worked')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /dismiss/i })).toBeInTheDocument();
-    expect(document.querySelector('.chpl-snackbar-success')).not.toBeNull();
+    expect(document.querySelector('.notistack-MuiContent-success')).not.toBeNull();
+  });
+
+  it('colors each variant with its own palette color', () => {
+    renderWrapper();
+    fireEvent.click(screen.getByText('success'));
+    fireEvent.click(screen.getByText('error'));
+    expect(document.querySelector('.notistack-MuiContent-success')).toHaveStyle({ backgroundColor: palette.success });
+    expect(document.querySelector('.notistack-MuiContent-error')).toHaveStyle({ backgroundColor: palette.error });
   });
 
   it('stacks messages of different variants', () => {
@@ -40,7 +50,7 @@ describe('the snackbar wrapper', () => {
     fireEvent.click(screen.getByText('error'));
     expect(screen.getByText('It worked')).toBeInTheDocument();
     expect(screen.getByText('It broke')).toBeInTheDocument();
-    expect(document.querySelector('.chpl-snackbar-error')).not.toBeNull();
+    expect(document.querySelector('.notistack-MuiContent-error')).not.toBeNull();
   });
 
   it('closes a message when its Dismiss button is clicked', async () => {

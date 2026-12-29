@@ -1,6 +1,11 @@
 import React, { useContext, useEffect, useState } from 'react';
 import {
-  Box, Button, ButtonGroup, Divider, Menu, MenuItem,
+  Box,
+  Button,
+  ButtonGroup,
+  Divider,
+  Menu,
+  MenuItem,
 } from '@mui/material';
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank';
@@ -35,15 +40,6 @@ const styles = {
       flex: '1 1 auto',
       minWidth: 0,
       justifyContent: 'flex-start',
-      '& .MuiButton-label': {
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'flex-start',
-        textAlign: 'left',
-        whiteSpace: 'normal',
-        lineHeight: 1.2,
-        width: '100%',
-      },
     },
   },
   toggleButton: {

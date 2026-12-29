@@ -39,6 +39,4 @@ const getDataDisplay = (title, value, tooltip, fullWidth = false) => (
   </Box>
 );
 
-export {
-  getDataDisplay,
-};
+export default getDataDisplay;

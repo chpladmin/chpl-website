@@ -17,11 +17,16 @@ import CloseIcon from '@mui/icons-material/Close';
 
 import { palette, utilStyles } from 'themes';
 
+/* eslint-disable react/jsx-props-no-spreading */
 const Transition = forwardRef((props, ref) => <Slide direction="up" ref={ref} {...props} />);
+/* eslint-enable react/jsx-props-no-spreading */
+Transition.displayName = 'Transition';
 
 function ChplActionBarConfirmation(props) {
+  const { dispatch, pendingMessage } = props;
+
   const act = (action) => {
-    props.dispatch(action);
+    dispatch(action);
   };
 
   return (
@@ -38,7 +43,7 @@ function ChplActionBarConfirmation(props) {
       <Divider />
       <DialogContent>
         <DialogContentText id="alert-dialog-description" sx={{ color: palette.black }}>
-          { props.pendingMessage }
+          { pendingMessage }
         </DialogContentText>
       </DialogContent>
       <Divider />

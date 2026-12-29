@@ -1,6 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Box, Card, CardContent, Container, IconButton, Skeleton, Typography, Fade,
+  Box,
+  Card,
+  CardContent,
+  Container,
+  IconButton,
+  Skeleton,
+  Typography,
+  Fade,
 } from '@mui/material';
 import AssignmentTurnedInOutlinedIcon from '@mui/icons-material/AssignmentTurnedInOutlined';
 import BlockIcon from '@mui/icons-material/Block';

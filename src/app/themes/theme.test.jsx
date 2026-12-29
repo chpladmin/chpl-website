@@ -12,8 +12,8 @@ import theme from './theme';
 
 const renderThemed = (ui) => render(<ThemeProvider theme={theme}>{ui}</ThemeProvider>);
 
-// These style keys were renamed or removed in later MUI versions, which makes a theme
-// override stop applying without any error, so each is pinned by what it renders
+// A theme override stops applying, without any error, when MUI renames or removes the style
+// key it targets, so each override is pinned by what it renders
 describe('the theme palette', () => {
   it('makes secondary the dark blue of the navigation bars, and leaves the near-white card background alone', () => {
     expect(theme.palette.secondary.main).toBe(paletteColors.navBackground);
