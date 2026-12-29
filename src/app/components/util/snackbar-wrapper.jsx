@@ -7,15 +7,14 @@ import { SnackbarProvider } from 'notistack';
 import { palette, theme } from 'themes';
 
 const snackbarClasses = {
-  success: 'chpl-snackbar-success',
-  error: 'chpl-snackbar-error',
-  warning: 'chpl-snackbar-warning',
-  info: 'chpl-snackbar-info',
   containerRoot: 'chpl-snackbar-container',
   root: 'chpl-snackbar-root',
 };
 
-// notistack styles each variant with two classes, so ours need !important to win.
+// notistack tags each snackbar with notistack-MuiContent-<variant>
+const variantClass = (variant) => `.notistack-MuiContent-${variant}`;
+
+// notistack styles each variant with its own generated classes, so ours need !important to win.
 // Buttons can come from the provider or from each enqueueSnackbar call, so they all
 // pick up the severity from the variant class on the surrounding snackbar
 const variantStyles = (backgroundColor, color, buttonColor, buttonBorderColor = buttonColor) => ({
@@ -28,11 +27,11 @@ const variantStyles = (backgroundColor, color, buttonColor, buttonBorderColor = 
   [theme.breakpoints.down('sm')]: {
     flexWrap: 'wrap !important',
   },
-  '& .SnackbarItem-message': {
+  '& #notistack-snackbar': {
     flex: '1 1 auto',
     minWidth: 0,
   },
-  '& .SnackbarItem-action': {
+  '& > div:last-child': {
     flexShrink: 0,
   },
   '& .MuiButton-root, & .MuiButton-root:hover': {
@@ -43,10 +42,10 @@ const variantStyles = (backgroundColor, color, buttonColor, buttonBorderColor = 
 });
 
 const globalStyles = {
-  [`.${snackbarClasses.success}`]: variantStyles(palette.success, palette.white, palette.success),
-  [`.${snackbarClasses.error}`]: variantStyles(palette.error, palette.white, palette.error),
-  [`.${snackbarClasses.warning}`]: variantStyles(palette.warning, palette.black, palette.black, palette.warningDark),
-  [`.${snackbarClasses.info}`]: variantStyles(palette.info, palette.white, palette.info),
+  [variantClass('success')]: variantStyles(palette.success, palette.white, palette.success),
+  [variantClass('error')]: variantStyles(palette.error, palette.white, palette.error),
+  [variantClass('warning')]: variantStyles(palette.warning, palette.black, palette.black, palette.warningDark),
+  [variantClass('info')]: variantStyles(palette.info, palette.white, palette.info),
   [`.${snackbarClasses.containerRoot}`]: {
     flexWrap: 'nowrap',
     padding: '8px',
@@ -78,16 +77,12 @@ function SnackbarWrapper(props) {
     <>
       <GlobalStyles styles={globalStyles} />
       <SnackbarProvider
-        className={snackbarClasses.containerRoot}
         anchorOrigin={{
           vertical: 'bottom',
           horizontal: 'center',
         }}
         classes={{
-          variantSuccess: snackbarClasses.success,
-          variantError: snackbarClasses.error,
-          variantWarning: snackbarClasses.warning,
-          variantInfo: snackbarClasses.info,
+          containerRoot: snackbarClasses.containerRoot,
           containerAnchorOriginBottomCenter: snackbarClasses.root,
         }}
         TransitionComponent={Collapse}
