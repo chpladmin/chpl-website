@@ -24,8 +24,11 @@ const theme = createTheme({
       dark: '#00437c',
       contrastText: paletteColors.white,
     },
-    // The dark blue of the navigation bars. This is not paletteColors.secondary, the
-    // near-white that cards and menus use as a background: that one stays as it is
+    // MUI's secondary colour is the dark blue of the navigation bars. No button uses it
+    // today: actions that used to be secondary buttons are now outlined primary buttons.
+    // It is kept so that a future component can say color="secondary" and get the
+    // navigation blue straight from the theme. It is not paletteColors.secondary, the
+    // near-white that cards and menus use as a background, which is unchanged.
     secondary: {
       main: paletteColors.navBackground,
       contrastText: paletteColors.white,
